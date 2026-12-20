@@ -7,7 +7,7 @@
 
 <p align="center">
   <img alt="Based on ISLP (Springer 2023)" src="docs/badges/based-on-islp.svg">
-  <img alt="Python 3.9+" src="docs/badges/python.svg">
+  <img alt="Python 3.9–3.13" src="docs/badges/python.svg">
   <img alt="Jupyter notebooks" src="docs/badges/jupyter.svg">
   <img alt="Slides: LaTeX Beamer" src="docs/badges/slides.svg">
   <a href="#-lab-notebooks"><img alt="Open in Colab" src="docs/badges/colab.svg"></a>
@@ -91,7 +91,7 @@ pip install -r requirements.txt
 jupyter lab Chapters/chapter_03/chapter_03_lab.ipynb
 ```
 
-Tested with **Python 3.9+**. Data loads via the `ISLP` package when installed,
+Tested with **Python 3.9–3.13**. Data loads via the `ISLP` package when installed,
 falling back to the bundled `ALL CSV FILES - 2nd Edition/` folder, so it also
 works offline.
 

@@ -199,7 +199,7 @@ Six 3–5 hour challenges: a real decision on real data, ending in a memo.
 | Short projects | 6 challenges on real data, 3–5 h each, each with a fixed held-out set, a baseline to beat and a memo as the deliverable |
 | Semester shape | 11 × 180 min: a taught precourse session + 11 chapter sessions · **6 ECTS** |
 | Assessment | One written exam at the end of the semester (120 min, 100% of the grade); the eight practice papers do not count |
-| Sources | LaTeX (Beamer) · Jupyter · Python 3.9+ · one `make` build |
+| Sources | LaTeX (Beamer) · Jupyter · Python 3.9–3.13 · one `make` build |
 
 ```{toctree}
 :hidden:
