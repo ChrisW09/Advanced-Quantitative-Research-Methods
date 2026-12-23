@@ -128,7 +128,7 @@ def divmod_groups():
 def _node(ax, x, y, text, color, r=0.36):
     ax.plot([x], [y], "o", ms=r * 144, markerfacecolor=TINT[color], markeredgecolor=color,
             markeredgewidth=2, zorder=3)
-    label(ax, x, y - (0.06 if text == "*" else 0), text, mono=True, size=21, bold=True)
+    label(ax, x, y, text, mono=True, size=21, bold=True)
 
 
 @figure("adv_01_precedence")

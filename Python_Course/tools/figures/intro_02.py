@@ -58,7 +58,8 @@ def dictionary():
         box(ax, 0.9, y, 2.3, 0.68, key, color=GREEN, mono=True, size=18)
         arrow(ax, (3.3, y + 0.34), (4.4, y + 0.34), color=GREY)
         box(ax, 4.5, y, 3.0, 0.68, value, color=BLUE, mono=True, size=18)
-    label(ax, 7.8, 1.45, 'look up by name:\n\nperson["age"]', size=15, ha="left", color=INK)
+    label(ax, 7.8, 1.7, "look up by name:", size=15, ha="left")
+    label(ax, 7.8, 1.25, 'person["age"]', size=15, ha="left", mono=True, bold=True)
     return fig
 
 

@@ -85,11 +85,11 @@ def _network(n_in, n_out, inputs, outputs, code, total):
         label(ax, left - 0.35, y, text, ha="right", size=15, color=BLUE)
     for y, text in zip(outs, outputs):
         label(ax, right + 0.35, y, text, ha="left", size=15, color=GREEN)
-    label(ax, middle, 0.55, "16 hidden units (6 drawn)", size=14, color=AMBER)
+    label(ax, middle, 0.6, "16 hidden units (6 drawn)", size=14, color=AMBER)
     box(ax, 1.75, 4.2, 2.5, 0.55, code[0], color=INK, mono=True, size=14)
     box(ax, 4.3, 4.2, 1.4, 0.55, "nn.ReLU()", color=AMBER, mono=True, size=14, bold=True)
     box(ax, 5.75, 4.2, 2.5, 0.55, code[1], color=INK, mono=True, size=14)
-    label(ax, 5, 0.12, total, size=15, color=GREY)
+    label(ax, 5, 0.2, total, size=15, color=GREY)
     return fig
 
 

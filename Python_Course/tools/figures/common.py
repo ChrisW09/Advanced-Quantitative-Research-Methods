@@ -13,6 +13,8 @@ is a function without arguments that returns a matplotlib Figure:
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -20,23 +22,25 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
+# The five colours stay apart for readers with colour blindness, in every pair.
 BLUE, AMBER, GREEN, RED, PURPLE, GREY = (
-    "#416bcc", "#d9822b", "#3a9e6e", "#c8504f", "#7a5fb5", "#8a919c")
+    "#416bcc", "#cf6f00", "#0d9a86", "#b0101a", "#7a3074", "#7d8590")
 INK, WHITE = "#1c2025", "#ffffff"
 # Pale fills that go with the strong colours above.
-TINT = {BLUE: "#e6ecfa", AMBER: "#fbeddd", GREEN: "#e1f3ea", RED: "#f9e4e4",
-        PURPLE: "#ece7f6", GREY: "#eef0f2", INK: "#e4e6e8", WHITE: "#ffffff"}
+TINT = {BLUE: "#e8edf9", AMBER: "#fdeedd", GREEN: "#dff4f0", RED: "#fae5e4",
+        PURPLE: "#f2e7f3", GREY: "#eff1f3", INK: "#e4e6e8", WHITE: "#ffffff"}
+# Darker steps of the same colours, so that small text is easy to read on a projector.
+TEXT = {BLUE: "#2f55b0", AMBER: "#a35500", GREEN: "#0a7263", RED: "#a20f18",
+        PURPLE: "#6d2a68", GREY: "#5b626d"}
 PALETTE = [BLUE, AMBER, GREEN, RED, PURPLE, GREY]
 
 
-def _installed(*wanted: str) -> list[str]:
-    """The fonts this computer has, so that matplotlib does not warn about the rest."""
-    have = set(font_manager.get_font_names())
-    return [name for name in wanted if name in have]
-
-
-SANS = _installed("Arial", "Helvetica", "DejaVu Sans")
-MONO = _installed("Menlo", "Consolas", "DejaVu Sans Mono")
+# The fonts come with the course, so the diagrams look the same on every computer.
+FONTS = Path(__file__).resolve().parent.parent / "fonts"
+for _file in sorted(FONTS.glob("*.ttf")):
+    font_manager.fontManager.addfont(_file)
+SANS = ["IBM Plex Sans", "DejaVu Sans"]
+MONO = ["IBM Plex Mono", "DejaVu Sans Mono"]
 
 STYLE = {
     "font.family": SANS, "font.size": 15, "text.color": INK,
@@ -72,14 +76,14 @@ def canvas(width: float = 10, height: float = 4):
 
 def label(ax, x, y, text, size=16, color=INK, ha="center", va="center",
           bold=False, mono=False, **kw):
-    return ax.text(x, y, text, fontsize=size, color=color, ha=ha, va=va,
+    return ax.text(x, y, text, fontsize=size, color=TEXT.get(color, color), ha=ha, va=va,
                    fontweight="bold" if bold else "normal",
                    fontfamily=MONO if mono else SANS, zorder=5, **kw)
 
 
 def mono_width(text: str, size: float) -> float:
     """Width in inches of a piece of code, to place a box or an arrow after it."""
-    return len(text) * size * 0.602 / 72
+    return len(text) * size * 0.6 / 72
 
 
 def box(ax, x, y, w, h, text="", color=BLUE, fill=None, size=16, mono=False,
@@ -122,7 +126,7 @@ def table(ax, x, y, header, rows, col_w=1.4, row_h=0.45, color=BLUE, size=13,
     widths = list(col_w) if hasattr(col_w, "__len__") else [col_w] * len(header)
     left = [x + sum(widths[:j]) for j in range(len(widths))]
     for j, name in enumerate(header):
-        ax.add_patch(plt.Rectangle((left[j], y - row_h), widths[j], row_h, facecolor=color,
+        ax.add_patch(plt.Rectangle((left[j], y - row_h), widths[j], row_h, facecolor=TEXT.get(color, color),
                                    edgecolor=WHITE, lw=1.5, zorder=2))
         label(ax, left[j] + widths[j] / 2, y - row_h / 2, name, size=size, color=WHITE, bold=True)
     for i, row in enumerate(rows):

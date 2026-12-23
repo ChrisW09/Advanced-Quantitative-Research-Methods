@@ -66,7 +66,7 @@ def spelling():
             box(ax, x, 2.55 - i * 0.57, 2.05, 0.5, value, color=color if on else LINE,
                 fill=None if on else WHITE, mono=True, size=15, bold=on)
         if k < 3:
-            arrow(ax, (x + 2.1, 1.52), (x + 2.46, 1.52), color=GREY, head=14)
+            arrow(ax, (x + 2.1, 1.66), (x + 2.46, 1.66), color=GREY, head=14)
     return fig
 
 

@@ -289,19 +289,21 @@ on the documentation site, stored outputs included.
 
 ### 🐣 Python for Data Science — a separate course
 
-[`Python_Course/`](./Python_Course/) holds a **separate, self-contained
-beginner Python course** — not part of Advanced Quantitative Research Methods, with no
-shared prerequisites. Each of its twenty-one notebooks exists in **two versions**:
+<a href="./Python_Course/README.md"><img src="Python_Course/images/readme_banner.png" width="100%" alt="Python for Data Science: from the first line of code to a first neural network"></a>
 
-- 🎓 **Teaching** — short and visual, for presenting in class, with a small exercise
-  at least every 15 minutes.
-- 📘 **Self-study** — the full explanations for revision, with small tasks in
-  between, a quiz and a large practice set at the end, plus four mixed review
-  notebooks. All exercises have solutions.
+[`Python_Course/`](./Python_Course/) holds a **separate Python course for beginners**. It is not part
+of Advanced Quantitative Research Methods, and neither course needs the other. Each of its twenty-one
+notebooks exists in **two versions**:
 
-It is based on the [Bridging AI & Society Summer Schools](https://bridgingaiandsociety.org)'
-[Python-for-Data-Science-Workshop](https://github.com/BridgingAISocietySummerSchools/Python-for-Data-Science-Workshop)
-(MIT-licensed; see [`Python_Course/README.md`](./Python_Course/README.md) for full attribution).
+- 🎓 **Teaching**: short and visual, for presenting in class, with a small exercise at least every
+  15 minutes.
+- 📘 **Self-study**: the full explanations for revision, with small tasks in between, a quiz and a
+  large practice set at the end, plus four mixed reviews.
+
+All exercises have solutions, more than 480 in the self-study version alone. The course is based on
+the [Python-for-Data-Science-Workshop](https://github.com/BridgingAISocietySummerSchools/Python-for-Data-Science-Workshop)
+of the [Bridging AI & Society Summer Schools](https://bridgingaiandsociety.org)
+(MIT licence, see [`Python_Course/README.md`](./Python_Course/README.md)).
 
 **Introduction** *(one session of 90 minutes, five notebooks and an optional bonus)*
 
@@ -334,9 +336,8 @@ It is based on the [Bridging AI & Society Summer Schools](https://bridgingaiands
 | 14 | PyTorch Basics | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/14_pytorch_basics.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/14_pytorch_basics.ipynb) |
 | 15 | Capstone Project | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/15_capstone_project.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/15_capstone_project.ipynb) |
 
-What each notebook covers, and a session plan:
-[`Python_Course/README.md`](./Python_Course/README.md) and
-[`Python_Course/teaching/README.md`](./Python_Course/teaching/README.md).
+What each notebook covers: [`Python_Course/README.md`](./Python_Course/README.md). A plan for every
+session: [`Python_Course/teaching/README.md`](./Python_Course/teaching/README.md).
 
 ---
 
@@ -479,7 +480,7 @@ formative — the module is graded by the written exam — and each folder carri
 | [`Chapters/`](./Chapters/) | **One folder per chapter, holding its deck and its lab together**: `chapter_NN/` contains `chapter_NN.tex`, the compiled `.pdf`, `images/`, and `chapter_NN_lab.ipynb`. Ten decks and ten notebooks, one pair per chapter. See its [deck guide](./Chapters/README.md). |
 | [`Chapters/Advanced/`](./Chapters/Advanced/) | Nine optional self-study modules — RCTs, Shapley values, conformal prediction, GLMs & splines, SVMs, survival analysis, multiple testing, unsupervised learning — each a full deck plus companion notebook. See its [module guide](./Chapters/Advanced/README.md). |
 | [`Projects/`](./Projects/) | Six short projects (3–5 h): a real decision on real data, with a fixed held-out set, a baseline to beat and a one-page memo as the deliverable. See its [project guide](./Projects/README.md). |
-| [`Python_Course/`](./Python_Course/) | A separate, self-contained beginner Python course: 21 notebooks, each in a teaching and a self-study version, based on an external MIT-licensed workshop — not part of Advanced Quantitative Research Methods. See its [guide](./Python_Course/README.md). |
+| [`Python_Course/`](./Python_Course/) | A separate Python course for beginners: 21 notebooks, each in a teaching and a self-study version, based on an external MIT-licensed workshop. See its [guide](./Python_Course/README.md). |
 | [`Teaching_Guide/`](./Teaching_Guide/) | Instructor material: semester plan, runsheets, slide index, before-class checklist, printable handouts |
 | [`ALL CSV FILES - 2nd Edition/`](./ALL%20CSV%20FILES%20-%202nd%20Edition/) | Course datasets (from [statlearning.com](https://www.statlearning.com)) |
 | [`Makefile`](./Makefile) | One-command rebuild of figures, decks, handouts and the index |

@@ -226,9 +226,10 @@ def shown_below(outputs) -> str:
         parts.append(f"Output:\n\n```text\n{text}\n```")
     for out in outputs:
         if out.output_type in ("display_data", "execute_result") and "image/png" in out.data:
-            png = embed_figures.small_png(base64.b64decode(out.data["image/png"]), 64)
-            width = min(Image.open(io.BytesIO(png)).width, 680)
-            parts.append(embed_figures.img_tag(png, CHART_ALT, width))
+            png = Image.open(io.BytesIO(base64.b64decode(out.data["image/png"])))
+            shown = out.metadata.get("image/png", {}).get("width", png.width)
+            width = min(shown, 680)
+            parts.append(embed_figures.img_tag(embed_figures.small_png(png, 64), CHART_ALT, width))
     return "\n\n".join(parts)
 
 
@@ -241,6 +242,18 @@ def merged(outputs) -> list:
         else:
             joined.append(out)
     return joined
+
+
+def lighter(outputs) -> None:
+    """Store charts with 200 colours: no visible difference, but much smaller files."""
+    from PIL import Image
+
+    import embed_figures
+
+    for out in outputs:
+        if out.output_type in ("display_data", "execute_result") and "image/png" in out.data:
+            png = Image.open(io.BytesIO(base64.b64decode(out.data["image/png"])))
+            out.data["image/png"] = base64.b64encode(embed_figures.small_png(png, 200)).decode()
 
 
 def write(path: Path) -> tuple[Path, float, int, list[str]]:
@@ -267,6 +280,7 @@ def write(path: Path) -> tuple[Path, float, int, list[str]]:
         cell.metadata.pop("execution", None)
         if cell.cell_type == "code":
             cell.outputs = merged(cell.outputs)
+            lighter(cell.outputs)
             if error := failure(cell.outputs):
                 problems.append(f"cell {i}: {error}")
                 broken = True
