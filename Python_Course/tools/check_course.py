@@ -96,7 +96,12 @@ def __run_solution(__source, names):
     if last is not None:
         value = eval(compile(ast.Expression(last.value), "<solution>", "eval"), names)
         if value is not None and not __source.rstrip().endswith(";"):
-            display(value)
+            import sys
+            if "pandas" in sys.modules:  # a table is text here: do not break its rows
+                with sys.modules["pandas"].option_context("display.width", 110):
+                    display(value)
+            else:
+                display(value)
 '''
 
 
