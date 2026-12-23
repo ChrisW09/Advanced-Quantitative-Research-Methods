@@ -26,6 +26,8 @@
 #                   starters) and diff its output against the outputs stored in
 #                   it — the repository has no CI, so run this yourself before
 #                   publishing (needs nbclient)
+#   make python-course  run every notebook of Python_Course/ (teaching and
+#                   self-study version) and every solution inside them
 #   make advanced   rebuild the twelve advanced-module decks (Chapters/Advanced/)
 #
 # Requires: TeX Live (beamer, tcolorbox, tikz, listings, booktabs, pdfpages,
@@ -44,7 +46,7 @@ LATEX     := pdflatex -interaction=nonstopmode -halt-on-error
 DECK_PDFS := $(foreach c,$(CHAPTERS),$(SLIDEDIR)/chapter_$(c)/chapter_$(c).pdf)
 HANDOUT_PDFS := $(foreach c,$(CHAPTERS),$(HANDOUTS)/chapter_$(c)_handout.pdf)
 
-.PHONY: all decks figures adv-figures handouts index docs deploy exams exam-check clean check runsheets notebooks advanced help
+.PHONY: all decks figures adv-figures handouts index docs deploy exams exam-check clean check runsheets notebooks python-course advanced help
 .DEFAULT_GOAL := all
 
 all: figures decks index
@@ -334,6 +336,11 @@ runsheets:
 # back to the notebooks.
 notebooks:
 	@$(PYTHON) Teaching_Guide/check_notebooks.py $(ARGS)
+
+# The Python course has its own check, because its notebooks carry solutions in
+# collapsed text blocks that a plain "run all" never executes.
+python-course:
+	@$(PYTHON) Python_Course/tools/check_course.py $(ARGS)
 
 # Only ever touches LaTeX by-products: no .tex, .pdf or image can match. Note
 # that "check" reads the .log files and "index" the .toc files, and a deck whose

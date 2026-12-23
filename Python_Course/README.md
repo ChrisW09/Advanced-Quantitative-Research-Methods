@@ -1,89 +1,86 @@
-# Python for Data Science Workshop
+# Python for Data Science
 
 A separate, self-contained **beginner Python course** — not part of the
-Advanced Quantitative Research Methods (ISLP) course this repository otherwise holds,
-and with no prerequisites in common. It is vendored here for convenient local
-access; it keeps its own structure, audience and licence, and its own Colab
-links (rebased to this repo's copy below).
+Advanced Quantitative Research Methods (ISLP) course this repository otherwise
+holds, and with no prerequisites in common.
 
-Two tracks: a 90-minute live introduction, then a self-paced deep dive from
-Python fundamentals to a first PyTorch model.
+Every notebook exists in **two versions** with the same file name:
 
-## 🐣 Track 1 — Introduction Session (90 minutes, live)
+| | 🎓 [`teaching/`](./teaching/) | 📘 [`self_study/`](./self_study/) |
+|---|---|---|
+| **For** | presenting in front of the class | revision and practice at home |
+| **Text** | short: one idea per cell | full explanations |
+| **Visuals** | a diagram or chart for every main idea | the same diagrams, next to the explanations |
+| **Exercises** | small ones in between, at least every 15 minutes | the exercises of the lesson, a quiz, and a large graded practice set at the end |
+| **Solutions** | collapsed below each exercise | collapsed below each exercise, with the reasoning |
 
-Five short notebooks, ~75 minutes of content plus ~15 minutes of questions and
-discussion, with a sixth optional bonus. Every notebook is Colab-ready — no
-installation needed.
+Both versions have two tracks: a 90-minute **introduction** (five notebooks and a
+bonus) and an **advanced** track (fifteen notebooks, from Python basics to a first
+neural network).
 
-| # | Notebook | Time | Covers |
-|---|---|:--:|---|
-| 1 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/01_introduction/01_welcome_to_python.ipynb) **Welcome to Python** | ~15 min | What Python is and why it matters for Data Science & AI; notebooks; basic syntax; variables; data types; arithmetic; f-strings |
-| 2 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/01_introduction/02_data_structures.ipynb) **Data Structures** | ~18 min | Lists, tuples/sequences, dictionaries — what each is for and basic operations |
-| 3 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/01_introduction/03_control_flow.ipynb) **Control Flow** | ~12 min | `if / elif / else`, `for` loops, `while` loops — short and conceptual |
-| 4 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/01_introduction/04_functions.ipynb) **Functions** | ~12 min | What functions are, defining and calling, parameters, return values, structuring code |
-| 5 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/01_introduction/05_pandas_intro.ipynb) **First Steps with Pandas** | ~18 min | DataFrames, loading tabular data, inspection, selecting/filtering, simple manipulation, a first chart |
-| ✨ | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/01_introduction/06_seaborn_intro.ipynb) **A First Look at Seaborn** *(bonus, optional)* | ~10 min | The same chart in one line; `hue=` for colour by category; what a seaborn bar chart averages for you |
+## 🐣 Introduction
 
-Session plan with timings and instructor notes:
-[`01_introduction/README.md`](./01_introduction/README.md).
+| # | Notebook | 🎓 Teaching | 📘 Self-study |
+|:--:|---|---|---|
+| 1 | **Welcome to Python** — notebooks, variables, data types, arithmetic, f-strings | [15 min](./teaching/01_introduction/01_welcome_to_python.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/01_introduction/01_welcome_to_python.ipynb) | [15 exercises](./self_study/01_introduction/01_welcome_to_python.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/01_introduction/01_welcome_to_python.ipynb) |
+| 2 | **Data Structures** — lists, tuples, dictionaries, a list of dictionaries as a table | [18 min](./teaching/01_introduction/02_data_structures.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/01_introduction/02_data_structures.ipynb) | [15 exercises](./self_study/01_introduction/02_data_structures.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/01_introduction/02_data_structures.ipynb) |
+| 3 | **Control Flow** — comparisons, `if / elif / else`, `for`, `while`, running totals | [15 min](./teaching/01_introduction/03_control_flow.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/01_introduction/03_control_flow.ipynb) | [14 exercises](./self_study/01_introduction/03_control_flow.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/01_introduction/03_control_flow.ipynb) |
+| 4 | **Functions** — `def`, parameters, `return` vs `print`, default values | [15 min](./teaching/01_introduction/04_functions.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/01_introduction/04_functions.ipynb) | [14 exercises](./self_study/01_introduction/04_functions.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/01_introduction/04_functions.ipynb) |
+| 5 | **First Steps with Pandas** — load, inspect, filter, compute, group, first chart | [20 min](./teaching/01_introduction/05_pandas_intro.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/01_introduction/05_pandas_intro.ipynb) | [14 exercises](./self_study/01_introduction/05_pandas_intro.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/01_introduction/05_pandas_intro.ipynb) |
+| ✨ | **A First Look at Seaborn *(bonus)*** — charts from column names, `hue=`, what a bar averages | [10 min](./teaching/01_introduction/06_seaborn_intro.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/01_introduction/06_seaborn_intro.ipynb) | [11 exercises](./self_study/01_introduction/06_seaborn_intro.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/01_introduction/06_seaborn_intro.ipynb) |
 
-## 🚀 Track 2 — Advanced & Self-Learning (self-paced, ~12–14 h)
+## 🚀 Advanced track
 
-Fifteen notebooks that build directly on Track 1 and go substantially deeper.
-
-**Python fundamentals — in depth**
-
-| # | Notebook | Time |
-|---|---|:--:|
-| 1 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/01_python_basics.ipynb) **Python Basics** — types, conversion pitfalls, rounding, float precision | 30–35 min |
-| 2 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/02_control_structures.ipynb) **Control Structures** — loops in depth, convergence, `break`/`continue`, `try`/`except` | 35–40 min |
-| 3 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/03_lists_data_structures.ipynb) **Lists and Sequences** — slicing, comprehensions, `zip`, tuples, aliasing | 30–40 min |
-| 4 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/04_dictionaries_advanced.ipynb) **Dictionaries and Nested Data** — nested structures, counting, JSON | 35–45 min |
-| 5 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/05_functions_and_modules.ipynb) **Functions and Modules** — `return` vs `print`, `*args`/`**kwargs`, scope, imports | 35–40 min |
-
-**Data science toolkit**
-
-| # | Notebook | Time |
-|---|---|:--:|
-| 6 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/06_numpy_fundamentals.ipynb) **NumPy Fundamentals** — arrays, vectorisation, broadcasting, axes | 45–55 min |
-| 7 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/07_pandas_essentials.ipynb) **Pandas Essentials** — `loc`/`iloc`, boolean masks, `groupby` | 45–55 min |
-| 8 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/08_data_cleaning_preprocessing.ipynb) **Data Cleaning and Preprocessing** — missing values, dtypes, duplicates, outliers, scaling, encoding | 45–55 min |
-| 9 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/09_visualization_matplotlib.ipynb) **Visualisation with Matplotlib** — Figure/Axes, choosing the right chart, subplots | 50–60 min |
-| 10 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/10_visualization_seaborn.ipynb) **Visualisation with Seaborn** — long data, faceting, distributions, heatmaps, palettes | 50–60 min |
-| 11 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/11_exploratory_data_analysis.ipynb) **Exploratory Data Analysis** — the EDA workflow on a real dataset | 50–60 min |
-
-**Machine learning & deep learning**
-
-| # | Notebook | Time |
-|---|---|:--:|
-| 12 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/12_machine_learning_basics.ipynb) **Machine Learning Basics** — supervised vs unsupervised, features/target, train/test, evaluation, overfitting | 45–55 min |
-| 13 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/13_scikit_learn_workflow.ipynb) **The Scikit-Learn Workflow** — classification, regression, pipelines, `GridSearchCV` | 70–85 min |
-| 14 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/14_pytorch_basics.ipynb) **PyTorch Basics** — tensors, autograd, a small neural network, the training loop | 50–60 min |
-
-**Capstone**
-
-| # | Notebook | Time |
-|---|---|:--:|
-| 15 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/02_advanced_self_learning/15_capstone_project.ipynb) **Capstone Project** — a full end-to-end analysis | 75–105 min |
-
-Track overview and learning path:
-[`02_advanced_self_learning/README.md`](./02_advanced_self_learning/README.md).
+| # | Notebook | 🎓 Teaching | 📘 Self-study |
+|:--:|---|---|---|
+| 1 | **Python Basics** — types, conversion pitfalls, rounding, float precision, strings | [45 min](./teaching/02_advanced/01_python_basics.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/01_python_basics.ipynb) | [16 exercises](./self_study/02_advanced/01_python_basics.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/01_python_basics.ipynb) |
+| 2 | **Control Structures** — loops in depth, convergence, `break`/`continue`, `try`/`except` | [45 min](./teaching/02_advanced/02_control_structures.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/02_control_structures.ipynb) | [16 exercises](./self_study/02_advanced/02_control_structures.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/02_control_structures.ipynb) |
+| 3 | **Lists and Sequences** — slicing, comprehensions, `zip`, tuples, aliasing | [45 min](./teaching/02_advanced/03_lists_data_structures.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/03_lists_data_structures.ipynb) | [16 exercises](./self_study/02_advanced/03_lists_data_structures.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/03_lists_data_structures.ipynb) |
+| 4 | **Dictionaries and Nested Data** — nested structures, counting, grouping, JSON | [45 min](./teaching/02_advanced/04_dictionaries_advanced.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/04_dictionaries_advanced.ipynb) | [15 exercises](./self_study/02_advanced/04_dictionaries_advanced.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/04_dictionaries_advanced.ipynb) |
+| 5 | **Functions and Modules** — defaults, `*args`/`**kwargs`, scope, lambdas, imports | [45 min](./teaching/02_advanced/05_functions_and_modules.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/05_functions_and_modules.ipynb) | [16 exercises](./self_study/02_advanced/05_functions_and_modules.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/05_functions_and_modules.ipynb) |
+| 6 | **NumPy Fundamentals** — arrays, vectorisation, masks, broadcasting, axes | [45 min](./teaching/02_advanced/06_numpy_fundamentals.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/06_numpy_fundamentals.ipynb) | [17 exercises](./self_study/02_advanced/06_numpy_fundamentals.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/06_numpy_fundamentals.ipynb) |
+| 7 | **Pandas Essentials** — `loc`/`iloc`, boolean masks, new columns, `groupby` | [45 min](./teaching/02_advanced/07_pandas_essentials.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/07_pandas_essentials.ipynb) | [16 exercises](./self_study/02_advanced/07_pandas_essentials.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/07_pandas_essentials.ipynb) |
+| 8 | **Data Cleaning and Preprocessing** — missing values, dtypes, duplicates, outliers, scaling, encoding | [45 min](./teaching/02_advanced/08_data_cleaning_preprocessing.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/08_data_cleaning_preprocessing.ipynb) | [14 exercises](./self_study/02_advanced/08_data_cleaning_preprocessing.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/08_data_cleaning_preprocessing.ipynb) |
+| 9 | **Visualisation with Matplotlib** — Figure and Axes, choosing a chart, subplots, misleading charts | [45 min](./teaching/02_advanced/09_visualization_matplotlib.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/09_visualization_matplotlib.ipynb) | [16 exercises](./self_study/02_advanced/09_visualization_matplotlib.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/09_visualization_matplotlib.ipynb) |
+| 10 | **Visualisation with Seaborn** — long data, distributions, categories, facets, heatmaps | [45 min](./teaching/02_advanced/10_visualization_seaborn.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/10_visualization_seaborn.ipynb) | [16 exercises](./self_study/02_advanced/10_visualization_seaborn.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/10_visualization_seaborn.ipynb) |
+| 11 | **Exploratory Data Analysis** — an EDA workflow on real data, correlation and its limits | [45 min](./teaching/02_advanced/11_exploratory_data_analysis.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/11_exploratory_data_analysis.ipynb) | [15 exercises](./self_study/02_advanced/11_exploratory_data_analysis.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/11_exploratory_data_analysis.ipynb) |
+| 12 | **Machine Learning Basics** — features and target, train/test, evaluation, overfitting | [45 min](./teaching/02_advanced/12_machine_learning_basics.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/12_machine_learning_basics.ipynb) | [15 exercises](./self_study/02_advanced/12_machine_learning_basics.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/12_machine_learning_basics.ipynb) |
+| 13 | **The Scikit-Learn Workflow** — pipelines, leakage, cross-validation, tuning | [45 min](./teaching/02_advanced/13_scikit_learn_workflow.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/13_scikit_learn_workflow.ipynb) | [16 exercises](./self_study/02_advanced/13_scikit_learn_workflow.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/13_scikit_learn_workflow.ipynb) |
+| 14 | **PyTorch Basics** — tensors, autograd, a small neural network, the training loop | [45 min](./teaching/02_advanced/14_pytorch_basics.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/14_pytorch_basics.ipynb) | [15 exercises](./self_study/02_advanced/14_pytorch_basics.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/14_pytorch_basics.ipynb) |
+| 15 | **Capstone Project** — a venue decision from weather data, from brief to recommendation | [60 min](./teaching/02_advanced/15_capstone_project.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/15_capstone_project.ipynb) | [15 exercises](./self_study/02_advanced/15_capstone_project.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/self_study/02_advanced/15_capstone_project.ipynb) |
 
 ## ☁️ Working in Google Colab
 
-Every notebook is fully Colab-ready: no installation, no downloads, no local
-files. Click any **Open in Colab** badge above, or the badge in the first cell
-of each notebook. Colab opens it read-only from GitHub — use **File → Save a
-copy in Drive** once to keep your edits, then **Runtime → Run all**.
+Every notebook runs in Colab without installation, downloads or local files. Click
+a badge above, or the badge in the first cell of a notebook. Colab opens it
+read-only from GitHub: use **File → Save a copy in Drive** once to keep your
+edits, then **Runtime → Run all**.
+
+## 🛠️ Changing the notebooks
+
+Edit the notebooks directly, in Jupyter, VS Code or Colab. Two small tools help:
+
+```bash
+make python-course                                        # run every notebook and every solution
+python3 Python_Course/tools/embed_figures.py              # redraw the diagrams after a change
+```
+
+- **The check** runs all notebooks from top to bottom, and also every solution
+  inside the collapsed blocks, at the place where a student would try it. It
+  reports errors, and solutions that print something else than they state.
+- **The diagrams** are drawn by the scripts in
+  [`tools/figures/`](./tools/figures/), one file per notebook. They are stored
+  inside the notebooks, because Colab opens a notebook without the files around it.
 
 ## Source
 
-Imported from
+Based on
 [BridgingAISocietySummerSchools/Python-for-Data-Science-Workshop](https://github.com/BridgingAISocietySummerSchools/Python-for-Data-Science-Workshop)
 at commit `94930a6`, part of the
-[Bridging AI & Society Summer Schools](https://bridgingaiandsociety.org).
-Licensed under the MIT License (see `LICENSE` in this folder) — copyright the
-Python Data Science Course authors, not Prof. Dr. Christoph Weisser.
+[Bridging AI & Society Summer Schools](https://bridgingaiandsociety.org), licensed
+under the MIT License (see [`LICENSE`](./LICENSE)) — copyright the Python Data
+Science Course authors.
 
-For updates, issues or the latest version, use the upstream repository linked
-above rather than this copy.
+The self-study notebooks extend the original ones. The teaching notebooks, the
+diagrams, the quizzes and the practice sets were added in this repository, so the
+upstream repository does not contain them.
