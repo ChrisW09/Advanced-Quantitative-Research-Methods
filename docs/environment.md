@@ -37,7 +37,7 @@ source .venv/bin/activate         # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Tested with **Python 3.9+**. Expect around 150 packages and several hundred
+Tested with **Python 3.9–3.13**. Expect around 150 packages and several hundred
 megabytes — see [Why the install is large](#why-the-install-is-large) below.
 
 ## Notes on the chapter-specific packages

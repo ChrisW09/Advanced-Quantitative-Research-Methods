@@ -53,7 +53,7 @@ pip install -r requirements.txt
 jupyter lab Chapters/chapter_03/chapter_03_lab.ipynb
 ```
 
-Tested with **Python 3.9+**. Data loads via the `ISLP` package when installed,
+Tested with **Python 3.9–3.13**. Data loads via the `ISLP` package when installed,
 with an automatic fallback to the bundled `ALL CSV FILES - 2nd Edition/` folder
 — see [Datasets](datasets.md), and [Python environment](environment.md) for what
 is pinned and why.

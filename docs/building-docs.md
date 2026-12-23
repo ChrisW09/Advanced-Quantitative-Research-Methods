@@ -93,23 +93,24 @@ The repository has **no GitHub Actions workflows**. The site is not rebuilt on
 push — what is published stays published until someone deploys a new build.
 ```
 
-GitHub Pages for this repository is configured with `build_type: workflow`,
-which means a workflow was the thing that uploaded each new version. With the
-workflows removed, the last deployment simply remains live. To publish changes
+GitHub Pages for this repository deploys from the `gh-pages` branch. With the
+workflows removed, nothing updates that branch on its own. To publish changes
 you have two routes:
 
-**Build locally, then deploy from a branch.** Switch Pages to *Deploy from a
-branch* in the repository settings, then push the built HTML:
+**Build locally, then deploy from the branch.** From `main`, run:
 
 ```bash
-sphinx-build -b html docs docs/_build/html   # add -W to fail on warnings
-touch docs/_build/html/.nojekyll             # keep _static/ from being stripped
-git subtree push --prefix docs/_build/html origin gh-pages
+make deploy      # build with -W, then commit the HTML to gh-pages and push it
 ```
+
+It builds the site, copies `docs/_build/html/` into a throwaway worktree of
+`gh-pages`, adds `.nojekyll` (which keeps `_static/` from being stripped),
+commits and pushes.
 
 **Or restore the workflow.** The deleted file is one `git revert` away — it
 lived at `.github/workflows/docs.yml` and is in the history if the automatic
-route is wanted back.
+route is wanted back. Switch Pages back to *GitHub Actions* in the repository
+settings with it, because the workflow deploys through `actions/deploy-pages`.
 
 Whichever route, build with `sphinx-build -W --keep-going` first: **any warning
 then fails the build** rather than silently publishing a broken page. That is

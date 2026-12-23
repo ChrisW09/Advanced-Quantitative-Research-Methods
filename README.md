@@ -7,7 +7,7 @@
 
 <p align="center">
   <img alt="Based on ISLP (Springer 2023)" src="docs/badges/based-on-islp.svg">
-  <img alt="Python 3.9+" src="docs/badges/python.svg">
+  <img alt="Python 3.9–3.13" src="docs/badges/python.svg">
   <img alt="Jupyter notebooks" src="docs/badges/jupyter.svg">
   <img alt="Slides: LaTeX Beamer" src="docs/badges/slides.svg">
   <a href="#-lab-notebooks"><img alt="Open in Colab" src="docs/badges/colab.svg"></a>
@@ -39,20 +39,20 @@ Prepared by **Prof. Dr. Christoph Weisser**.
 
 | | Where to go | What you get |
 |:--:|---|---|
-| 🎓 | **Learning it** — [read a deck](#-lecture-slides), then [run its lab](#-lab-notebooks) | The compiled PDFs need no toolchain; every notebook opens in Colab with one click and resolves its own data. |
-| 👩‍🏫 | **Teaching it** — [the teaching guide](#-teaching-it) | An eleven-session plan, per-session runsheets with timings and cut lists, a generated slide index, and one `make` command that keeps them in sync with the decks. |
-| 🛠️ | **Adapting it** — [repository layout](#-repository-layout) | LaTeX sources for every deck and exam, figures regenerated from the datasets by script, and a pinned Python environment. |
+| 🎓 | **Learning it** — [read a deck](#lecture-slides), then [run its lab](#-lab-notebooks) | The compiled PDFs need no toolchain; every notebook opens in Colab with one click and resolves its own data. |
+| 👩‍🏫 | **Teaching it** — [the teaching guide](#teaching-it) | An eleven-session plan, per-session runsheets with timings and cut lists, a generated slide index, and one `make` command that keeps them in sync with the decks. |
+| 🛠️ | **Adapting it** — [repository layout](#repository-layout) | LaTeX sources for every deck and exam, figures regenerated from the datasets by script, and a pinned Python environment. |
 
 ### What's inside
 
 | Material | Count | Notes |
 |---|---|---|
-| [Lecture decks](#-lecture-slides) | 10 | Eight ISLP chapters + a two-part precourse · 901 slides, plus 199 in per-deck appendices |
+| [Lecture decks](#lecture-slides) | 10 | Eight ISLP chapters + a two-part precourse · 901 slides, plus 199 in per-deck appendices |
 | Exercises | 74 short + 35 extended | Each with a full worked solution, tagged [Concept] / [Math] / [Python] / [Integrative] |
 | [Lab notebooks](#-lab-notebooks) | 10 | One per deck, both precourse sessions included, each closing with worked Python solutions to that chapter's exercises |
 | [Mock exams](#-mock-exams) | 3 + 5 | Three full papers plus five 60-minute short exams — each as questions, worked solutions and an in-class review deck, kept out of git |
 | [Datasets](#-python-environment--datasets) | 23 CSVs | From [statlearning.com](https://www.statlearning.com), resolved automatically via `ISLP` |
-| [Teaching guide](#-teaching-it) | 1 kit | Semester plan, runsheets, slide index, before-class checklist, printable handouts |
+| [Teaching guide](#teaching-it) | 1 kit | Semester plan, runsheets, slide index, before-class checklist, printable handouts |
 
 ---
 
@@ -91,7 +91,7 @@ pip install -r requirements.txt
 jupyter lab Chapters/chapter_03/chapter_03_lab.ipynb
 ```
 
-Tested with **Python 3.9+**. Data loads via the `ISLP` package when installed,
+Tested with **Python 3.9–3.13**. Data loads via the `ISLP` package when installed,
 falling back to the bundled `ALL CSV FILES - 2nd Edition/` folder, so it also
 works offline.
 
@@ -134,6 +134,8 @@ evaluation and the lab open the second.
 > question draws on module A8.
 
 ---
+
+<a id="lecture-slides"></a>
 
 ## 🎞️ Lecture slides
 
@@ -331,6 +333,8 @@ Full descriptions for every notebook: [`Python_Course/README.md`](./Python_Cours
 
 ---
 
+<a id="teaching-it"></a>
+
 ## 👩‍🏫 Teaching it
 
 [`Teaching_Guide/`](./Teaching_Guide/) holds what you need to walk into a room:
@@ -458,6 +462,8 @@ formative — the module is graded by the written exam — and each folder carri
 `SOLUTION_NOTES.md` with expected findings and a marking guide.
 
 ---
+
+<a id="repository-layout"></a>
 
 ## 🗂️ Repository layout
 
