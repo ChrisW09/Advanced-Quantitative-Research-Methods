@@ -295,8 +295,9 @@ shared prerequisites. Each of its twenty-one notebooks exists in **two versions*
 
 - 🎓 **Teaching** — short and visual, for presenting in class, with a small exercise
   at least every 15 minutes.
-- 📘 **Self-study** — the full explanations for revision, with a quiz and a large
-  practice set at the end. All exercises have solutions.
+- 📘 **Self-study** — the full explanations for revision, with small tasks in
+  between, a quiz and a large practice set at the end, plus four mixed review
+  notebooks. All exercises have solutions.
 
 It is based on the [Bridging AI & Society Summer Schools](https://bridgingaiandsociety.org)'
 [Python-for-Data-Science-Workshop](https://github.com/BridgingAISocietySummerSchools/Python-for-Data-Science-Workshop)

@@ -108,3 +108,31 @@ def onehot():
     marks = {(i, j): GREEN for i, row in enumerate(rows) for j, v in enumerate(row) if v == "1"}
     grid(ax, 4.0, 2.75, names, rows, (1.85, 1.95, 1.85), row_h=h, size=16, marks=marks)
     return fig
+
+
+@figure("adv_08_merge")
+def merge():
+    fig, ax = canvas(10, 4.45)
+    tone = {"Hamburg": GREEN, "Berlin": BLUE, "Munich": PURPLE}
+    cities = ("Hamburg", "Berlin", "Berlin", "Munich", "Leipzig")
+    rent = {"Berlin": "13", "Hamburg": "12", "Munich": "19"}
+    h, top = 0.48, 3.75
+    y = [top - h * (i + 1.5) for i in range(5)]
+    label(ax, 1.05, 4.1, "persons", size=16, bold=True, mono=True)
+    grid(ax, 0.1, top, ("id", "city"), [(str(i + 1), c) for i, c in enumerate(cities)], (0.6, 1.3), row_h=h,
+         size=15, color=INK, marks={(i, 1): tone[c] for i, c in enumerate(cities) if c in tone})
+    label(ax, 4.4, 4.1, "rents", size=16, bold=True, mono=True)
+    grid(ax, 3.3, top, ("city", "rent"), list(rent.items()), (1.3, 0.9), row_h=h, size=15, color=INK,
+         marks={(i, 0): tone[c] for i, c in enumerate(rent)})
+    for i, city in enumerate(cities):
+        if city in rent:
+            arrow(ax, (2.04, y[i]), (3.24, y[list(rent).index(city)]), color=tone[city], lw=1.8, head=13)
+    label(ax, 2.1, y[4], "no partner", size=14, color=AMBER, bold=True, ha="left")
+    arrow(ax, (5.75, y[1]), (6.65, y[1]), color=INK)
+    label(ax, 8.25, 4.1, 'how="left"', size=16, bold=True, mono=True)
+    rows = [(str(i + 1), c, rent.get(c, "NaN")) for i, c in enumerate(cities)]
+    grid(ax, 6.85, top, ("id", "city", "rent"), rows, (0.6, 1.3, 0.9), row_h=h, size=15, color=INK,
+         marks={(4, 2): AMBER, **{(i, 2): tone[c] for i, c in enumerate(cities) if c in tone}})
+    label(ax, 1.05, 0.5, "The key is the city:\nboth tables have it.", size=14, color=GREY)
+    label(ax, 8.25, 0.5, 'All 5 persons stay.\nhow="inner" would drop person 5.', size=14, color=AMBER)
+    return fig

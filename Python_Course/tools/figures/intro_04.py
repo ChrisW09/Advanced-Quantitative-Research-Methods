@@ -27,7 +27,7 @@ def machine():
     arrow(ax, (1.9, 1.5), (2.9, 1.5))
     box(ax, 3.0, 0.7, 4.0, 1.6, color=PURPLE)
     label(ax, 5.0, 1.85, "to_celsius", mono=True, size=20, color=PURPLE, bold=True)
-    label(ax, 5.0, 1.2, "(f - 32) * 5/9", mono=True, size=18)
+    label(ax, 5.0, 1.2, "(fahrenheit - 32) * 5/9", mono=True, size=17)
     label(ax, 5.0, 2.6, "function", color=PURPLE, bold=True)
     arrow(ax, (7.1, 1.5), (8.1, 1.5))
     box(ax, 8.2, 1.05, 1.5, 0.9, "20.0", color=GREEN, mono=True, size=22)
@@ -57,13 +57,15 @@ def anatomy():
 
 @figure("intro_04_return")
 def return_or_print():
-    fig, ax = canvas(10, 3.1)
-    for x, word, color, target, result in ((0.3, "print", RED, "the screen", "x = None"),
-                                           (5.2, "return", GREEN, "your code", "x = 20.0")):
-        box(ax, x, 0.35, 4.5, 2.5, color=color)
-        label(ax, x + 2.25, 2.45, f"a function with {word}", size=17, color=color, bold=True)
-        box(ax, x + 0.25, 1.35, 1.5, 0.7, "20.0", color=color, fill=WHITE, mono=True, size=18)
-        arrow(ax, (x + 1.85, 1.7), (x + 2.6, 1.7), color=color)
-        label(ax, x + 3.45, 1.7, target, size=17, bold=True)
-        label(ax, x + 2.25, 0.75, f"x = f(68)   gives   {result}", mono=True, size=15)
+    fig, ax = canvas(10, 3.6)
+    for x, word, color, target, call, result in (
+            (0.3, "print", RED, "the screen", "show_celsius", "None"),
+            (5.2, "return", GREEN, "your code", "to_celsius", "20.0")):
+        box(ax, x, 0.3, 4.5, 3.05, color=color)
+        label(ax, x + 2.25, 2.95, f"a function with {word}", size=17, color=color, bold=True)
+        box(ax, x + 0.25, 1.85, 1.5, 0.7, "20.0", color=color, fill=WHITE, mono=True, size=18)
+        arrow(ax, (x + 1.85, 2.2), (x + 2.6, 2.2), color=color)
+        label(ax, x + 3.45, 2.2, target, size=17, bold=True)
+        label(ax, x + 2.25, 1.3, f"x = {call}(68)", mono=True, size=16)
+        label(ax, x + 2.25, 0.75, f"x is {result}", mono=True, size=16, bold=True)
     return fig

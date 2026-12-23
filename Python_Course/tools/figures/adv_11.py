@@ -12,16 +12,16 @@ def checklist():
     fig, ax = canvas(10, 4.5)
     w, h = 2.2, 1.2
 
-    def step(x, y, number, name, tool, color, mono=True):
+    def step(x, y, number, name, tool, color, mono=True, size=13):
         box(ax, x, y, w, h, color=color)
         label(ax, x + w / 2, y + 0.8, f"{number}  {name}", size=16, bold=True)
-        label(ax, x + w / 2, y + 0.35, tool, size=13, mono=mono, color=INK)
+        label(ax, x + w / 2, y + 0.35, tool, size=size, mono=mono, color=INK)
 
     label(ax, 0.2, 4.2, "Facts about the table", size=16, bold=True, color=BLUE, ha="left")
     xs = [0.2 + i * 2.47 for i in range(4)]
     step(xs[0], 2.7, 1, "Source", "one row = ?", BLUE, mono=False)
     step(xs[1], 2.7, 2, "Structure", ".shape .dtypes", BLUE)
-    step(xs[2], 2.7, 3, "Sanity", ".isna()", BLUE)
+    step(xs[2], 2.7, 3, "Sanity", ".isna() .describe()", BLUE, size=12)
 
     label(ax, xs[1], 1.8, "Questions to the data", size=16, bold=True, color=AMBER, ha="left")
     step(xs[0], 0.3, 4, "One column", "histogram", AMBER, mono=False)

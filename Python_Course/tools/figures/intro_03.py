@@ -33,7 +33,7 @@ def indentation():
     for i, text in enumerate(lines):
         label(ax, 0.4, 2.15 - i * 0.5, text, mono=True, size=17, ha="left")
     label(ax, 4.9, 2.15, "a colon opens the block", size=15, ha="left", color=GREY)
-    label(ax, 4.9, 1.4, "4 spaces: runs only if it is cold", size=15, ha="left", color=BLUE, bold=True)
+    label(ax, 4.9, 1.4, "indented: runs only if it is cold", size=15, ha="left", color=BLUE, bold=True)
     label(ax, 4.9, 0.65, "back to the left: always runs", size=15, ha="left", color=GREY)
     return fig
 

@@ -40,7 +40,7 @@ def split_average_combine():
     fig, ax = canvas(10, 3.9)
     rows = [["Asia", "52"], ["Europe", "93"], ["Asia", "84"], ["Africa", "40"], ["Europe", "92"], ["Africa", "42"]]
     color = {"Asia": AMBER, "Europe": BLUE, "Africa": GREEN}
-    label(ax, 1.4, 3.65, "all rows", size=15, bold=True)
+    label(ax, 1.4, 3.65, "example: 6 rows", size=15, bold=True)
     table(ax, 0.2, 3.4, ["continent", "internet"], rows, col_w=1.2, row_h=0.46, size=14, color=INK,
           row_colors=[color[r[0]] for r in rows])
     label(ax, 5.0, 3.65, "1. split", size=15, bold=True)

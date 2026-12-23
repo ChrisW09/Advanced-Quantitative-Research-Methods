@@ -113,6 +113,32 @@ def split():
     return fig
 
 
+@figure("adv_12_tree")
+def tree():
+    # The first two questions that DecisionTreeClassifier learns from the 426 training biopsies.
+    fig, ax = canvas(10, 4.7)
+    box(ax, 3.3, 3.75, 3.6, 0.75, "worst radius > 16.8 ?", color=INK, size=17, bold=True)
+    arrow(ax, (4.2, 3.7), (3.1, 2.95))
+    arrow(ax, (6.0, 3.7), (7.7, 2.95))
+    label(ax, 3.3, 3.45, "no", size=16, bold=True)
+    label(ax, 7.2, 3.45, "yes", size=16, bold=True)
+    box(ax, 0.9, 2.15, 4.3, 0.75, "worst concave points > 0.136 ?", color=INK, size=17, bold=True)
+    arrow(ax, (2.1, 2.1), (1.5, 1.4))
+    arrow(ax, (4.0, 2.1), (4.6, 1.4))
+    label(ax, 1.45, 1.82, "no", size=16, bold=True)
+    label(ax, 4.75, 1.82, "yes", size=16, bold=True)
+    for x, y, name, count, color in ((0.3, 0.55, "benign", "248 of 252 cases", GREEN),
+                                     (3.4, 0.55, "malignant", "21 of 32 cases", RED),
+                                     (6.6, 2.1, "malignant", "134 of 142 cases", RED)):
+        box(ax, x, y, 2.4, 0.8, color=color)
+        label(ax, x + 1.2, y + 0.53, name, size=17, bold=True, color=color)
+        label(ax, x + 1.2, y + 0.22, count, size=13)
+    label(ax, 7.8, 0.98, "max_depth", size=16, color=BLUE, bold=True, mono=True)
+    label(ax, 7.8, 0.62, "how many questions in a row?", size=15, color=BLUE)
+    label(ax, 7.8, 0.28, "here: 2", size=15, color=BLUE)
+    return fig
+
+
 @figure("adv_12_loop")
 def loop():
     fig, ax = canvas(10, 3.3)

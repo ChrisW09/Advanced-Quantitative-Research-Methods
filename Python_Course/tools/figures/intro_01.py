@@ -20,8 +20,8 @@ def run_a_cell():
 @figure("intro_01_variables")
 def variables():
     fig, ax = canvas(10, 3.1)
-    for x, value, name, color in ((0.5, '"Alice"', "name", BLUE), (3.75, "25", "age", AMBER),
-                                  (7.0, "1.70", "height", GREEN)):
+    for x, value, name, color in ((0.5, '"Alice"', "name", GREEN), (3.75, "25", "age", BLUE),
+                                  (7.0, "1.70", "height", AMBER)):
         box(ax, x, 1.45, 2.5, 1.2, value, color=color, mono=True, size=22)
         ax.plot([x + 1.25, x + 1.25], [1.45, 1.05], color=color, lw=2.2)
         box(ax, x + 0.45, 0.45, 1.6, 0.6, name, color=color, fill=color, mono=True, size=17,

@@ -27,17 +27,19 @@ comes at least every 15 minutes. Everything that is left out here is explained i
 
 | Time | Notebook |
 |---|---|
-| 0:00 – 0:05 | Welcome; everybody opens notebook 1 and runs the first cell |
-| 0:05 – 0:20 | [1 · Welcome to Python](01_introduction/01_welcome_to_python.ipynb) |
-| 0:20 – 0:38 | [2 · Data Structures](01_introduction/02_data_structures.ipynb) |
-| 0:38 – 0:53 | [3 · Control Flow](01_introduction/03_control_flow.ipynb) |
-| 0:53 – 1:08 | [4 · Functions](01_introduction/04_functions.ipynb) |
-| 1:08 – 1:28 | [5 · First Steps with Pandas](01_introduction/05_pandas_intro.ipynb) |
+| 0:00 – 0:03 | Welcome; everybody opens notebook 1 |
+| 0:03 – 0:19 | [1 · Welcome to Python](01_introduction/01_welcome_to_python.ipynb) |
+| 0:19 – 0:36 | [2 · Data Structures](01_introduction/02_data_structures.ipynb) |
+| 0:36 – 0:51 | [3 · Control Flow](01_introduction/03_control_flow.ipynb) |
+| 0:51 – 1:07 | [4 · Functions](01_introduction/04_functions.ipynb) |
+| 1:07 – 1:28 | [5 · First Steps with Pandas](01_introduction/05_pandas_intro.ipynb) |
 | 1:28 – 1:30 | How to continue: the self-study version |
 | *spare time* | [Bonus · A First Look at Seaborn](01_introduction/06_seaborn_intro.ipynb), about 10 min |
 
-If the group is slower, shorten the discussions and the second exercises of notebooks 3
-and 4. Keep the full time for notebook 5: this is where everything comes together.
+The plan has no buffer, and the times are estimates. `range()` and `while` at the end of
+notebook 3 are extra (3 min) and not part of the plan. If the group is slower, leave out the
+discussions first, then the second exercises of notebooks 3 and 4. Keep the full time for
+notebook 5: this is where everything comes together.
 
 ## Advanced track: fifteen sessions
 
@@ -61,3 +63,6 @@ if the students also start with the practice set of the self-study version.
 | 13 | [The Scikit-Learn Workflow](02_advanced/13_scikit_learn_workflow.ipynb) — pipelines, leakage, cross-validation, tuning | 45 min | 3 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/13_scikit_learn_workflow.ipynb) |
 | 14 | [PyTorch Basics](02_advanced/14_pytorch_basics.ipynb) — tensors, autograd, a small neural network, the training loop | 45 min | 3 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/14_pytorch_basics.ipynb) |
 | 15 | [Capstone Project](02_advanced/15_capstone_project.ipynb) — a venue decision from weather data, from brief to recommendation | 60 min | 4 | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Python_Course/teaching/02_advanced/15_capstone_project.ipynb) |
+
+After notebooks 5, 11 and 15, a [mixed review](../self_study/README.md#-mixed-reviews) from the
+self-study version fits as homework, or as a session for questions.

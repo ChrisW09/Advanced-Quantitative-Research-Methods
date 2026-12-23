@@ -122,17 +122,17 @@ def break_continue():
     label(ax, x0 + 5.6 * w, 2.6, "never read", size=15, color=GREY)
 
     label(ax, 0.3, 1.25, "continue", mono=True, bold=True, size=20, color=AMBER, ha="left")
-    label(ax, 0.3, 0.85, "skip this item", size=15, ha="left")
+    label(ax, 0.3, 0.85, "skip the rest", size=15, ha="left")
+    label(ax, 0.3, 0.55, "of this round", size=15, ha="left")
     values = (12, -3, 8, -1, 15, -7, 22)
-    good = [i for i, v in enumerate(values) if v > 0]
     for i, value in enumerate(values):
         ok = value > 0
         box(ax, x0 + i * w, 0.7, 0.94, 0.75, value, color=BLUE if ok else AMBER, mono=True, size=16,
             dashed=not ok, text_color=INK if ok else GREY)
-    for a, b in zip(good, good[1:]):
-        arrow(ax, (x0 + a * w + 0.5, 1.5), (x0 + b * w + 0.42, 1.5), curve=-0.3, color=BLUE, head=13)
-    label(ax, x0 + 3.47 * w, 0.35, "negative: go straight to the next one", size=15, color=AMBER,
-          bold=True)
+        if i:
+            arrow(ax, (x0 + (i - 1) * w + 0.47, 1.52), (x0 + i * w + 0.43, 1.52), curve=-0.45,
+                  color=BLUE, head=13)
+    label(ax, x0 + 3.47 * w, 0.35, "negative: read, but not used", size=15, color=AMBER, bold=True)
     return fig
 
 
