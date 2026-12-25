@@ -407,9 +407,9 @@ DiD = 1.74
   \begin{takeaway}[What the figure shows]
     \footnotesize
     The before-and-after comparison gives $3.86$, because it includes the common rise of
-    $2.12$. The comparison of the two groups after 2015 gives $5.08$, because it includes
-    the permanent gap of $3.34$. The DiD estimate is $1.74$. It differs from the true
-    $2.0$ only by sampling error.
+    $2.12$ (both from the unrounded means). The comparison of the two groups in the years
+    from 2015 gives $5.08$, because it includes the permanent gap of $3.34$. The DiD
+    estimate is $1.74$. It differs from the true $2.0$ only by sampling error.
   \end{takeaway}
 \end{frame}
 
@@ -452,10 +452,11 @@ DiD = 1.74
     \textbf{Part 4.} $2.76 \pm 1.96 \times 1.36 = 2.76 \pm 2.67$, which gives
     $[0.09,\; 5.43]$.
     \par\smallskip
-    \textbf{Part 5.} None of the three estimates shows a loss of jobs. The first is
-    small and positive, the second is close to zero, and the DiD is positive. The interval
-    is wide and its lower end is just above zero. The data are hard to reconcile with a
-    large fall in employment, and they leave the size of any gain uncertain.
+    \textbf{Part 5.} The first is small and positive. The second is slightly negative
+    ($-0.14$), and this gap between the states was $-2.89$ before the rise. The DiD is
+    positive, with a wide interval that ends just above zero. The data are hard to
+    reconcile with a large fall in employment, and they leave the size of any gain
+    uncertain.
   \end{solutionbox}
   \begin{mistake}
     Reading $2.75$ as ``New Jersey gained $2.75$ jobs per restaurant''. New Jersey gained
@@ -481,8 +482,8 @@ DiD = 1.74
   \end{block}
   \begin{readme}[How to read the equation]
     The product $\Treat_i \times \Post_t$ is 1 only for treated states after the start.
-    Its coefficient $\tau$ is the DiD estimate. With two groups and two periods the
-    regression returns exactly the number that the four means give.
+    Its coefficient $\tau$ is the DiD estimate. The regression has one coefficient for
+    each of the four cells, so it returns exactly the number that the four means give.
   \end{readme}
   \begin{block}{What the regression adds to the subtraction}
     \begin{itemize}
@@ -493,7 +494,7 @@ DiD = 1.74
   \end{block}
 \end{frame}
 
-\begin{frame}{Each coefficient is a difference of cell means}
+\begin{frame}{The coefficients are built from the four cell means}
   \footnotesize
   \begin{columns}[c]
     \begin{column}{0.54\textwidth}
@@ -603,8 +604,8 @@ treat:post   1.738  0.334
         \begin{itemize}
           \item \texttt{treat}: treated states were $3.34$ points higher before the
                 subsidy existed. This row describes the groups.
-          \item \texttt{post}: the control states gained $2.12$ points after 2015. This
-                row describes the period.
+          \item \texttt{post}: the control states were $2.12$ points higher from 2015
+                than before. This row describes the period.
         \end{itemize}
       \end{block}
       \begin{mistake}
@@ -684,7 +685,7 @@ treat:post   1.738  0.334
   \end{readme}
   \begin{takeaway}[What the assumption buys]
     Under parallel trends, the DiD estimate measures the average effect of the policy on
-    the treated units, the ATT. The appendix gives the derivation in four lines.
+    the treated units, the ATT. The appendix gives the derivation in three lines.
   \end{takeaway}
 \end{frame}
 
@@ -699,7 +700,8 @@ treat:post   1.738  0.334
           \item A shock hits both groups in the same way, for example a national
                 recession.
           \item Units choose treatment because of characteristics that stay constant
-                over time.
+                over time, as long as these characteristics affect the level of the
+                outcome and not its change.
         \end{itemize}
       \end{block}
     \end{column}
@@ -793,11 +795,11 @@ se     0.51   0.45   0.48   0.29  0.33  0.36  0.44  0.51  0.53
     In this second simulation the subsidy has \textbf{no effect}. The treated states gain
     $0.4$ points per year on the others throughout. We chose this trend so that the DiD
     estimate is again $1.74$ (standard error $0.33$). The event study reveals the problem.
-    Its estimates rise steadily from $-1.48$ to $1.89$, with no break in 2015.
+    Its estimates rise from $-1.48$ to $1.89$, with no break in 2015.
   \end{takeaway}
 \end{frame}
 
-\begin{frame}{Four common threats to parallel trends}
+\begin{frame}{Four common threats to a DiD design}
   \footnotesize
   \begin{center}
   \begin{tabular}{@{}L{3.2cm}L{5.7cm}L{4.6cm}@{}}
@@ -843,7 +845,7 @@ se     0.51   0.45   0.48   0.29  0.33  0.36  0.44  0.51  0.53
           \item A shock that arrives together with the policy leaves no trace before
                 the start.
           \item Trends that are parallel in levels are not parallel in logarithms
-                (appendix).
+                when the groups start at different levels (appendix).
         \end{itemize}
       \end{block}
     \end{column}
@@ -859,12 +861,15 @@ se     0.51   0.45   0.48   0.29  0.33  0.36  0.44  0.51  0.53
       \end{block}
     \end{column}
   \end{columns}
+  \par\smallskip
+  A separate linear trend for the treated group (MHE, section 5.2) replaces parallel
+  trends by the assumption that the gap would have continued along a straight line.
 \end{frame}
 
-\begin{frame}{Exercise A15.3 --- Is parallel trends plausible? [Concept]}
+\begin{frame}{Exercise A15.3 --- Are the DiD assumptions plausible? [Concept]}
   \begin{exercise}
-    Three studies use DiD. For each one, say whether parallel trends is plausible. Name
-    the problem and, where you can, the direction of the bias.
+    Three studies use DiD. For each one, say whether the DiD assumptions are plausible.
+    Name the problem and, where you can, the direction of the bias.
     \begin{enumerate}
       \item \textbf{Training.} Workers enrol in a training programme after their earnings
             have fallen. The study compares their earnings in the year before enrolment
@@ -883,24 +888,27 @@ se     0.51   0.45   0.48   0.29  0.33  0.36  0.44  0.51  0.53
 
 \begin{frame}{Solution --- Exercise A15.3}
   \begin{solutionbox}
-    \textbf{Part 1. Not plausible.} This is the dip before treatment (Ashenfelter 1978).
+    \textbf{Part 1. Parallel trends fails.} This is the dip before treatment (Ashenfelter
+    1978).
     Part of the fall in earnings is temporary, so earnings would have recovered without
     training. The control group has no such recovery. DiD counts the recovery as an
     effect, and the estimate is too large. An earlier base year reduces the problem.
     \par\smallskip
-    \textbf{Part 2. Not plausible for this base period.} Customers react before the tax
-    starts. Purchases are unusually high in the last quarter before the start, and
-    unusually low in the first quarter after it, because households use up their stock.
+    \textbf{Part 2. Anticipation.} Customers react before the tax starts, so the base
+    period is already affected by the policy. Purchases are unusually high in the last
+    quarter before the start, and unusually low in the first quarter after it, because
+    households use up their stock.
     DiD overstates the fall in consumption. It is better to date the treatment at the
     announcement, or to leave out the quarters around the start.
     \par\smallskip
     \textbf{Part 3. The pre-trends are fine, and the design is still in doubt.} Six
     parallel years support the assumption. The smaller classes arrive in the same year
-    and only in the treated state. DiD estimates the joint effect of both reforms.
+    and only in the treated state. DiD estimates the joint effect of both reforms. If
+    smaller classes raise scores, the estimate is too large.
   \end{solutionbox}
   \begin{mistake}
-    Treating a flat pre-trend plot as proof. It rules out different trends before the
-    start. It says nothing about a second event in the year of the policy.
+    Treating a flat pre-trend plot as proof. It says nothing about a second event in the
+    year of the policy.
   \end{mistake}
 \end{frame}
 
@@ -986,8 +994,8 @@ se     0.51   0.45   0.48   0.29  0.33  0.36  0.44  0.51  0.53
   \begin{takeaway}[The link to the regression DiD]
     The unit effects replace the dummy $\Treat_i$, and the time effects replace the dummy
     $\Post_t$. With two groups and one starting date, $D_{it} = \Treat_i \times \Post_t$,
-    and the coefficient $\hat\tau$ is exactly the DiD estimate. In the running example
-    both are $1.738$.
+    and in a balanced panel the coefficient $\hat\tau$ is exactly the DiD estimate. In
+    the running example both are $1.738$.
   \end{takeaway}
 \end{frame}
 
@@ -1122,10 +1130,8 @@ dummies 1.738 | by hand 1.738
 
 \begin{frame}{Solution --- Exercise A15.4}
   \begin{solutionbox}
-    \textbf{Part 1.} Shop A: $\bar x = 11$, $\bar y = 46$. Shop B: $\bar x = 15$,
-    $\bar y = 66$.
-    \par\smallskip
-    \textbf{Part 2.} In both shops the demeaned prices are $-1,\, 0,\, 1$ and the demeaned
+    \textbf{Parts 1 and 2.} Shop A: $\bar x = 11$, $\bar y = 46$. Shop B: $\bar x = 15$,
+    $\bar y = 66$. In both shops the demeaned prices are $-1,\, 0,\, 1$ and the demeaned
     sales are $4,\, 0,\, -4$.
     \par\smallskip
     \textbf{Part 3.} $\sum \tilde x\,\tilde y = 2 \times \big[(-1)(4) + 0 + (1)(-4)\big] = -16$
@@ -1138,11 +1144,13 @@ dummies 1.738 | by hand 1.738
     difference as an effect of the price. Check: the overall means are $\bar x = 13$ and
     $\bar y = 56$, so $\sum (x - 13)(y - 56) = 104$ and $\sum (x - 13)^2 = 28$, and
     $104 / 28 = 3.71$.
+    \par\smallskip
+    \textbf{A note on the method.} The exercise uses shop effects only. The price moves
+    in the same way in both shops, so month effects would leave nothing to estimate from.
   \end{solutionbox}
   \begin{mistake}
-    Concluding that the within slope is the causal effect of the price. Shop effects
-    remove the location. A promotion in month 1 that changed both price and sales would
-    still bias the within slope.
+    Reading the within slope as the causal effect of the price. A promotion in month 1
+    that changed both price and sales would still bias it.
   \end{mistake}
 \end{frame}
 
@@ -1166,19 +1174,23 @@ dummies 1.738 | by hand 1.738
     \begin{column}{0.485\textwidth}
       \begin{alertblock}{The consequence}
         The conventional formula for standard errors treats all 400 errors as
-        independent. It counts more information than the data contain. The standard
-        errors are too small, and too many results look significant.
+        independent. It counts more information than the data contain. In the
+        fixed-effects regression the standard errors are too small, and too many
+        results look significant.
       \end{alertblock}
     \end{column}
   \end{columns}
+  \vspace{-1mm}
   \begin{readme}[Reminder from module A13]
     Take a regressor that is constant within groups of size $n$, and errors with
     correlation $\rho$ within a group. The conventional standard error must then be
-    multiplied by $\sqrt{1 + (n - 1)\rho}$. MHE calls this square root the Moulton factor.
+    multiplied by $\sqrt{1 + (n - 1)\rho}$, which MHE calls the Moulton factor.
+    In a panel the treatment changes within a state, so the formula is only a guide. The
+    correlation of the errors and of $D_{it}$ over time decides (MHE, section 8.2.2).
   \end{readme}
   \begin{numexample}[A calculation with assumed values]
-    With $n = 10$ and $\rho = 0.5$ the factor is $\sqrt{1 + 9 \times 0.5} = \sqrt{5.5}
-    = 2.35$. A $t$ statistic of $4.0$ becomes $4.0 / 2.35 = 1.70$.
+    For $n = 10$ and $\rho = 0.5$ the factor is $\sqrt{1 + 9 \times 0.5} = 2.345$. A
+    $t$ statistic of $4.0$ becomes $4.0 / 2.345 = 1.71$.
   \end{numexample}
 \end{frame}
 
@@ -1199,9 +1211,10 @@ dummies 1.738 | by hand 1.738
 \begin{frame}[fragile]{The rule, and how to apply it in Python}
   \begin{block}{Rule}
     \footnotesize
-    Cluster the standard errors at the level at which the treatment is assigned. The
-    subsidy is assigned to states, so we cluster by state.
+    Cluster the standard errors at the level at which the treatment is assigned. Here
+    this is the state.
   \end{block}
+  \vspace{-1.5mm}
 \begin{lstlisting}
 f = "y ~ did + C(state) + C(year)"
 conv = smf.ols(f, data=df).fit()            # conventional
@@ -1216,7 +1229,9 @@ clustered     se 0.355  t 4.9
   \begin{takeaway}[Reading the output]
     \footnotesize
     Both fits give the estimate $1.738$. The clustered standard error is
-    $0.355 / 0.197 = 1.8$ times as large as the conventional one.
+    $0.355 / 0.197 = 1.8$ times as large as the conventional one. It is $0.355$ here and
+    $0.334$ in section 2, for the same estimate. \texttt{statsmodels} scales the
+    clustered variance by $(N-1)/(N-K)$, and $K$ now counts the 48 state and year dummies.
   \end{takeaway}
 \end{frame}
 
@@ -1229,13 +1244,17 @@ clustered     se 0.355  t 4.9
   \begin{block}{2. How many clusters are there?}
     Clustered standard errors are reliable when there are many clusters. MHE devotes
     section 8.2.3, ``Fewer than 42 Clusters'', to the case with few. In the running
-    example 40 states are enough, as the placebo test of the previous slide shows. With
-    10 clusters or fewer, use the wild cluster bootstrap (appendix).
+    example 40 states are enough, as the placebo test showed. With fewer than about 30
+    clusters, do not rely on the clustered standard error alone. Use the $t$ distribution
+    with $G - 1$ degrees of freedom for $G$ clusters, or the wild cluster bootstrap
+    (appendix).
   \end{block}
   \begin{block}{3. The effect is less significant after clustering. Is that a problem?}
     No. The clustered standard error describes the uncertainty correctly. An analyst who
     picks the standard error that gives the smaller $p$-value has the problem of module
-    A7.
+    A7. Clustering can also lower a standard error. In the regression of section 2, which
+    has no state effects, the conventional standard error of the interaction is $0.599$
+    and the clustered one is $0.334$.
   \end{block}
 \end{frame}
 
@@ -1269,8 +1288,8 @@ clustered     se 0.355  t 4.9
     from zero at the 5\% level, and it is far less precise than the first interval
     suggests.
     \par\smallskip
-    \textbf{Part 3.} The level of the data does not decide. The level of the assignment
-    does. Clustering by pupil only allows for correlation between the two scores of one
+    \textbf{Part 3.} The level of the assignment decides, whatever the level of the
+    data. Clustering by pupil only allows for correlation between the two scores of one
     pupil. It still treats pupils of the same school as independent.
     \par\smallskip
     \textbf{Part 4.} With 12 clusters the clustered standard error is itself unreliable
@@ -1367,8 +1386,8 @@ clustered     se 0.355  t 4.9
   \par\smallskip
   \begin{takeaway}[What the sketch shows]
     The true effect on the late adopters is $+2$. The comparison returns $-2$, because
-    the ``control'' group is still rising under its own treatment. In the simulation on
-    the next slide this comparison gives $-2.28$.
+    the ``control'' group is still rising under its own treatment. In the simulation of
+    the next slide it gives $-2.28$ (appendix).
   \end{takeaway}
 \end{frame}
 
@@ -1498,7 +1517,7 @@ print((w > 0.01).sum(), "donors | gap in year 20:", round(gap[-1], 2))
 \end{frame}
 
 \begin{frame}{Solution --- Extended Exercise A15.1 (1/2)}
-  \begin{solutionbox}[Solution --- design]
+  \begin{solutionbox}[Solution: design]
     \textbf{Part 1.} There are three cohorts: March 2023, September 2023, and not yet
     treated. The last 40 stores are valid controls in every month up to December 2024.
     The September stores are valid controls for the March cohort from March to August
@@ -1522,7 +1541,7 @@ print((w > 0.01).sum(), "donors | gap in year 20:", round(gap[-1], 2))
 \end{frame}
 
 \begin{frame}{Solution --- Extended Exercise A15.1 (2/2)}
-  \begin{solutionbox}[Solution --- evidence and advice]
+  \begin{solutionbox}[Solution: evidence and advice]
     \textbf{Part 4.} An event-study plot for each cohort, with the months before the
     start as leads. For the March cohort, January 2022 is 14 months before the start, so
     there are enough leads. Leads that fall towards the start would confirm the dip in
@@ -1636,8 +1655,8 @@ print(round(res.params["did"], 3), round(res.std_errors["did"], 3))
 \end{frame}
 
 \begin{frame}[fragile]{Solution --- Exercise A15.6 (1/2)}
-  \begin{solutionbox}[Solution --- code]
-\begin{lstlisting}
+  \begin{solutionbox}[Solution: parts 1 and 2]
+\begin{lstlisting}[aboveskip=0pt,belowskip=1pt]
 df = make_panel(np.random.default_rng(15), effect=1.0)
 cl = dict(cov_type="cluster", cov_kwds={"groups": df["state"]})
 c = df.groupby(["treat", "post"])["y"].mean().unstack()      # part 1
@@ -1647,36 +1666,41 @@ m = smf.ols("y ~ treat * post", data=df).fit(**cl)           # part 2
 lo, hi = m.conf_int().loc["treat:post"]
 print(f"DiD {did:.3f} | regression {m.params['treat:post']:.3f} "
       f"(SE {m.bse['treat:post']:.3f}), 95% CI [{lo:.2f}, {hi:.2f}]")
-# part 3: the loop and the regression of the event-study slide
-f = "y ~ did + C(state) + C(year)"                           # part 4
-for fit in [smf.ols(f, data=df).fit(), smf.ols(f, data=df).fit(**cl)]:
-    print(f"SE {fit.bse['did']:.3f}, t {fit.tvalues['did']:.1f}")
 \end{lstlisting}
-  \end{solutionbox}
-\end{frame}
-
-\begin{frame}[fragile]{Solution --- Exercise A15.6 (2/2)}
-  \begin{solutionbox}[Solution --- output and reading]
-\begin{lstlisting}[style=Out]
+\begin{lstlisting}[style=Out,aboveskip=1pt,belowskip=1pt]
 post       0      1
 treat
 0      49.94  51.98
 1      54.24  57.04
 DiD 0.771 | regression 0.771 (SE 0.370), 95% CI [0.05, 1.50]
-      lead5  lead4  lead3  lead2  lag0  lag1  lag2  lag3  lag4
-coef   0.13   0.02   0.22  -0.07  1.02  0.69  0.73  0.62  1.08
-se     0.53   0.51   0.45   0.37  0.32  0.41  0.49  0.57  0.66
-SE 0.204, t 3.8
-SE 0.394, t 2.0
 \end{lstlisting}
     \textbf{Parts 1 and 2.} Both routes give $0.77$. The interval from $0.05$ to $1.50$
     contains the true effect of $1.0$.
-    \par\smallskip
+  \end{solutionbox}
+\end{frame}
+
+\begin{frame}[fragile]{Solution --- Exercise A15.6 (2/2)}
+  \begin{solutionbox}[Solution: parts 3 and 4]
+\begin{lstlisting}[aboveskip=0pt,belowskip=1pt]
+# part 3: the loop and the regression of the event-study slide
+f = "y ~ did + C(state) + C(year)"                           # part 4
+for fit in [smf.ols(f, data=df).fit(), smf.ols(f, data=df).fit(**cl)]:
+    print(f"SE {fit.bse['did']:.3f}, t {fit.tvalues['did']:.2f}")
+\end{lstlisting}
+\begin{lstlisting}[style=Out,aboveskip=1pt,belowskip=1pt]
+      lead5  lead4  lead3  lead2  lag0  lag1  lag2  lag3  lag4
+coef   0.13   0.02   0.22  -0.07  1.02  0.69  0.73  0.62  1.08
+se     0.53   0.51   0.45   0.37  0.32  0.41  0.49  0.57  0.66
+SE 0.204, t 3.79
+SE 0.394, t 1.96
+\end{lstlisting}
     \textbf{Part 3.} The leads lie between $-0.07$ and $0.22$, and each is smaller than
     its standard error. They give no sign of different trends before 2015.
     \par\smallskip
     \textbf{Part 4.} The estimate stays at $0.771$. With clustered standard errors the
-    $t$ statistic falls from $3.8$ to $2.0$.
+    $t$ statistic falls from $3.79$ to $1.96$. The standard error is $0.394$ here and
+    $0.370$ in part 2, because the small-sample factor of \texttt{statsmodels} counts the
+    48 dummies. The estimate is at the edge of significance at the 5\% level.
   \end{solutionbox}
 \end{frame}
 
@@ -1705,15 +1729,17 @@ SE 0.394, t 2.0
 \end{frame}
 
 \begin{frame}[fragile]{Solution --- Extended Exercise A15.2 (1/3)}
-  \begin{solutionbox}[Solution --- code]
+  \vspace*{-1.5mm}
+  \begin{solutionbox}[Solution: code]
 \begin{lstlisting}
 df = make_panel(np.random.default_rng(15), effect=1.0, trend_gap=0.3)
 cl = dict(cov_type="cluster", cov_kwds={"groups": df["state"]})
 f = "y ~ did + C(state) + C(year)"
 fe = smf.ols(f, data=df).fit(**cl)                           # part 1
 print(f"TWFE {fe.params['did']:.3f} (SE {fe.bse['did']:.3f})")
-# part 2: build the lead and lag dummies as on the event-study slide
-es = smf.ols(f2, data=df).fit(**cl)      # f2: the event-study formula
+# part 2: the loop of the event-study slide builds the dummies and names
+f2 = "y ~ " + " + ".join(names) + " + C(state) + C(year)"
+es = smf.ols(f2, data=df).fit(**cl)
 print(es.params[names].round(2).to_frame("coef").T)
 df["trend_t"] = df.treat * (df.year - 2010)                  # part 3
 tr = smf.ols(f + " + trend_t", data=df).fit(**cl)
@@ -1725,7 +1751,7 @@ print(f"with trend {tr.params['did']:.3f} (SE {tr.bse['did']:.3f}), "
 \end{frame}
 
 \begin{frame}[fragile]{Solution --- Extended Exercise A15.2 (2/3)}
-  \begin{solutionbox}[Solution --- output and parts 1 and 2]
+  \begin{solutionbox}[Solution: output and parts 1 and 2]
 \begin{lstlisting}[style=Out]
 TWFE 2.271 (SE 0.394)
       lead5  lead4  lead3  lead2  lag0  lag1  lag2  lag3  lag4
@@ -1735,10 +1761,10 @@ with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
     \textbf{Part 1.} The estimate is $2.27$ with a standard error of $0.39$. It is more
     than twice the true effect of $1.0$, and it looks precise.
     \par\smallskip
-    \textbf{Part 2.} The leads rise from $-1.07$ to $-0.37$, and the lags continue on a
-    similar slope up to $2.58$. The treated states were gaining on the control states
-    before 2015. Parallel trends fails, and the estimate of part 1 mixes the effect with
-    the trend.
+    \textbf{Part 2.} The leads rise from $-1.07$ to $-0.37$, so the treated states were
+    gaining on the control states before 2015. In 2015 the estimate jumps to $1.32$, the
+    effect of $1.0$ plus one more year of the trend, and the lags rise further to $2.58$.
+    Parallel trends fails, and the estimate of part 1 mixes the effect with the trend.
   \end{solutionbox}
   \begin{readme}[A check with the numbers of the simulation]
     \footnotesize
@@ -1749,7 +1775,7 @@ with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
 \end{frame}
 
 \begin{frame}{Solution --- Extended Exercise A15.2 (3/3)}
-  \begin{solutionbox}[Solution --- parts 3 and 4]
+  \begin{solutionbox}[Solution: parts 3 and 4]
     \textbf{Part 3.} The estimate falls to $0.85$, close to the true $1.0$. The estimated
     trend gap is $0.285$ per year, and the simulation uses $0.3$. The standard error
     rises from $0.394$ to $0.409$. The interval from $0.04$ to $1.65$ is wide.
@@ -1785,8 +1811,8 @@ with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
           a trend gap also gives $1.74$. The event study tells the two apart.
     \item Unit and time fixed effects extend DiD to full panels. Police and crime: slope
           $+2.56$ across cities, $-1.31$ within cities.
-    \item Standard errors are clustered at the level of assignment. Running example:
-          $0.197$ conventional, $0.355$ clustered.
+    \item Standard errors are clustered at the level of assignment. Fixed-effects
+          regression of the running example: $0.197$ conventional, $0.355$ clustered.
     \item With staggered adoption, two-way fixed effects gave $1.82$ for a true $3.82$.
           Comparisons with units not yet treated gave $3.73$.
   \end{itemize}
@@ -1855,7 +1881,7 @@ with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
           DiD estimate as an effect.
     \item More than two periods or groups: use unit and time fixed effects.
     \item Cluster the standard errors at the level at which the treatment was assigned.
-          With fewer than about ten clusters, use the wild cluster bootstrap.
+          With fewer than about 30 clusters, use the wild cluster bootstrap.
     \item Units that start at different times: compare each cohort with units that are
           not treated yet. Do not rely on one two-way fixed-effects coefficient.
     \item One treated unit and many candidate controls: consider synthetic control, and
@@ -1876,7 +1902,7 @@ with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
             anticipate the policy or entered after a dip.
       \item Believing that fixed effects remove confounders that change over time.
       \item Reporting conventional standard errors for panel data.
-      \item Using already-treated units as controls when the effect grows over time.
+      \item Using already-treated units as controls when the effect changes over time.
       \item Choosing the control group, the time window or the trend term after seeing
             the estimate.
     \end{enumerate}
@@ -1922,7 +1948,8 @@ with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
       \item Unit and time fixed effects are the regression form of DiD. They remove what
             is constant within a unit and what is common within a period.
       \item In a panel, cluster the standard errors at the level of assignment. In the
-            running example this raised the standard error from $0.197$ to $0.355$.
+            fixed-effects regression of the running example this raised the standard
+            error from $0.197$ to $0.355$.
       \item When units start at different times, use only units not yet treated as
             controls.
     \end{enumerate}
@@ -1975,20 +2002,23 @@ with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
 
 \begin{frame}{What DiD identifies: the ATT under parallel trends}
   \footnotesize
-  Write $T$ for the treated group and $C$ for the control group, and $Y_1$, $Y_0$ for the
-  outcome after and before. The treated group is observed with treatment after the start
-  and without treatment before it. The control group is always observed without.
+  $Y_{\text{after}}$ and $Y_{\text{before}}$ are the outcomes after and before the start,
+  as in section 3. The treated group is observed with treatment after the start and
+  without treatment before it. The control group is always observed without.
   \begin{align*}
     \text{DiD}
-      &= E[\,Y_1 - Y_0 \mid T\,] - E[\,Y_1 - Y_0 \mid C\,] \\
-      &= E[\,Y_1(1) - Y_0(0) \mid T\,] - E[\,Y_1(0) - Y_0(0) \mid C\,] \\
-      &= \underbrace{E[\,Y_1(1) - Y_1(0) \mid T\,]}_{\text{ATT}}
-         + \underbrace{E[\,Y_1(0) - Y_0(0) \mid T\,] - E[\,Y_1(0) - Y_0(0) \mid C\,]}_{\text{difference in trends without treatment}}
+      &= E[Y_{\text{after}} - Y_{\text{before}} \mid \text{treated}]
+         - E[Y_{\text{after}} - Y_{\text{before}} \mid \text{control}] \\
+      &= E[Y_{\text{after}}(1) - Y_{\text{before}}(0) \mid \text{treated}]
+         - E[Y_{\text{after}}(0) - Y_{\text{before}}(0) \mid \text{control}] \\
+      &= \underbrace{E[Y_{\text{after}}(1) - Y_{\text{after}}(0) \mid \text{treated}]}_{\text{ATT}}
+         + \underbrace{E[Y_{\text{after}}(0) - Y_{\text{before}}(0) \mid \text{treated}]
+           - E[Y_{\text{after}}(0) - Y_{\text{before}}(0) \mid \text{control}]}_{\text{difference in trends without treatment}}
   \end{align*}
   \begin{readme}[How to read the derivation]
-    The third line adds and subtracts $E[\,Y_1(0) \mid T\,]$, the outcome that the treated
-    group would have had without treatment. Under parallel trends the second term is
-    zero, and DiD equals the ATT.
+    The third line adds and subtracts $E[\,Y_{\text{after}}(0) \mid \text{treated}\,]$,
+    the outcome that the treated group would have had without treatment. Under parallel
+    trends the second term is zero, and DiD equals the ATT.
   \end{readme}
   \begin{block}{Two remarks}
     \begin{itemize}
@@ -2002,15 +2032,16 @@ with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
 
 \begin{frame}{Levels or logs: parallel trends depends on the scale}
   \begin{center}
-    \includegraphics[width=0.86\textwidth,height=0.47\textheight,keepaspectratio]{cha15_levels_logs.png}
+    \includegraphics[width=0.86\textwidth,height=0.43\textheight,keepaspectratio]{cha15_levels_logs.png}
   \end{center}
   \begin{takeaway}[What the figure shows]
     \footnotesize
     The control group goes from 100 to 110 and the treated group from 200 to 210. In
-    levels both gain 10, and the DiD is $0$. In logs the control group gains 10\% and the
-    treated group 5\%, and the DiD is $\ln(210/200) - \ln(110/100) = -0.047$. Parallel
-    trends can hold on one scale only. Decide with an argument: do common shocks add the
-    same amount to both groups, or the same percentage?
+    levels both gain 10, and the DiD is $0$. The control group grows by 10\% and the
+    treated group by 5\%, so the DiD in logs is $\ln(210/200) - \ln(110/100) = -0.047$.
+    When the groups start at different levels and the outcome changes over time, parallel
+    trends holds on at most one of the two scales. Decide with an argument: do common
+    shocks add the same amount to both groups, or the same percentage?
   \end{takeaway}
 \end{frame}
 
@@ -2020,7 +2051,7 @@ with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
   $X$.
   \begin{block}{Regression with covariates}
     \[
-      Y_{it} = \alpha_i + \lambda_t + \tau\,D_{it} + X_{it}'\beta + \varepsilon_{it}
+      Y_{it} = \alpha_i + \lambda_t + \tau\,D_{it} + X_{it}'\delta + \varepsilon_{it}
     \]
   \end{block}
   \begin{columns}[T]
@@ -2159,10 +2190,11 @@ with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
   \end{tabular}
   \end{center}
   \vspace{-1mm}
-  \begin{takeaway}[What the estimators share]
-    All of them avoid comparisons in which already-treated units serve as controls.
+  \begin{takeaway}[Reading the table]
+    The first three avoid comparisons in which already-treated units serve as controls.
     Section 7 of the lab notebook builds such an estimate by hand ($3.73$ for a true
-    $3.82$). The packages are not part of the course environment, so no output is shown.
+    $3.82$). The Goodman-Bacon decomposition shows how much weight such comparisons
+    carry. The packages are not part of the course environment.
   \end{takeaway}
 \end{frame}
 
@@ -2181,8 +2213,8 @@ with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
     \begin{column}{0.485\textwidth}
       \begin{block}{Why the weights are restricted}
         Weights between 0 and 1 keep the synthetic unit inside the range of the donors.
-        The method does not extrapolate. Most weights become exactly zero, so the
-        comparison is easy to describe.
+        The method does not extrapolate. Usually most weights become exactly zero, so
+        the comparison is easy to describe.
       \end{block}
     \end{column}
     \begin{column}{0.485\textwidth}
@@ -2218,26 +2250,26 @@ with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
 \begin{frame}{Few clusters}
   \footnotesize
   \begin{alertblock}{The problem}
-    The clustered standard error is itself an estimate, and it needs many clusters. With
-    few clusters it is too small on average, and tests reject too often (MHE, section
-    8.2.3, ``Fewer than 42 Clusters'').
+    The clustered standard error is itself an estimate. With few clusters it is too small
+    on average, and tests reject too often (MHE, section 8.2.3, ``Fewer than 42
+    Clusters'').
   \end{alertblock}
   \begin{block}{What to do}
     \begin{itemize}
       \item \textbf{Wild cluster bootstrap} (Cameron, Gelbach and Miller 2008). Flip the
             sign of all residuals of a cluster at random and estimate again. Many such
             draws give the distribution of the $t$ statistic.
-      \item \textbf{Aggregate.} Average the data by cluster and period before the
-            regression.
+      \item \textbf{Aggregate.} Average the data to one value before and one value
+            after the start for each cluster. Then compare the changes of the treated
+            and the control clusters with a $t$ test (Bertrand, Duflo and Mullainathan
+            2004). In the running example this gives a standard error of $0.337$ with 38
+            degrees of freedom.
       \item \textbf{Use the $t$ distribution} with (clusters $-$ 1) degrees of freedom
-            (\texttt{use\_t=True} in \texttt{statsmodels}).
+            (\texttt{use\_t=True} in \texttt{statsmodels}). With 40 states the critical
+            value is $2.02$ instead of $1.96$.
       \item \textbf{One treated cluster.} Use synthetic control with placebo units.
     \end{itemize}
   \end{block}
-  \begin{numexample}[The running example]
-    With 40 states the placebo test gave 5 to 6\% false positives. The critical value of
-    the $t$ distribution with 39 degrees of freedom is $2.02$ instead of $1.96$.
-  \end{numexample}
 \end{frame}
 
 \begin{frame}{The limits of pre-trend tests}

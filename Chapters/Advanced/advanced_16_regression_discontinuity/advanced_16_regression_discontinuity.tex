@@ -251,7 +251,7 @@
       We simulate 4{,}000 students who sit a test. Scores lie between 25 and 97.
       \begin{itemize}
         \item A student with 60 points or more receives a scholarship. This applies to
-              53.4 percent of the students.
+              2{,}138 of the 4{,}000 students.
         \item The outcome is earnings at age 30 in thousand euros.
         \item The simulation contains the true effect. At 60 points the scholarship raises
               earnings by 3.0.
@@ -309,8 +309,10 @@
               ability, motivation and family background.
         \item Whether a student ends at 59 or at 61 depends partly on chance: the
               selection of questions, the form on the day, the marker.
-        \item Close to the cutoff the rule therefore works like a small experiment. The
-              two groups differ in the scholarship and in little else.
+        \item Close to the cutoff the rule therefore works almost like a small
+              experiment. The two groups differ in the scholarship, by a few points in
+              the score, and in little else. The section on estimation deals with these
+              few points.
       \end{enumerate}
       \vspace{1mm}
       Far from the cutoff this argument does not hold. A student with 35 points and a
@@ -398,7 +400,7 @@
     and 100 percent. In case 3 a firm can decide to stay at 49 employees, so
     manipulation is a risk.
     \par
-    \textbf{Take-away.} The design needs a rule that links the treatment to one
+    \textbf{Takeaway.} The design needs a rule that links the treatment to one
     variable and one threshold.
   \end{solutionbox}
   \begin{mistake}
@@ -470,8 +472,9 @@
   \footnotesize
   \begin{block}{Continuity assumption}
     The mean potential outcomes $E[Y(0) \mid X = x]$ and $E[Y(1) \mid X = x]$ are
-    continuous functions of $x$ at the cutoff $c$. In words: without the scholarship,
-    mean earnings would not jump at 60 points.
+    continuous functions of $x$ at the cutoff $c$. In words: mean earnings would not
+    jump at 60 points if nobody received the scholarship, and they would not jump if
+    everybody received it.
   \end{block}
   Under this assumption the students just below the cutoff tell us what the students
   just above would have earned without the scholarship. The effect at the cutoff is
@@ -585,8 +588,8 @@
   \begin{readme}[Why the running variable is a special confounder]
     The score affects both the scholarship and later earnings, so it is a confounder.
     We observe it completely, and it determines the treatment completely. Unobserved
-    variables such as motivation still affect earnings, but they change smoothly with the
-    score and cannot produce a jump.
+    variables such as motivation still affect earnings. As long as they change smoothly
+    with the score, they cannot produce a jump. This is the continuity assumption.
   \end{readme}
   Without overlap we must describe how the outcome depends on $X$ close to the cutoff.
   The next section shows how to do this with few assumptions.
@@ -634,11 +637,11 @@
     all data. At the cutoff the lines give $30.0 + 0.80 \times 40 = 62.0$ and
     $34.5 + 0.60 \times 40 = 58.5$, so the effect is again 3.5.
     \par
-    \textbf{Take-away.} The estimate is the vertical distance of the two lines at the cutoff.
+    \textbf{Takeaway.} The estimate is the vertical distance of the two lines at the cutoff.
   \end{solutionbox}
   \begin{mistake}
-    Forgetting to centre the running variable. With $X - c$ in the regression, the
-    coefficient of the treatment indicator is the jump at the cutoff.
+    Forgetting to centre the running variable. With $X - c$ in each line, the two
+    intercepts are the fitted values at the cutoff.
   \end{mistake}
 \end{frame}
 
@@ -651,7 +654,7 @@
   Cut the running variable into bins of equal width, with the cutoff as a bin edge, and
   compute the mean outcome in each bin.
 \begin{lstlisting}
-# df: the scholarship data (lab notebook, section 1)
+# df: scholarship data (notebook, section 1). plt: matplotlib.pyplot
 df["bin"] = 2 * np.floor(df.score / 2) + 1    # bin midpoints 25, 27, ...
 means = df.groupby("bin").earn.mean()
 print(means.loc[55:65].round(2).to_frame().T.to_string())
@@ -687,15 +690,16 @@ earn  30.45  30.71  31.36  35.03  35.92  37.04
 
 \begin{frame}{A bend in the data can look like a jump}
   \begin{center}
-    \includegraphics[width=0.86\textwidth,height=0.54\textheight,keepaspectratio]{cha16_nojump.png}
+    \includegraphics[width=0.86\textwidth,height=0.50\textheight,keepaspectratio]{cha16_nojump.png}
   \end{center}
   \vspace{-3mm}
   \begin{takeaway}[What the figure shows]
     \footnotesize
     These simulated data contain no jump at all. Two straight lines over all values
-    report a jump of 4.20 (SE 0.23), which would pass every significance test. A local
-    linear fit within 5 points of the cutoff reports $-0.24$ (SE 0.53). A wrong shape
-    of the fitted curve is the main risk in this design.
+    report a jump of 4.20 (SE 0.23), which is 18 standard errors away from zero. A
+    straight line on each side, fitted only within 5 points of the cutoff, reports
+    $-0.24$ (SE 0.53). A wrong shape of the fitted curve can create a jump that is not
+    in the data.
   \end{takeaway}
 \end{frame}
 
@@ -856,8 +860,9 @@ n = 1088: 2.70 (SE 0.52)
     precise. The triangular kernel has the larger standard error because it gives
     little weight to students at the edge of the window.
     \par\smallskip
-    \textbf{Take-away.} The two kernels differ by $2.94 - 2.70 = 0.24$. This is less
-    than one standard error. The kernel matters less than the bandwidth.
+    \textbf{Takeaway.} The two kernels differ by $2.94 - 2.70 = 0.24$. This is less
+    than one standard error. At the same $h$ the triangular kernel relies less on the
+    students at the edge, so it behaves like a uniform kernel with a smaller window.
   \end{solutionbox}
   \begin{mistake}
     Fitting \texttt{earn} $\sim$ \texttt{above + xc}. Without the interaction both
@@ -882,7 +887,14 @@ n = 1088: 2.70 (SE 0.52)
 \begin{frame}{The choice of the bandwidth is a bias-variance trade-off}
   \begin{columns}[c]
     \begin{column}{0.62\textwidth}
-      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{cha16_mse.png}
+      \centering
+      \includegraphics[width=\textwidth,height=0.50\textheight,keepaspectratio]{cha16_mse.png}
+      \footnotesize
+      \begin{readme}[The bandwidth in practice]
+        In real data the true effect is unknown, so this curve cannot be drawn.
+        Data-driven rules estimate the best $h$ from the sample (appendix). We use
+        $h = 8$ as a choice fixed in advance.
+      \end{readme}
     \end{column}
     \begin{column}{0.35\textwidth}
       \footnotesize
@@ -939,47 +951,42 @@ h=40  n=4000  estimate=3.88  SE=0.23
 \begin{frame}{Why not one polynomial for all the data?}
   \footnotesize
   \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
-      \begin{center}
-      \setlength{\tabcolsep}{4pt}
+    \begin{column}{0.45\textwidth}
+      {\centering\setlength{\tabcolsep}{3pt}
       \begin{tabular}{@{}lrrr@{}}
         \toprule
         \textbf{Estimator} & \textbf{Bias} & \textbf{SD} & \textbf{RMSE} \\
         \midrule
         Straight lines, all data & $+1.28$ & 0.23 & 1.30 \\
-        Polynomial of order 3, all data & $-0.12$ & 0.40 & 0.42 \\
-        Polynomial of order 5, all data & $0.00$ & 0.60 & 0.60 \\
+        Order 3 polynomial, all data & $-0.12$ & 0.40 & 0.42 \\
+        Order 5 polynomial, all data & $0.00$ & 0.60 & 0.60 \\
         \midrule
         Local linear, $h = 8$ & $+0.03$ & 0.44 & 0.44 \\
         Local linear, $h = 15$ & $+0.17$ & 0.32 & 0.37 \\
         \bottomrule
-      \end{tabular}
-      \end{center}
-      \vspace{-1mm}
+      \end{tabular}\par}
+      \vspace{1mm}
       {\scriptsize 500 simulated samples, true effect 3.0. RMSE is the root of the mean
       squared error.}
-      \begin{readme}[Reading the table]
-        A low order is biased, and a high order is noisy. The local linear fit with
-        $h = 15$ has the smallest error. Its single setting $h$ is easy to vary and to
-        report.
-      \end{readme}
     \end{column}
-    \begin{column}{0.46\textwidth}
-      \begin{block}{Three problems of global polynomials}
-        Gelman and Imbens (2019) advise against polynomials of high order over all data.
+    \begin{column}{0.51\textwidth}
+      \begin{block}{Findings of Gelman and Imbens (2019)}
+        They advise against polynomials of high order over all data and report three
+        problems from their own analyses.
         \begin{enumerate}
-          \item The estimate at the cutoff depends strongly on observations far away
-                from it.
+          \item Observations far from the cutoff can get large weights.
           \item The result changes with the order, and no rule tells us the right order.
-          \item The confidence intervals cover the true value less often than they claim.
+          \item The intervals cover the true value too rarely.
         \end{enumerate}
       \end{block}
-      \begin{takeaway}[Recommendation]
-        Use a local linear fit and show several bandwidths.
-      \end{takeaway}
     \end{column}
   \end{columns}
-  \vspace{1mm}
+  \begin{readme}[Reading the table]
+    Straight lines over all data are biased, and order 5 is noisy. Order 3 does about as
+    well as the local linear fit here (0.42 against 0.44 and 0.37), because the simulated
+    curve is simple. In real data nobody knows the right order. The local fit has one
+    setting, $h$, that is easy to vary and to report.
+  \end{readme}
   {\tiny Gelman and Imbens (2019), \emph{Journal of Business \& Economic Statistics} 37(3), 447--456.}
 \end{frame}
 
@@ -1025,11 +1032,13 @@ h=40  n=4000  estimate=3.88  SE=0.23
     \textbf{Part 3.} A narrow window has little bias, but the interval from 0.80 to
     11.00 is too wide to be useful.
     \par
-    \textbf{Part 4.} Report the whole table. Take $h = 5$ or $h = 10$ as the main
-    result: the two estimates agree (4.1 and 3.8), and the standard error of 0.9 for
-    $h = 10$ gives the interval $3.8 \pm 1.76 = [2.04,\ 5.56]$.
+    \textbf{Part 4.} Report the whole table. The main result is the estimate for the
+    bandwidth that was fixed in advance or chosen by a data-driven rule. If this was
+    $h = 10$, the result is 3.8 with the interval $3.8 \pm 1.76 = [2.04,\ 5.56]$. The
+    estimate for $h = 5$ (4.1) agrees with it. The estimates for $h = 20$ and $h = 40$
+    show the drift.
     \par
-    \textbf{Take-away.} A stable estimate over a range of bandwidths is the evidence to
+    \textbf{Takeaway.} A stable estimate over a range of bandwidths is the evidence to
     look for.
   \end{solutionbox}
   \begin{mistake}
@@ -1042,32 +1051,35 @@ h=40  n=4000  estimate=3.88  SE=0.23
 \section{Validity Checks}
 % ============================================================
 
-\begin{frame}{The assumption cannot be tested, but its consequences can}
+\begin{frame}{The assumption cannot be tested directly}
   \footnotesize
   The continuity assumption concerns the earnings that students just above the cutoff
-  would have had \emph{without} a scholarship. Nobody observes these earnings. The
-  assumption has three consequences that the data can contradict.
+  would have had \emph{without} a scholarship. Nobody observes these earnings. If
+  students cannot choose their side of the cutoff, three things should hold, and the
+  data can contradict each of them.
   \begin{center}
-  \begin{tabular}{@{}p{2.7cm}p{6.0cm}p{4.4cm}@{}}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lll@{}}
     \toprule
-    \raggedright \textbf{Check} & \raggedright \textbf{Question} & \raggedright \textbf{Warning sign} \tabularnewline
+    \textbf{Check} & \textbf{What should hold} & \textbf{Warning sign} \\
     \midrule
-    \raggedright 1. Density of $X$ & \raggedright Are there about as many units just above as just below the
-      cutoff? & \raggedright a heap of units on one side \tabularnewline\addlinespace[2pt]
-    \raggedright 2. Covariates & \raggedright Do variables that were fixed before the treatment jump at the
-      cutoff? & \raggedright a jump in age, sex or parental income \tabularnewline\addlinespace[2pt]
-    \raggedright 3. Placebo cutoffs & \raggedright Does the outcome jump at values where no rule applies? & \raggedright ``effects'' at false cutoffs \tabularnewline
+    1. Density of $X$ & About as many units just above the cutoff as just below. & a heap on one side \\
+    2. Covariates & Variables fixed before the treatment do not jump. & a jump in parental income \\
+    3. Placebo cutoffs & The outcome does not jump where no rule applies. & a jump at a false cutoff \\
     \bottomrule
   \end{tabular}
   \end{center}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.59\textwidth}
       \begin{readme}[What the checks can show]
-        A failed check is strong evidence against the design. Passed checks support
-        the design, but they do not prove the assumption.
+        A jump in the density or in a covariate is a strong warning that units have
+        sorted around the cutoff. A jump at a placebo cutoff is a warning about the
+        shape of the fitted curve. Passed checks support the design, but they do not
+        prove the assumption. Sorting in both directions, or on a variable that was not
+        measured, leaves all three checks clean.
       \end{readme}
     \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.37\textwidth}
       \begin{block}{What remains an argument}
         Whether units could control the running variable, and whether another rule
         uses the same cutoff, must be answered from knowledge of the institution.
@@ -1076,9 +1088,9 @@ h=40  n=4000  estimate=3.88  SE=0.23
   \end{columns}
 \end{frame}
 
-\begin{frame}{Check 1: the number of units must not jump at the cutoff}
+\begin{frame}{Check 1: the number of units should not jump at the cutoff}
   \begin{center}
-    \includegraphics[width=0.86\textwidth,height=0.50\textheight,keepaspectratio]{cha16_density.png}
+    \includegraphics[width=0.86\textwidth,height=0.45\textheight,keepaspectratio]{cha16_density.png}
   \end{center}
   \vspace{-3mm}
   \begin{takeaway}[What the figure shows]
@@ -1086,8 +1098,10 @@ h=40  n=4000  estimate=3.88  SE=0.23
     Left: the scores of the running example, with 219 students at 58 to 60 points and 238
     at 60 to 62 points. Right: a second version of the data, in which teachers re-marked
     the exams of motivated students with 55 to just under 60 points. They moved 180
-    students above the cutoff. Now 146 students are just below and 381 just above.
+    students above the cutoff. Now 146 students are just below and 381 just above. A
+    binomial test of the two counts gives $p = 0.40$ on the left and $p < 0.001$ on the right.
   \end{takeaway}
+  {\tiny McCrary (2008), \emph{J.\ Econometrics} 142(2), 698--714, gives a formal test for a jump in the density.}
 \end{frame}
 
 \begin{frame}{Checks 2 and 3: covariates and placebo cutoffs}
@@ -1144,14 +1158,14 @@ h=40  n=4000  estimate=3.88  SE=0.23
     \textbf{Part 2.} Manipulation of the running variable: firms stay at 49 employees
     to keep the subsidy, and these firms differ from the firms that grow beyond 50.
     \par
-    \textbf{Part 3.} No. One failed check is enough to doubt the comparison. The placebo
-    cutoffs examine the curve away from the cutoff and say nothing about sorting at 50.
+    \textbf{Part 3.} No. Passed checks do not cancel a failed one. The placebo cutoffs
+    examine the curve away from the cutoff and say nothing about sorting at 50.
     \par
     \textbf{Part 4.} Use the number of employees in the year before the rule was
     announced as the running variable. Firms could not adjust it to the rule. The
     design then becomes fuzzy.
     \par
-    \textbf{Take-away.} The checks are read together, and the worst result counts.
+    \textbf{Takeaway.} One failed check is enough to doubt the estimate.
   \end{solutionbox}
   \begin{mistake}
     Reporting only the checks that were passed.
@@ -1164,7 +1178,7 @@ h=40  n=4000  estimate=3.88  SE=0.23
 # 1. density: count students in narrow bins on both sides
 print(((df.score >= 58) & (df.score < 60)).sum(),
       ((df.score >= 60) & (df.score < 62)).sum())
-# 2. a covariate fixed before the test must not jump
+# 2. a covariate fixed before the test should not jump
 est, se, _ = rd(df, 8, y="parent")
 print(f"parental income: {est:.2f} (SE {se:.2f})")
 # 3. placebo cutoffs, each on one side of the real cutoff
@@ -1284,22 +1298,23 @@ parental income 4.72 (0.80)
     interval is $4.07 \pm 1.96 \times 0.43 = [3.23,\ 4.91]$. From $h = 8$ on the
     result looks stable and precise.
     \par
-    \textbf{Part 2.} There are 146 students just below and 381 just above the cutoff
-    (first cohort: 219 and 238). The density check is failed.
+    \textbf{Part 2.} 146 students are just below and 381 just above the cutoff
+    (before: 219 and 238). The check fails.
     \par
     \textbf{Part 3.} Parental income jumps by 4.72 (SE 0.80), which is $4.72 / 0.80 =
     5.9$ standard errors. The scholarship cannot change an income that was earned
-    before the test. The covariate check is failed.
+    before the test. The covariate check fails.
     \par
-    \textbf{Part 4.} No. The students just above the cutoff differed from those just
-    below it before any scholarship was paid.
+    \textbf{Part 4.} No. Students just above the cutoff differed from those just below
+    before any scholarship was paid.
     \par
     \textbf{Part 5.} Teachers re-marked the exams of motivated students. Motivated
     students earn more with or without a scholarship, and they now sit just above the
     cutoff. The estimate of 4.07 is too large by $4.07 - 3.0 = 1.07$.
     \par
-    \textbf{Take-away.} A stable and significant estimate can still be wrong. Only the
-    checks examine the design.
+    \textbf{Takeaway.} A stable and significant estimate can still be wrong.
+    Stability over bandwidths does not show that the design is valid. Run the checks
+    as well.
   \end{solutionbox}
   \begin{mistake}
     Stopping after part 1 because the estimate is significant for every bandwidth.
@@ -1325,9 +1340,9 @@ parental income 4.72 (0.80)
       cutoff by less than 1:
       \[
         \lim_{x \downarrow c} \Pr(D = 1 \mid X = x) \;>\;
-        \lim_{x \uparrow c} \Pr(D = 1 \mid X = x) .
+        \lim_{x \uparrow c} \Pr(D = 1 \mid X = x) ,
       \]
-      \vspace{-3mm}
+      and the difference is smaller than 1.
       \begin{numexample}[A fuzzy version of the running example]
         Reaching 60 points now gives an \emph{offer}. Just below the cutoff 19 percent
         of the students hold a scholarship, just above it 73 percent.
@@ -1411,19 +1426,19 @@ parental income 4.72 (0.80)
   \footnotesize
 \begin{lstlisting}
 # fz: the same students. 60 points give an offer, take-up is incomplete
+# rd() compares the two sides: it uses above (Z), not schol (D)
 first, _, _ = rd(fz, 8, y="schol")      # jump in the scholarship rate
 reduced, _, _ = rd(fz, 8, y="earn")     # jump in mean earnings
 print(f"first stage    {first:.3f}")
 print(f"reduced form   {reduced:.3f}")
 print(f"fuzzy estimate {reduced / first:.2f}")
-rng_b = np.random.default_rng(2029)     # bootstrap: resample students
-boot = []
-for _ in range(500):
+rng_b, boot = np.random.default_rng(2029), []   # bootstrap
+for _ in range(500):                    # resample the students
     b = fz.iloc[rng_b.integers(0, len(fz), len(fz))]
     boot.append(rd(b, 8, y="earn")[0] / rd(b, 8, y="schol")[0])
 print(f"bootstrap SE   {np.std(boot, ddof=1):.2f}")
 \end{lstlisting}
-  \vspace{-2mm}
+  \vspace{-3mm}
   \begin{columns}[T]
     \begin{column}{0.27\textwidth}
 \begin{lstlisting}[style=Outstyle]
@@ -1480,7 +1495,7 @@ bootstrap SE   0.82
       \begin{center}
       \begin{tabular}{@{}lr@{}}
         \toprule
-        \textbf{Group at the cutoff} & \textbf{Share} \\
+        \textbf{Group at the cutoff} & \textbf{Estimated share} \\
         \midrule
         Always-takers (hardship rule) & 0.194 \\
         Never-takers (decline) & $1 - 0.730 = 0.270$ \\
@@ -1500,9 +1515,9 @@ bootstrap SE   0.82
         Module A14 explains both assumptions for instruments in general.
       \end{block}
       \begin{takeaway}[Interpretation]
-        The estimate of 2.70 is the effect for students near 60 points who accept
-        an offer. It is silent on students with a hardship scholarship and on those
-        who decline.
+        The estimate of 2.70 is the effect for students near 60 points who hold a
+        scholarship only because of the offer. It is silent on students with a hardship
+        scholarship and on those who decline.
       \end{takeaway}
     \end{column}
   \end{columns}
@@ -1522,12 +1537,14 @@ bootstrap SE   0.82
       \bottomrule
     \end{tabular}
     \end{center}
+    \vspace{-1.5mm}
     \begin{enumerate}
       \item Compute the jump in attendance and the jump in hospital days.
       \item Compute the fuzzy estimate of the effect of the course.
       \item For which members does this effect hold?
       \item A manager says: ``The course saves 0.9 hospital days.'' Correct this.
-      \item What would the estimate be if attendance were 0 below and 1 above the cutoff?
+      \item Suppose the two means of hospital days were as in the table, but attendance
+            were 0 below and 1 above the cutoff. What would the estimate be?
     \end{enumerate}
   \end{exercise}
 \end{frame}
@@ -1551,9 +1568,10 @@ bootstrap SE   0.82
     course reduces hospital days by 1.8.
     \par
     \textbf{Part 5.} The jump in attendance would be 1, so the estimate would be
-    $-0.9 / 1 = -0.9$. This is the sharp design.
+    $-0.9 / 1 = -0.9$. With full attendance the jump in the outcome is itself the
+    effect, as in the sharp design.
     \par
-    \textbf{Take-away.} A small jump in the treatment rate scales up both the jump in the
+    \textbf{Takeaway.} A small jump in the treatment rate scales up both the jump in the
     outcome and the standard error.
   \end{solutionbox}
   \begin{mistake}
@@ -1620,7 +1638,7 @@ bootstrap SE   0.82
     supports a decision about moving the threshold slightly, and no statement about
     all customers.
     \par
-    \textbf{Take-away.} A cutoff that people know and can reach on purpose is a weak
+    \textbf{Takeaway.} A cutoff that people know and can reach on purpose is a weak
     basis for this design.
   \end{solutionbox}
   \begin{mistake}
@@ -1635,8 +1653,8 @@ bootstrap SE   0.82
 
 \begin{frame}{Python lab: the notebook follows the five steps}
   \begin{labnote}[{{Notebook: \texttt{advanced\_16\_regression\_discontinuity\_lab.ipynb}}}]
-    The notebook reproduces every number of this deck with \texttt{numpy},
-    \texttt{pandas}, \texttt{matplotlib} and \texttt{statsmodels}.
+    The notebook computes the numbers of the running example with \texttt{numpy},
+    \texttt{pandas}, \texttt{scipy}, \texttt{matplotlib} and \texttt{statsmodels}.
     \begin{enumerate}
       \item The scholarship data and the RD plot (naive difference 9.65).
       \item The sharp estimate by local linear regression: 2.84 (SE 0.41).
@@ -1648,14 +1666,15 @@ bootstrap SE   0.82
     \end{enumerate}
   \end{labnote}
   {\scriptsize The section ``Lecture exercises'' of the notebook contains the worked
-  solutions of Exercise A16.3 and Extended Exercise A16.1. The figures of the deck come
-  from \texttt{make\_figures.py}, which uses the same seeds and prints the same numbers.}
+  solutions of Exercise A16.3 and Extended Exercise A16.1. The output of
+  \texttt{rdrobust} is quoted there in a text cell. The figures of the deck come from
+  \texttt{make\_figures.py}, which uses the same seeds and prints the same numbers.}
 \end{frame}
 
 \begin{frame}[fragile]{The scholarship data in fourteen lines}
   \footnotesize
 \begin{lstlisting}
-import numpy as np, pandas as pd
+import numpy as np, pandas as pd, statsmodels.formula.api as smf
 rng = np.random.default_rng(2024)
 n = 4000
 score = 20 + 80 * rng.beta(4.2, 4.0, n)       # running variable
@@ -1712,13 +1731,12 @@ fuzzy 2.70
 
 \begin{frame}[fragile]{In practice: the package rdrobust}
   \footnotesize
-  Applied work often uses the package \texttt{rdrobust}, which implements the methods
-  of Calonico, Cattaneo and Titiunik (2014). It chooses the bandwidth from the data and
-  corrects the confidence interval for the bias of the local fit. The package is not
-  part of the course environment. The output below is an excerpt.
+  Applied work often uses the package \texttt{rdrobust} (Calonico, Cattaneo and Titiunik
+  2014). It chooses the bandwidth from the data and corrects the interval for bias. It
+  is not part of the course environment.
 \begin{lstlisting}
 from rdrobust import rdrobust          # pip install rdrobust
-print(rdrobust(y=df.earn, x=df.score, c=60))
+print(rdrobust(y=df.earn, x=df.score, c=60))   # excerpt below
 \end{lstlisting}
 \begin{lstlisting}[style=Outstyle]
 Kernel:                            Triangular
@@ -1732,8 +1750,9 @@ Robust                 -        -    6.216   5.099e-10     [1.928, 3.703]
   \begin{takeaway}[Reading the output]
     The package selects $h = 9.5$, close to our 8. The line ``Conventional'' is a
     local linear estimate of the kind we computed: 2.915 (SE 0.384). The line ``Robust''
-    gives the interval to report, from 1.93 to 3.70. For the fuzzy data, the argument
-    \texttt{fuzzy=fz.schol} returns 2.964 (SE 0.664).
+    gives the interval to report, from 1.93 to 3.70. It is centred at 2.82, because the
+    package subtracts an estimate of the bias. For the fuzzy data,
+    \texttt{rdrobust(y=fz.earn, x=fz.score, c=60, fuzzy=fz.schol)} returns 2.964 (SE 0.664).
   \end{takeaway}
 \end{frame}
 
@@ -2032,7 +2051,7 @@ Robust                 -        -    6.216   5.099e-10     [1.928, 3.703]
   \end{takeaway}
 \end{frame}
 
-\begin{frame}{The kernel matters less than the bandwidth}
+\begin{frame}{The kernel and the bandwidth}
   \footnotesize
   \begin{columns}[T]
     \begin{column}{0.50\textwidth}
@@ -2041,12 +2060,16 @@ Robust                 -        -    6.216   5.099e-10     [1.928, 3.703]
         \toprule
         \textbf{Bandwidth} & \textbf{Kernel} & \textbf{Estimate (SE)} \\
         \midrule
+        $h = 4$ & uniform & 2.89 (0.53) \\
+        $h = 4$ & triangular & 2.45 (0.57) \\
+        \addlinespace[2pt]
         $h = 5$ & uniform & 2.94 (0.47) \\
         $h = 5$ & triangular & 2.70 (0.52) \\
+        \addlinespace[2pt]
         $h = 8$ & uniform & 2.88 (0.38) \\
         $h = 8$ & triangular & 2.84 (0.41) \\
-        \midrule
-        $h = 4$ & triangular & 2.45 (0.57) \\
+        \addlinespace[2pt]
+        $h = 20$ & uniform & 3.58 (0.25) \\
         $h = 20$ & triangular & 3.23 (0.27) \\
         \bottomrule
       \end{tabular}
@@ -2060,8 +2083,9 @@ Robust                 -        -    6.216   5.099e-10     [1.928, 3.703]
         kernel} lets the weight fall to zero at the edge of the window.
       \end{block}
       \begin{takeaway}[Reading the table]
-        For a given bandwidth the two kernels differ by 0.24 at most. Changing the
-        bandwidth from 4 to 20 moves the estimate by 0.78.
+        At the same bandwidth the two kernels differ by 0.04 to 0.44. The triangular
+        kernel gives less weight to distant students, so it acts like a uniform kernel
+        with a smaller bandwidth. Report the kernel together with $h$.
       \end{takeaway}
     \end{column}
   \end{columns}
@@ -2074,12 +2098,13 @@ Robust                 -        -    6.216   5.099e-10     [1.928, 3.703]
       \begin{block}{A bandwidth chosen by the data}
         Imbens and Kalyanaraman (2012) derive the bandwidth that minimises the mean
         squared error of the local linear estimate. It is small when the curve bends
-        strongly at the cutoff and when the sample is large.
+        strongly at the cutoff and when the sample is large. The package
+        \texttt{rdrobust} uses a later selector of the same kind.
       \end{block}
       \begin{block}{An interval that allows for the bias}
         This bandwidth leaves a bias that the usual interval ignores. Calonico,
-        Cattaneo and Titiunik (2014) estimate the bias with a second, quadratic fit and
-        widen the interval for the uncertainty of this step.
+        Cattaneo and Titiunik (2014) estimate the bias with a second, quadratic fit,
+        subtract it, and widen the interval for the uncertainty of this step.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
@@ -2089,6 +2114,9 @@ Robust                 -        -    6.216   5.099e-10     [1.928, 3.703]
         Conventional interval: from 2.162 to 3.667.
         \par\smallskip
         Robust interval: from 1.928 to 3.703.
+        \par\smallskip
+        The robust interval is therefore centred at 2.82, and the conventional one at
+        2.915.
       \end{numexample}
       \begin{takeaway}[Practical advice]
         Report the robust interval when you use a data-driven bandwidth. Show the
@@ -2105,8 +2133,8 @@ Robust                 -        -    6.216   5.099e-10     [1.928, 3.703]
   \footnotesize
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      If the design is valid, covariates that were fixed before the treatment are
-      balanced at the cutoff. Adding them to the local regression then leaves the
+      If units cannot sort around the cutoff, covariates that were fixed before the
+      treatment are balanced there. Adding them to the local regression then leaves the
       estimate almost unchanged and can reduce its standard error.
       \begin{numexample}[{{Parental income as a control, $h = 8$}}]
         Without the control: 2.84 (SE 0.41).
@@ -2259,8 +2287,8 @@ Robust                 -        -    6.216   5.099e-10     [1.928, 3.703]
         \begin{itemize}
           \item The data are one series over time, and observations that are
                 close in time are correlated.
-          \item Nobody can be ``just below'' and ``just above'' at the same moment, so the
-                density check does not apply.
+          \item Every date is observed once, so the number of observations per date
+                cannot reveal sorting. The density check does not apply.
           \item People may react before the start (anticipation) or with a delay.
         \end{itemize}
       \end{block}

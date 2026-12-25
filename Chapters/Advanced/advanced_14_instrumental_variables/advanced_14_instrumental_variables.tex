@@ -178,7 +178,7 @@
     \item \textbf{Explain} why OLS is biased when the treatment is correlated with the
           error term, and name three sources of this problem.
     \item \textbf{State} the three conditions for a valid instrument and say which of
-          them data can check.
+          them data can confirm.
     \item \textbf{Compute} the Wald estimator from group means and two-stage least
           squares in Python.
     \item \textbf{Interpret} an IV estimate as the average effect for compliers.
@@ -302,36 +302,37 @@
 \end{frame}
 
 \begin{frame}{Exercise A14.1 --- Why is the treatment endogenous? [Concept]}
-  \begin{exercise}[Exercise A14.1 (5 min)]
+  \begin{exercise}
     For each study, name the source of endogeneity. Then say whether OLS is likely to
     be above or below the true effect.
     \begin{enumerate}
-      \item[(a)] \textbf{Class size.} A researcher regresses test scores on class size
+      \item \textbf{Class size.} A researcher regresses test scores on class size
             across schools. Head teachers place weak pupils in small classes.
-      \item[(b)] \textbf{Advertising.} A firm regresses monthly sales on its monthly
+      \item \textbf{Advertising.} A firm regresses monthly sales on its monthly
             advertising budget. The firm raises the budget in months in which sales
             are expected to be low.
-      \item[(c)] \textbf{Income.} A survey asks households for their income and their
+      \item \textbf{Income.} A survey asks households for their income and their
             spending. A regression of spending on income uses the reported income, and
             many households report it with random error.
     \end{enumerate}
-    Hint for (a): use short $=$ long $+\ \gamma\delta$ with pupil ability as the omitted
-    variable.
+    Hint for part 1: use short $=$ long $+\ \gamma\delta$ with pupil ability as the
+    omitted variable.
   \end{exercise}
 \end{frame}
 
 \begin{frame}{Solution --- Exercise A14.1}
-  \begin{solutionbox}[Solution]
-    \textbf{(a) Omitted variable.} Pupil ability raises test scores, so $\gamma > 0$.
+  \begin{solutionbox}
+    \textbf{Part 1. Omitted variable.} Pupil ability raises test scores, so $\gamma > 0$.
     Large classes have abler pupils, so $\delta > 0$. The bias $\gamma\delta$ is positive.
     If larger classes lower scores, the true effect is negative, and OLS is above it.
     OLS can even show a positive coefficient.
     \par\smallskip
-    \textbf{(b) Reverse causality.} Expected sales affect the budget. Months with low
-    expected sales have high budgets. This creates a negative relation between budget
-    and sales that advertising did not cause. OLS is below the true effect.
+    \textbf{Part 2. Reverse causality.} Expected sales affect the budget. Months with
+    low expected sales have high budgets. This creates a negative relation between
+    budget and sales that advertising did not cause. OLS is below the true effect.
+    Naming expected demand as an omitted variable is also correct.
     \par\smallskip
-    \textbf{(c) Measurement error.} Random error in the regressor pulls the OLS slope
+    \textbf{Part 3. Measurement error.} Random error in the regressor pulls the OLS slope
     towards zero. The true slope is positive, so OLS is below it. The appendix shows
     the formula.
   \end{solutionbox}
@@ -404,14 +405,16 @@
     \textbf{Condition} & \textbf{Meaning} & \textbf{Running example} & \textbf{Can data check it?} \\
     \midrule
     \textbf{Relevance} & $Z$ changes $D$: $\mathrm{Cov}(Z, D) \neq 0$.
-      & The reform raises schooling. & Yes, with the first stage. \\[3pt]
+      & The reform raises schooling. & \raggedright Yes, with the first stage.
+      \tabularnewline[3pt]
     \textbf{Independence} & $Z$ is as good as randomly assigned: it is unrelated to
       all other causes of $Y$.
-      & The date of birth is unrelated to ability. & In part, with a comparison of
-      covariates. \\[3pt]
+      & The date of birth is unrelated to ability. & \raggedright In part. A balance
+      check can reject it. \tabularnewline[3pt]
     \textbf{Exclusion} & $Z$ affects $Y$ only through $D$.
       & The reform changes wages only because it changes schooling.
-      & No. It must be argued. \\
+      & \raggedright No. Placebo checks can reject it. They cannot confirm it.
+      \tabularnewline
     \bottomrule
   \end{tabular}
   \end{center}
@@ -529,43 +532,43 @@ print(f"Wald         {reduced / first:.3f}")
     Men born in the first quarter have $0.109$ fewer years of education, and their log
     weekly wage is $0.0111$ lower. The Wald estimate is $0.0111 / 0.1088 =
     \mathbf{0.102}$ (standard error $0.024$). OLS in the same data gives $0.071$.
-    {\scriptsize Source: Angrist and Krueger (1991), Table III. Men born 1930--39,
+    {\scriptsize Source: Angrist and Krueger (1991), Table III, Panel B. Men born 1930--39,
     1980 Census, $N = 327{,}509$.}
   \end{takeaway}
 \end{frame}
 
 \begin{frame}{Exercise A14.2 --- Wald estimator by hand [Math]}
-  \begin{exercise}[Exercise A14.2 (5 min)]
+  \begin{exercise}
     Use the two published numbers for the draft lottery. The first stage is $0.159$
     (standard error $0.040$). The reduced form is $-435.8$ dollars (standard error
     $210.5$).
     \begin{enumerate}
-      \item[(a)] Compute the Wald estimate of the effect of military service on
+      \item Compute the Wald estimate of the effect of military service on
             earnings in 1981.
-      \item[(b)] Say in one sentence each what the reduced form and the Wald estimate
+      \item Say in one sentence each what the reduced form and the Wald estimate
             measure.
-      \item[(c)] A quick approximation of the standard error of the Wald estimate
+      \item A quick approximation of the standard error of the Wald estimate
             divides the standard error of the reduced form by the first stage. Compute
             it, and a $95\%$ confidence interval.
-      \item[(d)] Compute the $t$ statistic of the first stage and its square.
+      \item Compute the $t$ statistic of the first stage and its square.
     \end{enumerate}
   \end{exercise}
 \end{frame}
 
 \begin{frame}{Solution --- Exercise A14.2}
-  \begin{solutionbox}[Solution]
-    \textbf{(a)} $\hat\tau_{\text{Wald}} = -435.8 / 0.159 = \mathbf{-2{,}741}$ dollars.
+  \begin{solutionbox}
+    \textbf{Part 1.} $\hat\tau_{\text{Wald}} = -435.8 / 0.159 = \mathbf{-2{,}741}$ dollars.
     \par\smallskip
-    \textbf{(b)} The reduced form compares all eligible men with all other men:
+    \textbf{Part 2.} The reduced form compares all eligible men with all other men:
     eligible men earned $436$ dollars less in 1981, whether or not they served. The Wald
     estimate is the effect of service itself: service lowered earnings in 1981 by about
     $2{,}741$ dollars for men who served because of the lottery.
     \par\smallskip
-    \textbf{(c)} $210.5 / 0.159 = 1{,}324$ dollars. MHE, Table 4.1.3, reports the same
+    \textbf{Part 3.} $210.5 / 0.159 = 1{,}324$ dollars. MHE, Table 4.1.3, reports the same
     standard error. The interval is $-2{,}741 \pm 1.96 \times 1{,}324$, which is
     $[-5{,}336,\ -146]$.
     \par\smallskip
-    \textbf{(d)} $t = 0.159 / 0.040 = 3.98$ and $t^2 = 15.8$. Section 5 uses this number,
+    \textbf{Part 4.} $t = 0.159 / 0.040 = 3.98$ and $t^2 = 15.8$. Section 5 uses this number,
     the first-stage $F$ statistic, to judge the strength of an instrument.
   \end{solutionbox}
   \begin{readme}[Why the Wald estimate is six times the reduced form]
@@ -628,15 +631,16 @@ print(f"Wald         {reduced / first:.3f}")
   \end{center}
   \vspace{-2mm}
   \begin{align*}
-    \text{First stage:}\quad  & D_i = \pi_0 + \pi_1 Z_i + \pi_2 X_i + v_i,
-       \qquad \hat D_i = \hat\pi_0 + \hat\pi_1 Z_i + \hat\pi_2 X_i \\
+    \text{First stage:}\quad  & D_i = \mu + \pi Z_i + \lambda X_i + v_i,
+       \qquad \hat D_i = \hat\mu + \hat\pi Z_i + \hat\lambda X_i \\
     \text{Second stage:}\quad & Y_i = \alpha + \tau \hat D_i + \beta X_i + \text{error}_i
   \end{align*}
   \vspace{-5mm}
   \begin{readme}[Why the second stage estimates $\tau$]
     The fitted value $\hat D$ contains only the variation in schooling that comes from
-    the instrument and the controls. Ability is not part of it. So $\hat D$ is unrelated
-    to the error term, and OLS on $\hat D$ estimates $\tau$.
+    the instrument and the controls. Ability is not part of it. Given the controls,
+    $\hat D$ is therefore unrelated to the error term, and OLS on $\hat D$ and $X$
+    estimates $\tau$.
   \end{readme}
 \end{frame}
 
@@ -657,8 +661,8 @@ print(f"Wald         {reduced / first:.3f}")
 \begin{frame}{Controls belong in both stages}
   \footnotesize
   \begin{block}{The rule}
-    Every control variable $X$ enters the first stage and the second stage. Only the
-    instruments are left out of the second stage.
+    Every control variable $X$ enters both stages. Only the instruments are left out of
+    the second stage.
   \end{block}
   \textbf{Two reasons to add controls}
   \begin{itemize}
@@ -670,12 +674,12 @@ print(f"Wald         {reduced / first:.3f}")
   \end{itemize}
   \begin{readme}[What a control must not be]
     A control must be fixed before the instrument takes its value. A variable that the
-    treatment changes is a bad control (module A13). Occupation is an example in the
-    schooling study.
+    treatment changes is a bad control (module A13), for example occupation.
   \end{readme}
   \begin{mistake}
     Using a control in one stage only. The two stages must contain the same controls.
-    Otherwise the estimate of $\tau$ is biased, even in large samples.
+    Otherwise the estimate of $\tau$ is in general biased, even in large samples. A
+    control that is left out of the second stage acts as an additional instrument.
   \end{mistake}
 \end{frame}
 
@@ -730,7 +734,7 @@ print(f"second-stage SE {stage2.bse['school_hat']:.4f}")
 
 \begin{frame}[fragile]{In Python: 2SLS with correct standard errors}
 \begin{lstlisting}[keepspaces=true]
-def tsls(y, X, Z):
+def tsls(y, X, Z):                # needs: import numpy as np
     """2SLS. X: regressors, Z: instruments, both with a constant."""
     Xhat = Z @ np.linalg.solve(Z.T @ Z, Z.T @ X)   # first stage
     b = np.linalg.solve(Xhat.T @ X, Xhat.T @ y)    # second stage
@@ -754,13 +758,15 @@ print(f"2SLS {b[1]:.3f}, SE {se[1]:.4f}")
   Four regressions belong in every IV study. The table shows them for the simulated
   sample (true effect $0.080$).
   \begin{center}
+  \setlength{\tabcolsep}{4.5pt}
   \begin{tabular}{@{}llrrl@{}}
     \toprule
     \textbf{Estimate} & \textbf{Regression} & \textbf{Coefficient} & \textbf{Std.\ error}
       & \textbf{What it tells us} \\
     \midrule
     OLS          & wage on schooling   & $0.137$ & $0.0018$ & the benchmark \\
-    First stage  & schooling on reform & $1.019$ & $0.045$  & relevance: $F = 504$ \\
+    First stage  & schooling on reform & $1.019$ & $0.045$
+                 & relevance: $t = 22.44$, \smash{$F = t^2 = 504$} \\
     Reduced form & wage on reform      & $0.086$ & $0.0105$ & effect of $Z$ on $Y$: $t = 8.2$ \\
     2SLS         & wage on schooling, $Z =$ reform
                  & $\mathbf{0.085}$ & $0.0086$ & interval $[0.068,\ 0.102]$ \\
@@ -779,16 +785,16 @@ print(f"2SLS {b[1]:.3f}, SE {se[1]:.4f}")
 \end{frame}
 
 \begin{frame}{Exercise A14.3 --- 2SLS with a control variable [Python]}
-  \begin{exercise}[Exercise A14.3 (5 min)]
+  \begin{exercise}
     Use the simulated sample \texttt{df} and the function \texttt{tsls} from two slides
     back. Add parents' education (\texttt{parent}) as a control.
     \begin{enumerate}
-      \item[(a)] Estimate the first stage and the reduced form with the control. Report
+      \item Estimate the first stage and the reduced form with the control. Report
             the two coefficients on \texttt{reform}.
-      \item[(b)] Estimate 2SLS with the control in both stages. Give the estimate and a
+      \item Estimate 2SLS with the control in both stages. Give the estimate and a
             $95\%$ interval.
-      \item[(c)] Divide the reduced form by the first stage and compare with (b).
-      \item[(d)] Without the control, 2SLS gave $0.085$ (standard error $0.0086$). Why
+      \item Divide the reduced form by the first stage and compare with part 2.
+      \item Without the control, 2SLS gave $0.085$ (standard error $0.0086$). Why
             does the control change the estimate so little?
     \end{enumerate}
   \end{exercise}
@@ -800,7 +806,7 @@ print(f"2SLS {b[1]:.3f}, SE {se[1]:.4f}")
 \end{frame}
 
 \begin{frame}[fragile]{Solution --- Exercise A14.3}
-  \begin{solutionbox}[Solution]
+  \begin{solutionbox}
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize,keepspaces=true]
 fs = smf.ols("school ~ reform + parent", df).fit()
 rf = smf.ols("lwage ~ reform + parent", df).fit()
@@ -813,12 +819,11 @@ print(f"2SLS {b[1]:.4f}, SE {se[1]:.4f}, ratio {rho / pi:.4f}")
 # first stage 1.032, reduced form 0.0892
 # 2SLS 0.0864, SE 0.0083, ratio 0.0864
 \end{lstlisting}
-    \textbf{(b)} The interval is $0.0864 \pm 1.96 \times 0.0083$, which is
-    $[0.070,\ 0.103]$.
-    \textbf{(c)} The ratio equals the 2SLS estimate. With one instrument, 2SLS is the
-    reduced form divided by the first stage, with or without controls.
+    \textbf{Part 1.} See the first line of the output. \textbf{Part 2.} The interval is
+    $0.0864 \pm 1.96 \times 0.0083$, which is $[0.070,\ 0.103]$. \textbf{Part 3.} The ratio
+    equals the 2SLS estimate. With one instrument this holds with or without controls.
     \par\smallskip
-    \textbf{(d)} The reform is unrelated to parents' education, so the control is not
+    \textbf{Part 4.} The reform is unrelated to parents' education, so the control is not
     needed to remove bias. It explains part of the wage, so the standard error falls
     from $0.0086$ to $0.0083$. In OLS the same control moved the slope from $0.137$ to
     $0.127$, because schooling is related to parents' education.
@@ -919,7 +924,7 @@ print(f"2SLS {b[1]:.4f}, SE {se[1]:.4f}, ratio {rho / pi:.4f}")
 \begin{frame}{The lottery recovers the effect for compliers}
   \footnotesize
   \begin{center}
-    \includegraphics[width=0.86\textwidth,height=0.48\textheight,keepaspectratio]{cha14_late.png}
+    \includegraphics[width=0.86\textwidth,height=0.46\textheight,keepaspectratio]{cha14_late.png}
   \end{center}
   \vspace{-2mm}
   \begin{takeaway}[What the figure shows]
@@ -927,8 +932,9 @@ print(f"2SLS {b[1]:.4f}, SE {se[1]:.4f}, ratio {rho / pi:.4f}")
     month. The reduced form is $0.72$ and the first stage is $0.39$, so the IV estimate is
     $0.72 / 0.39 = \mathbf{1.85}$ (standard error $0.12$). This is close to the compliers'
     effect of $2.0$ and below the average effect of $0.3 \times 5 + 0.4 \times 2 + 0.3
-    \times 1 = 2.6$. Coached people earn $5.61$ more than uncoached people, because
-    always-takers earn more even without coaching.
+    \times 1 = 2.6$. Coached people earn $5.61$ more than uncoached people. About $3.8$
+    of this gap is the average effect on the coached, because always-takers gain $5$.
+    The other $1.8$ arises because the coached would earn more even without coaching.
   \end{takeaway}
 \end{frame}
 
@@ -984,17 +990,17 @@ print(f"ITT {itt:.2f}, LATE {itt / compliers:.2f}")
 \end{frame}
 
 \begin{frame}{Exercise A14.4 --- Shares of the types and the LATE [Math]}
-  \begin{exercise}[Exercise A14.4 (5 min)]
+  \begin{exercise}
     A training programme is offered at random to half of the unemployed people in a
     region. With the offer, $70\%$ take part. Without the offer, $20\%$ take part, because
     they find a place by other means. Mean monthly earnings one year later are $21.5$
     with the offer and $20.5$ without it (in units of $100$ euros). Assume monotonicity.
     \begin{enumerate}
-      \item[(a)] Compute the shares of always-takers, never-takers and compliers.
-      \item[(b)] Compute the ITT and the LATE.
-      \item[(c)] Can you compute the average effect for all unemployed people from
+      \item Compute the shares of always-takers, never-takers and compliers.
+      \item Compute the ITT and the LATE.
+      \item Can you compute the average effect for all unemployed people from
             these numbers? Give a reason.
-      \item[(d)] Suppose that nobody can take part without the offer, and that the
+      \item Suppose that nobody can take part without the offer, and that the
             other numbers stay the same. Compute the LATE again. For which group is it
             the average effect?
     \end{enumerate}
@@ -1002,21 +1008,21 @@ print(f"ITT {itt:.2f}, LATE {itt / compliers:.2f}")
 \end{frame}
 
 \begin{frame}{Solution --- Exercise A14.4}
-  \begin{solutionbox}[Solution]
-    \textbf{(a)} Always-takers take part without the offer: $0.20$. Never-takers do not
+  \begin{solutionbox}
+    \textbf{Part 1.} Always-takers take part without the offer: $0.20$. Never-takers do not
     take part with the offer: $1 - 0.70 = 0.30$. Compliers are the rest:
     $0.70 - 0.20 = \mathbf{0.50}$.
     \par\smallskip
-    \textbf{(b)} $\text{ITT} = 21.5 - 20.5 = 1.0$. $\text{LATE} = 1.0 / 0.50 = \mathbf{2.0}$,
+    \textbf{Part 2.} $\text{ITT} = 21.5 - 20.5 = 1.0$. $\text{LATE} = 1.0 / 0.50 = \mathbf{2.0}$,
     which is $200$ euros per month for compliers.
     \par\smallskip
-    \textbf{(c)} No. The average effect is $0.20\,\tau_{\text{always}} + 0.50 \times 2.0 +
+    \textbf{Part 3.} No. The average effect is $0.20\,\tau_{\text{always}} + 0.50 \times 2.0 +
     0.30\,\tau_{\text{never}}$. The offer never changes the treatment of always-takers
     and never-takers, so the data contain no information about their effects.
     \par\smallskip
-    \textbf{(d)} The first stage is now $0.70 - 0 = 0.70$, and
+    \textbf{Part 4.} The first stage is now $0.70 - 0 = 0.70$, and
     $\text{LATE} = 1.0 / 0.70 = \mathbf{1.43}$. Without always-takers, every participant
-    is a complier. The LATE is then the average effect for the participants (ATT).
+    is a complier. The LATE is then the average effect on the treated (ATT).
   \end{solutionbox}
   \begin{mistake}
     Dividing the ITT by the take-up rate with the offer ($0.70$) when some people take
@@ -1070,14 +1076,15 @@ print(f"ITT {itt:.2f}, LATE {itt / compliers:.2f}")
 \begin{frame}{A weak instrument gives estimates far from the true effect}
   \footnotesize
   \begin{center}
-    \includegraphics[width=0.96\textwidth,height=0.50\textheight,keepaspectratio]{cha14_weak.png}
+    \includegraphics[width=0.96\textwidth,height=0.47\textheight,keepaspectratio]{cha14_weak.png}
   \end{center}
   \vspace{-2mm}
   \begin{takeaway}[What the figure shows]
     Each panel shows $5{,}000$ samples of $1{,}000$ workers. With the weak instrument
     (first stage $0.15$ years), $90\%$ of the estimates lie between $-0.76$ and $0.76$, and
     the bars at the edges collect the $15\%$ outside the plotted range. The median of
-    $0.096$ lies between the true $0.080$ and the OLS value of $0.139$. With the strong
+    $0.096$ lies between the true $0.080$ and the OLS value. (OLS converges to $0.139$
+    here, because the weaker reform adds less variation to schooling.) With the strong
     instrument (first stage $1.5$ years), $90\%$ lie between $0.05$ and $0.11$.
   \end{takeaway}
 \end{frame}
@@ -1100,8 +1107,8 @@ print(f"ITT {itt:.2f}, LATE {itt / compliers:.2f}")
   \end{tabular}
   \end{center}
   \begin{numexample}[The examples of this module]
-    Running example: $t = 22.4$ and $F = 504$. Draft lottery: $F = 15.8$. Weak reform of
-    the previous slide: mean $F$ of $2.1$.
+    Running example: $t = 22.44$ and $F = 504$. Draft lottery: $F = 15.8$. Weak reform
+    of the previous slide: mean $F$ of $2.1$.
   \end{numexample}
   \begin{readme}[How to use the two rules]
     An $F$ below $10$ is a clear warning. Between $10$ and $100$, prefer the
@@ -1114,8 +1121,8 @@ print(f"ITT {itt:.2f}, LATE {itt / compliers:.2f}")
 s1 = smf.ols("school ~ reform", df).fit()
 t = s1.tvalues["reform"]
 print(f"first stage {s1.params['reform']:.3f}, "
-      f"t = {t:.1f}, F = {t**2:.0f}")
-# first stage 1.019, t = 22.4, F = 504
+      f"t = {t:.2f}, F = {t**2:.0f}")
+# first stage 1.019, t = 22.44, F = 504
 
 # With controls or several instruments: test the instruments only
 s1c = smf.ols("school ~ reform + parent", df).fit()
@@ -1125,9 +1132,10 @@ print(f"F with the control: {F:.0f}")
 \end{lstlisting}
   \begin{readme}[Two practical points]
     \footnotesize
-    The $F$ statistic at the bottom of a regression table tests all regressors, controls
-    included. Use \texttt{f\_test} on the instruments alone. For robust standard errors,
-    fit the first stage with \texttt{cov\_type="HC1"} and run the same test.
+    The $F$ statistic in the header of the \texttt{statsmodels} summary tests all
+    regressors, controls included. Use \texttt{f\_test} on the instruments alone. For
+    robust standard errors, fit the first stage with \texttt{cov\_type="HC1"} and run
+    the same test.
   \end{readme}
 \end{frame}
 
@@ -1164,46 +1172,46 @@ print(f"F with the control: {F:.0f}")
   \end{itemize}
   \begin{mistake}
     Treating $F > 10$ as proof of a valid instrument. The $F$ statistic measures
-    relevance. A strong instrument that violates exclusion gives a precise estimate of
-    the wrong number.
+    relevance. A strong instrument that violates exclusion gives a biased estimate
+    with a small standard error.
   \end{mistake}
 \end{frame}
 
 \begin{frame}{Exercise A14.5 --- A weak first stage and a direct effect [Math]}
-  \begin{exercise}[Exercise A14.5 (5 min)]
+  \begin{exercise}
     A study uses a tuition subsidy as an instrument for years of schooling. The first
     stage is $0.50$ years with a standard error of $0.20$. The 2SLS estimate of the
     return to one year of schooling is $0.12$.
     \begin{enumerate}
-      \item[(a)] Compute the first-stage $F$ statistic. Is the instrument strong by the
+      \item Compute the first-stage $F$ statistic. Is the instrument strong by the
             rule of thumb?
-      \item[(b)] Suppose that the subsidy also raises the log wage directly by
-            $\kappa = 0.02$, because students with a subsidy work less beside their
+      \item Suppose that the subsidy also raises the log wage directly by
+            $\kappa = 0.02$, because students with a subsidy work less alongside their
             studies and get better grades. The true return is $0.08$. To which value
             does the IV estimate converge?
-      \item[(c)] How large would the first stage have to be for the same $\kappa$ to
+      \item How large would the first stage have to be for the same $\kappa$ to
             cause a bias of $0.01$?
-      \item[(d)] Which of the two problems, the one in (a) or the one in (b), does a
+      \item Which of the two problems, the one in part 1 or the one in part 2, does a
             larger sample solve?
     \end{enumerate}
   \end{exercise}
 \end{frame}
 
 \begin{frame}{Solution --- Exercise A14.5}
-  \begin{solutionbox}[Solution]
-    \textbf{(a)} $t = 0.50 / 0.20 = 2.5$ and $F = 2.5^2 = \mathbf{6.25}$. This is below $10$,
+  \begin{solutionbox}
+    \textbf{Part 1.} $t = 0.50 / 0.20 = 2.5$ and $F = 2.5^2 = \mathbf{6.25}$. This is below $10$,
     so the instrument is weak by the rule of thumb.
     \par\smallskip
-    \textbf{(b)} The estimate converges to $\tau + \kappa/\pi = 0.08 + 0.02 / 0.50 =
+    \textbf{Part 2.} The estimate converges to $\tau + \kappa/\pi = 0.08 + 0.02 / 0.50 =
     \mathbf{0.12}$. A direct effect of two per cent is enough to explain the whole gap
     between the estimate of $0.12$ and a true return of $0.08$.
     \par\smallskip
-    \textbf{(c)} $\kappa / \pi = 0.01$ gives $\pi = 0.02 / 0.01 = \mathbf{2.0}$ years, four
+    \textbf{Part 3.} $\kappa / \pi = 0.01$ gives $\pi = 0.02 / 0.01 = \mathbf{2.0}$ years, four
     times the actual first stage.
     \par\smallskip
-    \textbf{(d)} The problem in (a). The standard error of the first stage falls with the
-    sample size, so $F$ grows. The bias $\kappa / \pi$ in (b) does not depend on the
-    sample size.
+    \textbf{Part 4.} The problem in part 1. The standard error of the first stage falls
+    with the sample size, so $F$ grows. The bias $\kappa / \pi$ in part 2 does not depend
+    on the sample size.
   \end{solutionbox}
   \begin{readme}[What the two parts have in common]
     \footnotesize
@@ -1213,7 +1221,7 @@ print(f"F with the control: {F:.0f}")
 \end{frame}
 
 \begin{frame}{Extended Exercise A14.1 --- Instruments of different strength [Python]}
-  \begin{longexercise}[Extended Exercise A14.1 (15 min)]
+  \begin{longexercise}
     The function \texttt{one\_sample(rng, pi)} in the notebook draws $1{,}000$ workers from
     the running example with a first stage of \texttt{pi} years. It returns the Wald
     estimate and the first-stage $F$ statistic. The true effect is $0.08$.
@@ -1260,7 +1268,7 @@ for pi in [0.15, 0.45, 1.5]:
     \textbf{Part 2.} The mean $F$ rises from $2.1$ to $10.9$ and $110.6$. With the weakest
     instrument, the central range is $0.76 - (-0.76) = 1.52$ wide. With the strongest it
     is $0.11 - 0.05 = 0.06$ wide, about $25$ times narrower. The weak median of $0.096$
-    lies between the true $0.080$ and the OLS value of $0.139$.
+    lies between the true $0.080$ and the OLS value of $0.139$ for this weaker reform.
     \par\smallskip
     \textbf{Part 3.} Over all samples with a first stage of $0.45$, the median is $0.078$.
     In the samples with $F > 10$ it is $\mathbf{0.092}$. In the samples with $F \leq 10$ it
@@ -1332,10 +1340,10 @@ for pi in [0.15, 0.45, 1.5]:
   \begin{center}
   \begin{tabular}{@{}p{3.2cm}p{10.2cm}@{}}
     \toprule
-    \textbf{Instrument} & \textbf{A second path that critics have named} \\
+    \textbf{Instrument} & \textbf{An objection that critics have named} \\
     \midrule
-    Quarter of birth & The season of birth may be related to family background. The age
-      at school entry may affect learning directly. \\
+    Quarter of birth & Independence: the season of birth may be related to family
+      background. Exclusion: the age at school entry may affect learning directly. \\
     Draft lottery & Men with low numbers stayed in college to avoid the draft. The
       lottery then changed their schooling as well. \\
     School reform & People born later enter a different labour market. \\
@@ -1372,36 +1380,36 @@ for pi in [0.15, 0.45, 1.5]:
 \end{frame}
 
 \begin{frame}{Exercise A14.6 --- Is this a valid instrument? [Concept]}
-  \begin{exercise}[Exercise A14.6 (5 min)]
+  \begin{exercise}
     For each proposal, go through relevance, independence and exclusion. Say which
     condition is most in doubt.
     \begin{enumerate}
-      \item[(a)] \textbf{Treatment:} a prison sentence. \textbf{Outcome:} employment five
+      \item \textbf{Treatment:} a prison sentence. \textbf{Outcome:} employment five
             years later. \textbf{Instrument:} the strictness of the judge. The court
             assigns cases to judges at random.
-      \item[(b)] \textbf{Treatment:} the number of police officers in a city.
+      \item \textbf{Treatment:} the number of police officers in a city.
             \textbf{Outcome:} the crime rate. \textbf{Instrument:} the number of police
             officers in the same city five years earlier.
-      \item[(c)] \textbf{Treatment:} private health insurance. \textbf{Outcome:} health.
+      \item \textbf{Treatment:} private health insurance. \textbf{Outcome:} health.
             \textbf{Instrument:} household income.
     \end{enumerate}
   \end{exercise}
 \end{frame}
 
 \begin{frame}{Solution --- Exercise A14.6}
-  \begin{solutionbox}[Solution]
-    \textbf{(a) A credible design, with one open question.} Relevance can be tested:
-    strict judges send more defendants to prison. Independence holds because cases are
+  \begin{solutionbox}
+    \textbf{Part 1. A credible design, with one open question.} The first stage can
+    confirm relevance: strict judges send more defendants to prison. Independence holds because cases are
     assigned at random. Exclusion is most in doubt. A strict judge may also impose
     higher fines or longer probation, and these can affect employment. Monotonicity
     requires that a strict judge is at least as strict for every defendant.
     \par\smallskip
-    \textbf{(b) Not valid.} Relevance holds, because police numbers change slowly.
+    \textbf{Part 2. Not valid.} Relevance holds, because police numbers change slowly.
     Independence fails. The city chose the earlier number in response to crime at that
     time, and crime persists over the years. A lagged value of an endogenous variable
     has the same problem as the variable itself.
     \par\smallskip
-    \textbf{(c) Not valid.} Relevance holds. Exclusion fails, because income affects
+    \textbf{Part 3. Not valid.} Relevance holds. Exclusion fails, because income affects
     health through food, housing and working conditions. Independence fails as well:
     income is related to education and to other causes of health.
   \end{solutionbox}
@@ -1412,7 +1420,7 @@ for pi in [0.15, 0.45, 1.5]:
 \end{frame}
 
 \begin{frame}{Extended Exercise A14.2 --- Does tutoring raise exam scores? [Integrative]}
-  \begin{longexercise}[Extended Exercise A14.2 (15 min)]
+  \begin{longexercise}
     A university invites $1{,}000$ of its $2{,}000$ first-year students, chosen at random,
     to a tutoring programme. Students decide themselves whether they attend.
     \par\vspace{2pt}
@@ -1433,7 +1441,8 @@ for pi in [0.15, 0.45, 1.5]:
       \item Why is $65.8 - 60.3$ a poor estimate of the effect of tutoring?
       \item Compute the first stage, its standard error and its $F$ statistic.
       \item Compute the reduced form, the Wald estimate and an approximate $95\%$ interval.
-      \item Give the shares of the three types. Whose effect does the estimate measure?
+      \item Assume monotonicity. Give the shares of the three types. Whose effect does
+            the estimate measure?
       \item Suppose that the invitation itself raises scores by $0.4$ points. What is
             the effect of tutoring then?
     \end{enumerate}
@@ -1599,7 +1608,7 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
 % ============================================================
 
 \begin{frame}{Module A14 in one slide}
-  \begin{block}{What we accomplished}
+  \begin{block}{What we covered}
     We estimated a causal effect although an important confounder was not observed.
     The tool was an instrument: a variable that changes the treatment and has no other
     path to the outcome.
@@ -1609,7 +1618,7 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
     \item \textbf{Endogeneity.} OLS gave $0.137$ for a true effect of $0.080$, and a
           larger sample did not help.
     \item \textbf{Three conditions.} Relevance, independence and exclusion. Data can
-          test relevance only.
+          confirm relevance only. Balance and placebo checks can reject the other two.
     \item \textbf{Wald estimator.} Reduced form divided by first stage:
           $0.0864 / 1.019 = 0.085$.
     \item \textbf{2SLS.} The regression version, with controls in both stages and
@@ -1707,7 +1716,7 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
             $0.080$. Why does the large sample not help?
       \item The reduced form is $0.06$ and the first stage is $0.75$. What is the Wald
             estimate?
-      \item Which of the three conditions can data test, and with which regression?
+      \item Which of the three conditions can data confirm, and with which regression?
       \item Take-up is $0.60$ with the offer and $0.10$ without it. The ITT is $1.5$.
             Give the shares of the three types and the LATE.
       \item The first stage is $0.30$ with a standard error of $0.10$. Compute $F$. Is
@@ -1731,7 +1740,7 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
       \item A larger sample does not remove the bias that an unobserved confounder
             causes.
       \item An instrument must be relevant, as good as randomly assigned, and without
-            a direct path to the outcome. Data can test the first condition only.
+            a direct path to the outcome. Data can confirm the first condition only.
       \item The IV estimate is the reduced form divided by the first stage. Show both
             regressions.
       \item The estimate is the average effect for compliers. It can differ from the
@@ -1746,8 +1755,8 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
   \begin{itemize}
     \item \textbf{Module A15, Difference-in-Differences and Panel Data.} A policy
           changes for some units and not for others, and we observe both groups before
-          and after the change. The method needs no instrument. It needs parallel
-          trends.
+          and after the change. The method assumes parallel trends in place of an
+          instrument.
     \item \textbf{Module A16, Regression Discontinuity.} A rule assigns the treatment
           at a cutoff. In the fuzzy design the cutoff changes only the probability of
           treatment. The estimate is then a Wald ratio at the cutoff: the cutoff is
@@ -1755,8 +1764,8 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
     \item \textbf{Module A1, Randomised Controlled Trials.} The lottery of this module
           is an experiment with non-compliance. Module A1 covers the design of such
           experiments.
-    \item \textbf{The lab notebook} repeats every number of this module and adds four
-          exercises for self-study.
+    \item \textbf{The lab notebook} repeats the numbers of Sections 1 to 6 and adds
+          four exercises for self-study.
   \end{itemize}
 \end{frame}
 
@@ -1770,7 +1779,7 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
   \footnotesize
   Nothing in the appendix is needed to follow the module: each slide is a formal
   derivation, a longer worked exercise, or a side topic. Read it when you want the
-  full story, or when a later chapter sends you back here.
+  derivations, or when a later chapter sends you back here.
   \begin{block}{Contents of the appendix}
     \begin{itemize}
       \item \textbf{IV as a ratio of covariances.} The derivation behind the Wald
@@ -1816,9 +1825,9 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
 
 \begin{frame}{Why the manual second stage gets the standard error wrong}
   \footnotesize
-  The variance of the 2SLS estimator is estimated by $\hat\sigma^2 (\hat X'\hat X)^{-1}$.
-  The two procedures differ in $\hat\sigma^2$. Let $v = D - \hat D$ be the first-stage
-  residual.
+  The variance of the 2SLS estimator is estimated by $\hat\sigma^2 (\hat X'\hat X)^{-1}$,
+  with $\hat X$ as in \texttt{tsls}. The two procedures differ in $\hat\sigma^2$. Let
+  $v = D - \hat D$ be the first-stage residual.
   \begin{align*}
     \text{Correct:}\quad & \hat\sigma^2 = \tfrac{1}{n-k} \textstyle\sum_i
        (Y_i - \hat\alpha - \hat\tau D_i)^2 && \text{estimates } \mathrm{Var}(\varepsilon) \\
@@ -1828,8 +1837,9 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
   \end{align*}
   \vspace{-5mm}
   \begin{numexample}[The running example]
-    In the model, $\varepsilon = 0.15 A + 0.10 X + e$ and $v = 1.5 A + 0.8 X + \eta$. The
-    standard deviations are $1$ for $A$ and $X$, $0.4$ for $e$ and $1.5$ for $\eta$. So
+    In the model, $\varepsilon = 0.15\,A + 0.10\,\text{parent} + e$ and
+    $v = 1.5\,A + 0.8\,\text{parent} + \eta$. The standard deviations are $1$ for ability
+    $A$ and for parents' education, $0.4$ for $e$ and $1.5$ for $\eta$. So
     $\mathrm{Var}(\varepsilon) = 0.15^2 + 0.10^2 + 0.4^2 = 0.1925$,
     $\mathrm{Var}(v) = 1.5^2 + 0.8^2 + 1.5^2 = 5.14$ and
     $\mathrm{Cov}(\varepsilon, v) = 0.15 \times 1.5 + 0.10 \times 0.8 = 0.305$. Then
@@ -1906,14 +1916,15 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
             $\hat\varepsilon = Y - \hat\alpha - \hat\tau D$.
       \item Regress $\hat\varepsilon$ on all instruments and controls, and take the
             $R^2$.
-      \item If all instruments are valid, $n R^2$ follows a $\chi^2$ distribution with
-            $q - 1$ degrees of freedom.
+      \item If all instruments are valid, $n R^2$ follows approximately a $\chi^2$
+            distribution with $q - 1$ degrees of freedom (large sample, homoskedastic
+            errors).
     \end{enumerate}
   \end{block}
   \textbf{Limits of the test}
   \begin{itemize}
-    \item The test compares the instruments with each other. If all of them are invalid
-          in the same direction, the test does not reject.
+    \item The test compares the instruments with each other. If all instruments lead
+          to the same wrong value, the test does not reject.
     \item With effects that differ between people, each instrument has its own
           compliers and its own LATE. The test can then reject although every
           instrument is valid.
@@ -1947,9 +1958,9 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
         \draw[->] (0, 0) -- (0, 4.1) node[below right] {price $P$};
         \draw[thick, accent] (0.6, 3.6) -- (4.6, 0.6) node[right] {demand};
         \draw[thick, orange!75!black] (0.6, 0.8) -- (3.4, 3.8)
-          node[above, align=center] {supply\\ $W = 0$};
+          node[above, align=center] {supply\\ $Z = 0$};
         \draw[thick, orange!75!black, dashed] (1.8, 0.8) -- (4.6, 3.8)
-          node[above, align=center] {supply\\ $W = 1$};
+          node[above, align=center] {supply\\ $Z = 1$};
         \fill (2.137, 2.447) circle (2pt);
         \fill (2.843, 1.918) circle (2pt);
         \draw[->, gray] (2.137, 1.2) -- node[below, text=black] {shift} (2.843, 1.2);
@@ -1958,20 +1969,20 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
     \begin{column}{0.56\textwidth}
       Price and quantity are determined together:
       \begin{align*}
-        \text{Demand:}\quad & Q = a - b\,P + u \\
-        \text{Supply:}\quad & Q = c + d\,P + g\,W + v
+        \text{Demand:}\quad & Q = a - b\,P + u_d \\
+        \text{Supply:}\quad & Q = c + d\,P + g\,Z + u_s
       \end{align*}
       Each observation is an intersection of the two curves. A regression of quantity
-      on price mixes both curves and estimates neither $b$ nor $d$.
-      A variable $W$ that shifts supply and does not enter demand is an instrument for
-      the price in the demand equation. \emph{Example:} weather that changes the
-      harvest.
+      on price mixes both curves and estimates neither $-b$ nor $d$.
+      A variable $Z$ that shifts supply and does not enter demand is an instrument for
+      the price in the demand equation. Here the price is the treatment $D$ and the
+      quantity is the outcome $Y$. \emph{Example:} weather that changes the harvest.
     \end{column}
   \end{columns}
   \begin{takeaway}[How the instrument helps]
     A shift of the supply curve moves the market along the demand curve, from one black
-    point to the other. The IV estimate of the demand slope is the effect of $W$ on
-    quantity divided by the effect of $W$ on price. The first applications of
+    point to the other. The IV estimate of the demand slope is the effect of $Z$ on
+    quantity divided by the effect of $Z$ on price. The first applications of
     instrumental variables, in the 1920s, dealt with this problem.
   \end{takeaway}
 \end{frame}
@@ -1979,16 +1990,18 @@ print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
 \begin{frame}{Many weak instruments move 2SLS towards OLS}
   \footnotesize
   \begin{center}
-    \includegraphics[width=0.86\textwidth,height=0.50\textheight,keepaspectratio]{cha14_many_weak.png}
+    \includegraphics[width=0.86\textwidth,height=0.42\textheight,keepaspectratio]{cha14_many_weak.png}
   \end{center}
   \vspace{-2mm}
   \begin{takeaway}[What the figure shows]
-    The simulation uses $20$ instruments and samples of $1{,}000$ workers. With a
-    first-stage $F$ of $1$ in the population, the mean 2SLS estimate is $0.106$, halfway
-    between the true $0.080$ and the OLS value of $0.130$. With an $F$ of $8$ it is
-    $0.085$. The curve is the approximation in MHE, Section 4.6: the bias of 2SLS is
-    about the bias of OLS divided by $F + 1$. Bound, Jaeger and Baker (1995) raised
-    this problem for the quarter-of-birth study.
+    The simulation has $20$ instruments, samples of $1{,}000$ workers and no parents'
+    education, so OLS converges to $0.130$ when the instruments explain nothing. With a
+    population first-stage $F$ of $1$ (a sample $F$ of about $2$), the mean 2SLS estimate
+    is $0.106$, halfway between the true $0.080$ and this OLS value. With a population
+    $F$ of $8$ it is $0.085$. The curve is the approximation in MHE, Section 4.6: this
+    OLS bias divided by $F + 1$, where $F$ is the population value. The formula describes
+    the mean of 2SLS with several instruments. With one instrument the median estimate
+    is close to the true effect unless $F$ is very small.
   \end{takeaway}
 \end{frame}
 

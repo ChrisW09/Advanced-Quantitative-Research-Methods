@@ -149,7 +149,7 @@ _var = 1.0**2 * 0.25 + 1.5**2 + 0.8**2 + 1.5**2  # Var(schooling) in the model
 print(f"[ols] in the model Cov(D, error) = {_cov:.3f}, Var(D) = {_var:.2f}, "
       f"bias = {_cov / _var:.3f}, limit of OLS = {TAU + _cov / _var:.3f}")
 print(f"[first] school ~ reform: coefficient = {b_fs[1]:.3f} (SE {se_fs[1]:.3f}), "
-      f"t = {b_fs[1] / se_fs[1]:.1f}, F = {F_FIRST:.0f}")
+      f"t = {b_fs[1] / se_fs[1]:.2f}, F = {F_FIRST:.0f}")
 print(f"[reduced] lwage ~ reform: coefficient = {b_rf[1]:.3f} (SE {se_rf[1]:.4f}), "
       f"t = {b_rf[1] / se_rf[1]:.1f}")
 R2_FIRST = np.corrcoef(S, Zr)[0, 1] ** 2
@@ -223,7 +223,7 @@ def fig_ols_n():
     ax.set_xlabel("sample size (log scale)")
     ax.set_ylabel("OLS slope with 95% interval")
     ax.set_ylim(0.04, 0.24)
-    ax.set_title("A larger sample makes the wrong answer more precise")
+    ax.set_title("OLS slope by sample size")
     save(fig, "cha14_ols_n.png")
 
 
@@ -330,7 +330,7 @@ def fig_sampling():
             color=ORANGE, ha="right", va="center")
     ax.set_xlabel("estimated return to one year of schooling")
     ax.set_ylabel("number of samples")
-    ax.set_title("2000 simulated samples: OLS is precise and wrong")
+    ax.set_title("OLS and IV estimates in 2,000 simulated samples")
     save(fig, "cha14_sampling.png")
 
 
@@ -437,7 +437,7 @@ def fig_weak():
         ax.set_xlabel("2SLS estimate")
         ax.set_yticks([])
         ax.grid(False)
-        ax.text(0.97, 0.95, f"median {q50:.2f}\n90% of estimates\nin [{q05:.2f}, {q95:.2f}]",
+        ax.text(0.97, 0.95, f"median {q50:.3f}\n90% of estimates\nin [{q05:.2f}, {q95:.2f}]",
                 transform=ax.transAxes, ha="right", va="top", fontsize=10.5)
         ax.set_xlim(-0.4, 0.6)
         ax.set_xticks([-0.4, -0.2, 0, 0.2, 0.4])
@@ -498,6 +498,19 @@ print(f"[late] share coached overall = {Ld.mean():.3f}, share offered = {Lz.mean
       f"{Lz.mean() * (TAKE1 - TAKE0) / Ld.mean():.2f}")
 print(f"[late] true ATE = {ATE_TRUE:.1f} (sample {ATE_SAMPLE:.2f}); "
       f"naive coached vs not coached = {NAIVE:.2f}")
+# The naive gap = average effect on the coached + gap in earnings without coaching.
+# In the design half of the compliers are coached (those with the offer).
+_sh_c = {"always-taker": SHARES["always-taker"], "complier": SHARES["complier"] / 2}
+_sh_u = {"complier": SHARES["complier"] / 2, "never-taker": SHARES["never-taker"]}
+ATT_DESIGN = sum(_sh_c[k] * EFFECTS[k] for k in _sh_c) / sum(_sh_c.values())
+GAP0_DESIGN = (sum(_sh_c[k] * BASE[k] for k in _sh_c) / sum(_sh_c.values())
+               - sum(_sh_u[k] * BASE[k] for k in _sh_u) / sum(_sh_u.values()))
+_y0 = Ly - LOT["effect"].values * Ld
+print(f"[late] design: average effect on the coached = {ATT_DESIGN:.1f}, "
+      f"gap without coaching = {GAP0_DESIGN:.1f}, sum = {ATT_DESIGN + GAP0_DESIGN:.1f}")
+print(f"[late] sample: average effect on the coached = "
+      f"{LOT['effect'].values[Ld == 1].mean():.2f}, gap without coaching = "
+      f"{_y0[Ld == 1].mean() - _y0[Ld == 0].mean():.2f}")
 print(f"[late] implied shares: always-takers {TAKE0:.2f}, "
       f"never-takers {1 - TAKE1:.2f}, compliers {TAKE1 - TAKE0:.2f}")
 
@@ -565,7 +578,7 @@ def fig_late():
     ax.set_ylim(0, max(NAIVE, 5) + 1.0)
     ax.set_ylabel("effect of coaching on earnings")
     ax.grid(axis="x", visible=False)
-    ax.set_title("The effect differs by type; IV finds the compliers' effect")
+    ax.set_title("IV finds the effect for compliers")
     save(fig, "cha14_late.png")
 
 
@@ -692,7 +705,7 @@ def fig_many_weak(reps=600):
     for f in f_pop:
         c = np.sqrt(f * sig2_xi / n)          # every instrument has coefficient c
         rng = np.random.default_rng(SEED)
-        est = np.empty(reps)
+        est, f_sample, est_ols = np.empty(reps), np.empty(reps), np.empty(reps)
         for r in range(reps):
             zmat = rng.normal(0, 1, (n, k))
             ability = rng.normal(0, 1, n)
@@ -700,19 +713,29 @@ def fig_many_weak(reps=600):
             lw = 1.5 + TAU * school + 0.15 * ability + rng.normal(0, 0.4, n)
             b, _ = tsls(lw, const(school), const(zmat))
             est[r] = b[1]
+            # F statistic of the first stage in this sample (all 20 instruments)
+            zc = const(zmat)
+            resid = school - zc @ np.linalg.solve(zc.T @ zc, zc.T @ school)
+            rss, tss = resid @ resid, ((school - school.mean()) ** 2).sum()
+            f_sample[r] = ((tss - rss) / k) / (rss / (n - k - 1))
+            est_ols[r] = slope(lw, school)
         means.append(est.mean())
-        print(f"[many] population F = {f:>4}: mean 2SLS = {est.mean():.3f}, "
-              f"formula = {TAU + bias0 / (f + 1):.3f}")
+        print(f"[many] population F = {f:>4}: mean sample F = {f_sample.mean():.1f}, "
+              f"mean 2SLS = {est.mean():.3f}, formula = {TAU + bias0 / (f + 1):.3f}, "
+              f"mean OLS = {est_ols.mean():.3f}")
+    print(f"[many] OLS limit when the instruments explain nothing "
+          f"(no parents' education in this simulation) = {TAU + bias0:.3f}")
     fig, ax = plt.subplots(figsize=(7.4, 3.3))
     grid = np.linspace(0.4, 34, 200)
     ax.plot(grid, TAU + bias0 / (grid + 1), color=ACCENT, lw=1.6)
     ax.scatter(f_pop, means, color=ACCENT, s=46, zorder=4)
     ax.axhline(TAU, color=GREEN, ls="--", lw=1.8)
     ax.axhline(TAU + bias0, color=ORANGE, ls=":", lw=2)
-    ax.text(34, TAU + bias0 + 0.002, f"OLS limit {TAU + bias0:.3f}", color=ORANGE,
+    ax.text(34, TAU + bias0 + 0.002,
+            f"OLS limit with irrelevant instruments {TAU + bias0:.3f}", color=ORANGE,
             ha="right", va="bottom")
     ax.text(34, TAU - 0.002, "true effect 0.080", color=GREEN, ha="right", va="top")
-    ax.text(9, TAU + bias0 / 10 + 0.006, "curve: bias of OLS divided by $F+1$",
+    ax.text(9, TAU + bias0 / 10 + 0.006, "curve: this OLS bias divided by $F+1$",
             color=ACCENT, va="bottom")
     ax.set_xscale("log")
     ax.set_xticks([0.5, 1, 2, 4, 8, 16, 32])

@@ -23,6 +23,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
+from scipy.stats import binomtest
 
 # The macOS Accelerate BLAS emits spurious "encountered in matmul" warnings.
 warnings.filterwarnings("ignore", message=".*encountered in matmul", category=RuntimeWarning)
@@ -94,8 +95,8 @@ def simulate(rng, n=4000):
 DF = simulate(np.random.default_rng(2024))
 N = len(DF)
 naive = DF.earn[DF.award == 1].mean() - DF.earn[DF.award == 0].mean()
-print(f"[data] n = {N}, share with award = {DF.award.mean():.3f}, "
-      f"mean score = {DF.score.mean():.1f}")
+print(f"[data] n = {N}, students with award = {DF.award.sum()}, share with award = "
+      f"{DF.award.mean():.3f}, mean score = {DF.score.mean():.1f}")
 print(f"[data] naive difference in mean earnings (award vs no award) = {naive:.2f} "
       f"(true effect at the cutoff {TAU:.1f})")
 print(f"[data] mean earnings: with award = {DF.earn[DF.award == 1].mean():.2f}, "
@@ -185,6 +186,17 @@ for kern in ["uniform", "triangular"]:
     b, s_, nn, _ = rd_local(DF, 5.0, kernel=kern)
     print(f"[exercise A16.3] h = 5, {kern} kernel: estimate = {b:.2f}, SE = {s_:.2f}, "
           f"n = {nn}")
+# Kernel and bandwidth: the two kernels at four bandwidths (appendix table)
+_kdiff = []
+for h in [4, 5, 8, 20]:
+    bu, su, nn, _ = rd_local(DF, float(h), kernel="uniform")
+    bt, st, _, _ = rd_local(DF, float(h), kernel="triangular")
+    _kdiff.append(abs(round(bu, 2) - round(bt, 2)))
+    print(f"[kernel] h = {h:>2}: uniform = {bu:.2f} (SE {su:.2f}), triangular = {bt:.2f} "
+          f"(SE {st:.2f}), difference = {bu - bt:+.3f}, from the rounded values = "
+          f"{_kdiff[-1]:.2f}, n = {nn}")
+print(f"[kernel] the kernels differ by {min(_kdiff):.2f} to {max(_kdiff):.2f} at the same "
+      f"bandwidth")
 _d = DF[np.abs(DF.xc) < H0].copy()
 _d["w"] = 1 - np.abs(_d.xc) / H0
 _m = smf.wls("earn ~ award * xc + parent", data=_d, weights=_d["w"]).fit(cov_type="HC1")
@@ -281,7 +293,8 @@ def fig_three_fits():
     ax.plot(wl + CUT, p["Intercept"] + p["x0"] * wl, color=ACCENT, lw=2.4)
     ax.plot(wr + CUT, p["Intercept"] + p["above"] + (p["x0"] + p["above:x0"]) * wr,
             color=ACCENT, lw=2.4)
-    ax.set_title(f"Local linear, h = {H0:.0f}\nestimate {EST:.2f} (SE {SE:.2f})", fontsize=11.5)
+    ax.set_title(f"Lines within {H0:.0f} points of 60\nestimate {EST:.2f} (SE {SE:.2f})",
+                 fontsize=11.5)
     for ax in axes:
         ax.scatter(mid, mean, s=16, color=GREY, zorder=3)
         ax.axvline(CUT, color="k", lw=1, ls="--")
@@ -306,6 +319,8 @@ nj_est, nj_se, _, nj_mod = rd_local(NJ, 5.0)
 print(f"[nojump] true jump 0: straight lines give {nj_lin.params['award']:.2f} "
       f"(SE {nj_lin.bse['award']:.2f}); local linear with h = 5 gives {nj_est:.2f} "
       f"(SE {nj_se:.2f})")
+print(f"[nojump] straight lines: estimate / SE = "
+      f"{nj_lin.params['award'] / nj_lin.bse['award']:.1f} standard errors from zero")
 
 
 def fig_nojump():
@@ -325,7 +340,7 @@ def fig_nojump():
     ax.plot(wl + CUT, p["Intercept"] + p["x0"] * wl, color=ACCENT, lw=2.4)
     ax.plot(wr + CUT, p["Intercept"] + p["above"] + (p["x0"] + p["above:x0"]) * wr,
             color=ACCENT, lw=2.4)
-    ax.set_title(f"Local linear, h = 5: jump of {nj_est:.1f}".replace("-", "\u2212"))
+    ax.set_title(f"Lines within 5 points: jump of {nj_est:.1f}".replace("-", "\u2212"))
     for ax in axes:
         ax.scatter(mid, mean, s=18, color=GREY, zorder=3)
         ax.axvline(CUT, color="k", lw=1, ls="--")
@@ -489,6 +504,9 @@ c_ok, c_man = counts(DF), counts(MAN)
 print(f"[density] honest scores: {c_ok[0]} students in [58, 60), {c_ok[1]} in [60, 62)")
 print(f"[density] manipulated scores: {c_man[0]} in [58, 60), {c_man[1]} in [60, 62); "
       f"{int(moved.sum())} students were moved above the cutoff")
+for _name, (_lo, _hi) in [("honest", c_ok), ("manipulated", c_man)]:
+    print(f"[density] binomial test of {_lo} against {_hi} ({_name} scores): p = "
+          f"{binomtest(int(_lo), int(_lo + _hi), 0.5).pvalue:.4g}")
 print(f"[manip] RD estimate with manipulated scores = {man_est:.2f} (SE {man_se:.2f}), "
       f"truth {TAU:.1f}, honest estimate {EST:.2f}")
 for h in [4, 8, 12, 20]:

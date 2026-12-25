@@ -165,12 +165,34 @@ for nm in ["Intercept", "treat", "post", "treat:post"]:
     print(f"[reg] {nm:<11} coef {m_did.params[nm]:7.3f}  clustered SE {m_did.bse[nm]:.3f}")
 ci = m_did.conf_int().loc["treat:post"]
 print(f"[reg] 95% CI of treat:post = [{ci[0]:.2f}, {ci[1]:.2f}]")
+# Without state effects the conventional standard error is the larger one.
+m_did_conv = smf.ols("y ~ treat * post", data=PANEL).fit()
+print(f"[reg] treat:post  conventional SE {m_did_conv.bse['treat:post']:.3f}, "
+      f"clustered SE {m_did.bse['treat:post']:.3f}, coefficients K = {len(m_did.params)}")
 
 m_fe_conv = smf.ols("y ~ did + C(state) + C(year)", data=PANEL).fit()
 m_fe = cluster(smf.ols("y ~ did + C(state) + C(year)", data=PANEL), PANEL)
 print(f"[twfe] tau = {m_fe.params['did']:.3f}, conventional SE {m_fe_conv.bse['did']:.3f} "
       f"(t = {m_fe_conv.tvalues['did']:.1f}), clustered SE {m_fe.bse['did']:.3f} "
       f"(t = {m_fe.tvalues['did']:.1f})")
+n_dum = sum(nm.startswith("C(") for nm in m_fe.params.index)
+print(f"[twfe] coefficients K = {len(m_fe.params)}, of which {n_dum} state and year dummies. "
+      f"statsmodels scales the clustered variance by (N-1)/(N-K): "
+      f"{m_did.bse['treat:post']:.3f} x sqrt((400-4)/(400-{len(m_fe.params)})) = "
+      f"{m_did.bse['treat:post'] * np.sqrt((400 - 4) / (400 - len(m_fe.params))):.3f}")
+
+# Aggregation for few clusters (Bertrand, Duflo and Mullainathan 2004): one value
+# before and one value after the start for each state, then a t test of the changes.
+agg = PANEL.groupby(["state", "treat", "post"])["y"].mean().unstack()
+agg_change = (agg[1] - agg[0]).reset_index(name="change")
+ch_t = agg_change.loc[agg_change.treat == 1, "change"]
+ch_c = agg_change.loc[agg_change.treat == 0, "change"]
+agg_df = len(ch_t) + len(ch_c) - 2
+agg_se = np.sqrt(((len(ch_t) - 1) * ch_t.var() + (len(ch_c) - 1) * ch_c.var()) / agg_df
+                 * (1 / len(ch_t) + 1 / len(ch_c)))
+print(f"[aggregate] difference of the mean changes = {ch_t.mean() - ch_c.mean():.3f}, "
+      f"SE {agg_se:.3f}, {agg_df} degrees of freedom, "
+      f"t = {(ch_t.mean() - ch_c.mean()) / agg_se:.2f}")
 
 
 def within(s, df):
@@ -205,7 +227,7 @@ def fig_panel_means():
 
 
 def fig_three_estimators():
-    names = ["before and after\n(treated states only)", "treated against control\n(after only)",
+    names = ["before and after\n(treated states only)", "treated against control\n(from 2015 only)",
              "difference-in-\ndifferences"]
     vals = [t1 - t0, t1 - c1, did_hand]
     fig, ax = plt.subplots(figsize=(7.4, 3.2))

@@ -72,7 +72,7 @@ for lvl, row in cef_edu.iterrows():
     print(f"[cef-edu] level {lvl} ({YEARS[lvl]} years): n = {int(row['size'])}, "
           f"mean log wage = {row['mean']:.3f}")
 print(f"[cef-edu] regression of log wage on years: intercept = "
-      f"{m_edu.params['Intercept']:.3f}, slope = {m_edu.params['school']:.4f}")
+      f"{m_edu.params['Intercept']:.4f}, slope = {m_edu.params['school']:.4f}")
 m_sat = smf.ols("logwage ~ C(level)", WAGE).fit()
 print("[saturated] coefficients:",
       {k: round(v, 3) for k, v in m_sat.params.items()})
@@ -85,9 +85,25 @@ print(f"[cef-age] quadratic fit: {m_age2.params['Intercept']:.1f} + "
       f"{m_age2.params['age']:.3f} age {m_age2.params['I(age ** 2)']:.4f} age^2; "
       f"peak at age {-m_age2.params['age'] / (2 * m_age2.params['I(age ** 2)']):.0f}")
 for a in (25, 45, 65):
-    print(f"[cef-age] age {a}: mean wage {WAGE.loc[WAGE.age == a, 'wage'].mean():.1f}, "
+    print(f"[cef-age] age {a}: n = {int((WAGE.age == a).sum())}, "
+          f"mean wage {WAGE.loc[WAGE.age == a, 'wage'].mean():.1f}, "
           f"linear {m_age1.predict(pd.DataFrame({'age': [a]}))[0]:.1f}, "
           f"quadratic {m_age2.predict(pd.DataFrame({'age': [a]}))[0]:.1f}")
+# Mean wage in five-year age bands. The slide text on the shape of the CEF
+# (steep rise, flat part near 118, late fall) rests on these numbers.
+AGE_BANDS = pd.cut(WAGE["age"], [17, 24, 29, 34, 39, 44, 49, 54, 59, 64, 80],
+                   labels=["18-24", "25-29", "30-34", "35-39", "40-44", "45-49",
+                           "50-54", "55-59", "60-64", "65+"])
+cef_band = WAGE.groupby(AGE_BANDS, observed=True)["wage"].agg(["size", "mean"])
+fit_band = (pd.DataFrame({"linear": m_age1.fittedvalues, "quadratic": m_age2.fittedvalues})
+            .groupby(AGE_BANDS, observed=True).mean())
+for band, row in cef_band.iterrows():
+    print(f"[cef-age] ages {band}: n = {int(row['size'])}, "
+          f"mean wage = {row['mean']:.1f}, linear {fit_band.loc[band, 'linear']:.1f}, "
+          f"quadratic {fit_band.loc[band, 'quadratic']:.1f}")
+flat = WAGE[(WAGE.age >= 40) & (WAGE.age <= 64)]
+print(f"[cef-age] ages 40 to 64 together: n = {len(flat)}, "
+      f"mean wage = {flat['wage'].mean():.1f}")
 
 # Robust against conventional standard errors on the real data.
 w_conv = smf.ols("wage ~ school", WAGE).fit()
@@ -129,7 +145,7 @@ def fig_cef_education():
     ax.set_xlabel("education level (approximate years of schooling)")
     ax.set_ylabel("log wage")
     ax.set_ylim(3.6, 5.6)
-    ax.set_title("Log wage by education level (Wage data, n = 3000)")
+    ax.set_title("Log wage by education level (Wage data, N = 3000)")
     ax.legend(loc="upper left", fontsize=10)
     save(fig, "cha13_cef_education.png")
 
@@ -380,13 +396,14 @@ def slope_and_ses(x, y):
     return b, se_conv, se_hc1
 
 
-def simulate_hetero(n=300, reps=4000, seed=2024):
+def simulate_hetero(n=300, reps=4000, seed=2024, spread=lambda x: np.exp(0.5 * x)):
+    """Slopes and standard errors when the sd of the error is spread(x)."""
     rng = np.random.default_rng(seed)
     out = np.empty((reps, 3))
     first = None
     for r in range(reps):
         x = rng.normal(0, 1, n)
-        y = 1 + 0.5 * x + rng.normal(0, 1, n) * np.exp(0.5 * x)
+        y = 1 + 0.5 * x + rng.normal(0, 1, n) * spread(x)
         out[r] = slope_and_ses(x, y)
         if r == 0:
             first = (x, y)
@@ -400,6 +417,15 @@ print(f"[hetero] sd of the 4000 slopes = {HET[:, 0].std(ddof=1):.3f}, mean conve
       f"{HET[:, 1].mean():.3f}, mean HC1 SE = {HET[:, 2].mean():.3f}")
 print(f"[hetero] coverage of the 95% interval: conventional = {het_cover_conv:.3f}, "
       f"HC1 = {het_cover_hc1:.3f}")
+# The opposite case: the errors vary most near the mean of x. The conventional
+# standard error is then too large and its interval covers the truth too often.
+HET_C, _ = simulate_hetero(spread=lambda x: np.exp(-0.5 * x ** 2))
+print(f"[hetero-centre] errors vary most near the mean of x: sd of the slopes = "
+      f"{HET_C[:, 0].std(ddof=1):.3f}, mean conventional SE = {HET_C[:, 1].mean():.3f}, "
+      f"mean HC1 SE = {HET_C[:, 2].mean():.3f}")
+print(f"[hetero-centre] coverage of the 95% interval: conventional = "
+      f"{np.mean(np.abs(HET_C[:, 0] - 0.5) < 1.96 * HET_C[:, 1]):.3f}, HC1 = "
+      f"{np.mean(np.abs(HET_C[:, 0] - 0.5) < 1.96 * HET_C[:, 2]):.3f}")
 print(f"[hetero] first sample: slope {slope_and_ses(*HET_FIRST)[0]:.3f}, conventional SE "
       f"{slope_and_ses(*HET_FIRST)[1]:.3f}, HC1 SE {slope_and_ses(*HET_FIRST)[2]:.3f}")
 
@@ -552,6 +578,12 @@ for tag, m in [("conventional", c_conv), ("HC1", c_hc1), ("clustered", c_clu)]:
     print(f"[school-sample] {tag}: estimate {m.params['programme']:.3f}, SE "
           f"{m.bse['programme']:.3f}, t = {m.tvalues['programme']:.2f}, p = "
           f"{m.pvalues['programme']:.3f}")
+ci_clu = c_clu.conf_int().loc["programme"]
+est_r, se_r = round(c_conv.params["programme"], 3), round(c_conv.bse["programme"], 3)
+print(f"[school-sample] clustered 95% interval = "
+      f"[{ci_clu[0]:.3f}, {ci_clu[1]:.3f}]")
+print(f"[school-sample] conventional interval on the slide, {est_r:.3f} +- 1.96 x "
+      f"{se_r:.3f} = {est_r - 1.96 * se_r:.3f} to {est_r + 1.96 * se_r:.3f}")
 SCH["resid"] = c_conv.resid                    # programme effect removed
 between = SCH.groupby("school")["resid"].mean().var(ddof=1)
 within = SCH.groupby("school")["resid"].var(ddof=1).mean()
@@ -585,7 +617,7 @@ EXT_SPECS = ["logwage ~ school",
              "logwage ~ school + parents",
              "logwage ~ school + parents + ability",
              "logwage ~ school + parents + ability + office"]
-ext_fits = [smf.ols(f, FAM).fit(cov_type="HC1") for f in EXT_SPECS]
+ext_fits = [smf.ols(f, FAM).fit() for f in EXT_SPECS]     # conventional SE
 for k, m in enumerate(ext_fits, start=1):
     print(f"[ext1] column {k}: schooling {m.params['school']:.4f} "
           f"(SE {m.bse['school']:.4f})   {EXT_SPECS[k - 1]}")

@@ -384,3 +384,152 @@ Page numbers are the printed slide numbers in each deck's PDF. Time budgets are 
 | Extended Exercise 10.2 | extended | Math | p. 88 | p. 89 |
 
 **Notebook cues:** 7 in this deck (near pp. 13, 53).
+
+### A1 — Randomised Controlled Trials (econometrics track)
+
+`advanced_01_rcts.pdf` — **71 slides** in the main flow plus **6** in the appendix, planned for **1 × 180 min** (≈ 145 min of actual teaching, ≈ 2.0 min per slide).
+
+| Section | Pages | Slides | Time budget |
+|---|:--:|:--:|:--:|
+| *front matter* | 1–7 | 7 | 14 min |
+| The Problem | 8–11 | 4 | 8 min |
+| Potential Outcomes | 12–22 | 11 | 23 min |
+| Randomisation | 23–31 | 9 | 18 min |
+| Regression Adjustment | 32–39 | 8 | 17 min |
+| Design \& Power | 40–46 | 7 | 14 min |
+| Threats \& Practice | 47–60 | 14 | 29 min |
+| Python Lab | 61–62 | 2 | 4 min |
+| Summary | 63–71 | 9 | 18 min |
+| Appendix: optional and advanced material | 72–77 | 6 | optional |
+
+| Exercise | Type | Tag | Prompt | Solution |
+|---|:--:|:--:|:--:|:--:|
+| Exercise A1.1 | short | Concept | p. 17 | p. 18 |
+| Exercise A1.2 | short | Math | p. 20 | p. 21 |
+| Exercise A1.3 | short | Math | p. 27 | p. 28 |
+| Extended Exercise A1.1 | extended | — | p. 29 | p. 30 |
+| Exercise A1.4 | short | Python | p. 36 | p. 37 |
+| Exercise A1.5 | short | Math | p. 44 | p. 45 |
+| Exercise A1.6 | short | Concept | p. 55 | p. 56 |
+| Extended Exercise A1.2 | extended | — | p. 58 | p. 59 |
+
+**Notebook cues:** 4 in this deck (near pp. 62).
+
+### A13 — Regression and Causality (econometrics track)
+
+`advanced_13_regression_causality.pdf` — **83 slides** in the main flow plus **11** in the appendix, planned for **1 × 180 min** (≈ 145 min of actual teaching, ≈ 1.7 min per slide).
+
+| Section | Pages | Slides | Time budget |
+|---|:--:|:--:|:--:|
+| *front matter* | 1–7 | 7 | 12 min |
+| The Question | 8–10 | 3 | 5 min |
+| Regression and the CEF | 11–19 | 9 | 16 min |
+| Causal Regression | 20–30 | 11 | 19 min |
+| Regression Anatomy | 31–38 | 8 | 14 min |
+| Bad Controls | 39–51 | 13 | 23 min |
+| Standard Errors | 52–70 | 19 | 33 min |
+| Python Lab | 71–74 | 4 | 7 min |
+| Summary | 75–83 | 9 | 16 min |
+| Appendix: optional and advanced material | 84–94 | 11 | optional |
+
+| Exercise | Type | Tag | Prompt | Solution |
+|---|:--:|:--:|:--:|:--:|
+| Exercise A13.1 | short | Concept | p. 18 | p. 19 |
+| Exercise A13.2 | short | Math | p. 29 | p. 30 |
+| Exercise A13.3 | short | Math | p. 37 | p. 38 |
+| Exercise A13.4 | short | Concept | p. 46 | p. 47 |
+| Extended Exercise A13.1 | extended | Python | p. 48 | p. 49 |
+| Exercise A13.5 | short | Math | p. 61 | p. 62 |
+| Exercise A13.6 | short | Python | p. 66 | p. 67 |
+| Extended Exercise A13.2 | extended | Integrative | p. 68 | p. 69 |
+
+**Notebook cues:** 1 in this deck (near pp. 72).
+
+### A14 — Instrumental Variables (econometrics track)
+
+`advanced_14_instrumental_variables.pdf` — **83 slides** in the main flow plus **11** in the appendix, planned for **1 × 180 min** (≈ 145 min of actual teaching, ≈ 1.7 min per slide).
+
+| Section | Pages | Slides | Time budget |
+|---|:--:|:--:|:--:|
+| *front matter* | 1–7 | 7 | 12 min |
+| The Problem | 8–14 | 7 | 12 min |
+| The IV Idea | 15–25 | 11 | 20 min |
+| 2SLS | 26–36 | 11 | 19 min |
+| LATE | 37–46 | 10 | 17 min |
+| Weak Instruments | 47–59 | 13 | 23 min |
+| Practice | 60–68 | 9 | 16 min |
+| Python Lab | 69–74 | 6 | 10 min |
+| Summary | 75–83 | 9 | 16 min |
+| Appendix: optional and advanced material | 84–94 | 11 | optional |
+
+| Exercise | Type | Tag | Prompt | Solution |
+|---|:--:|:--:|:--:|:--:|
+| Exercise A14.1 | short | Concept | p. 13 | p. 14 |
+| Exercise A14.2 | short | Math | p. 24 | p. 25 |
+| Exercise A14.3 | short | Python | p. 35 | p. 36 |
+| Exercise A14.4 | short | Math | p. 45 | p. 46 |
+| Exercise A14.5 | short | Math | p. 55 | p. 56 |
+| Extended Exercise A14.1 | extended | Python | p. 57 | p. 58 |
+| Exercise A14.6 | short | Concept | p. 64 | p. 65 |
+| Extended Exercise A14.2 | extended | Integrative | p. 66 | p. 67 |
+
+**Notebook cues:** 3 in this deck (near pp. 70, 71, 72, 73).
+
+### A15 — Difference-in-Differences and Panel Data (econometrics track)
+
+`advanced_15_did_panel.pdf` — **83 slides** in the main flow plus **13** in the appendix, planned for **1 × 180 min** (≈ 145 min of actual teaching, ≈ 1.7 min per slide).
+
+| Section | Pages | Slides | Time budget |
+|---|:--:|:--:|:--:|
+| *front matter* | 1–7 | 7 | 12 min |
+| The Idea | 8–18 | 11 | 19 min |
+| DiD as a Regression | 19–25 | 7 | 13 min |
+| Parallel Trends | 26–36 | 11 | 19 min |
+| Fixed Effects | 37–45 | 9 | 16 min |
+| Standard Errors in Panels | 46–52 | 7 | 12 min |
+| Staggered Adoption and Synthetic Control | 53–63 | 11 | 19 min |
+| Python Lab | 64–74 | 11 | 19 min |
+| Summary | 75–83 | 9 | 16 min |
+| Appendix: optional and advanced material | 84–96 | 13 | optional |
+
+| Exercise | Type | Tag | Prompt | Solution |
+|---|:--:|:--:|:--:|:--:|
+| Exercise A15.1 | short | Math | p. 17 | p. 18 |
+| Exercise A15.2 | short | Math | p. 24 | p. 25 |
+| Exercise A15.3 | short | Concept | p. 35 | p. 36 |
+| Exercise A15.4 | short | Math | p. 44 | p. 45 |
+| Exercise A15.5 | short | Concept | p. 51 | p. 52 |
+| Extended Exercise A15.1 | extended | Integrative | p. 61 | p. 62 |
+| Exercise A15.6 | short | Python | p. 68 | p. 69 |
+| Extended Exercise A15.2 | extended | Python | p. 71 | p. 72 |
+
+**Notebook cues:** 1 in this deck (near pp. 65).
+
+### A16 — Regression Discontinuity (econometrics track)
+
+`advanced_16_regression_discontinuity.pdf` — **78 slides** in the main flow plus **13** in the appendix, planned for **1 × 180 min** (≈ 145 min of actual teaching, ≈ 1.9 min per slide).
+
+| Section | Pages | Slides | Time budget |
+|---|:--:|:--:|:--:|
+| *front matter* | 1–7 | 7 | 13 min |
+| The Idea | 8–15 | 8 | 15 min |
+| Sharp Design | 16–24 | 9 | 17 min |
+| Estimation | 25–40 | 16 | 29 min |
+| Validity Checks | 41–51 | 11 | 21 min |
+| Fuzzy Design | 52–63 | 12 | 22 min |
+| Python Lab | 64–68 | 5 | 9 min |
+| Summary | 69–78 | 10 | 19 min |
+| Appendix: optional and advanced material | 79–91 | 13 | optional |
+
+| Exercise | Type | Tag | Prompt | Solution |
+|---|:--:|:--:|:--:|:--:|
+| Exercise A16.1 | short | Concept | p. 14 | p. 15 |
+| Exercise A16.2 | short | Math | p. 23 | p. 24 |
+| Exercise A16.3 | short | Python | p. 32 | p. 33 |
+| Exercise A16.4 | short | Concept | p. 39 | p. 40 |
+| Exercise A16.5 | short | Concept | p. 45 | p. 46 |
+| Extended Exercise A16.1 | extended | Python | p. 49 | p. 50 |
+| Exercise A16.6 | short | Math | p. 59 | p. 60 |
+| Extended Exercise A16.2 | extended | Integrative | p. 61 | p. 62 |
+
+**Notebook cues:** 3 in this deck (near pp. 65).
