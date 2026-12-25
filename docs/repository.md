@@ -22,7 +22,7 @@ shape.
 │   │   ├── chapter_NN_lab.ipynb     #   companion lab, with stored outputs
 │   │   ├── images/                  #   matplotlib figures used by the deck
 │   │   └── make_figures.py          #   regenerates them, where a deck ships one
-│   └── Advanced/                    #   nine optional self-study modules, same shape
+│   └── Advanced/                    #   sixteen optional modules, same shape
 │       ├── README.md
 │       ├── STYLE_DECK.md            #   the house style, distilled, for a new module
 │       ├── STYLE_NOTEBOOK.md

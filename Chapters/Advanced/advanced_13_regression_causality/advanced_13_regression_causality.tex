@@ -1,0 +1,2170 @@
+% ============================================================
+% Beamer — ISLP Lecture Series — IMPROVED EDITION
+% Advanced Module A13: Regression and Causality (econometrics track)
+% ============================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage[english]{babel}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}\usepackage{hyperref}\usepackage{xcolor}
+\usepackage{verbatim}\usepackage{alltt}
+\usepackage{tikz}\usetikzlibrary{calc,arrows.meta,positioning,shapes,fit,backgrounds}
+\usepackage{tcolorbox}\tcbuselibrary{skins}
+
+\usetheme{Madrid}\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{headline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=2.2ex,dp=0.9ex]{section in head/foot}%
+      {\fontsize{4.6}{5.2}\selectfont%
+       \insertsectionnavigationhorizontal{\paperwidth}{}{\hskip0pt plus1filll}}%
+    \end{beamercolorbox}}%
+}
+\setbeamerfont{section in head/foot}{size=\tiny}
+\setbeamerfont{palette primary}{size=\tiny}
+\setbeamerfont{palette tertiary}{size=\tiny}
+\setbeamerfont{section in toc}{size=\footnotesize}
+
+\usepackage{listings}
+\definecolor{pyKw}{RGB}{0,0,180}\definecolor{pyStr}{RGB}{20,120,40}
+\definecolor{pyCom}{RGB}{120,120,120}\definecolor{accent}{RGB}{38,70,140}
+\lstdefinestyle{Pystyle}{language=Python,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{pyKw}\bfseries,commentstyle=\color{pyCom}\itshape,
+  stringstyle=\color{pyStr},showstringspaces=false,upquote=true,
+  columns=fullflexible,breaklines=true,literate={~}{{$\sim$}}1}
+\lstset{style=Pystyle}
+
+% Tighter TOC spacing (place AFTER \lstset, BEFORE \AtBeginSection)
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\beamer@sectionintoc}{\vskip1.5em}{\vskip.6em}{\typeout{TOCPATCH-OK}}{\typeout{TOCPATCH-FAIL}}
+\makeatother
+
+\AtBeginSection[]{\begin{frame}{Outline}\footnotesize
+  \tableofcontents[currentsection,sectionstyle=show/shaded,subsectionstyle=show/show/hide]
+\end{frame}}
+
+\newcommand{\islpsource}[1]{%
+  \vfill\hfill{\tiny\itshape\color{gray}Source: #1 \textemdash{} ISLP, James et al.\ (2023).}\par
+}
+
+\newtcolorbox{takeaway}[1][Takeaway]{enhanced,colback=green!4,colframe=green!50!black,
+  boxrule=0pt,leftrule=2.5pt,arc=2pt,fonttitle=\bfseries,title=#1,
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+\newtcolorbox{numexample}[1][Worked example]{enhanced,colback=orange!4,colframe=orange!70!black,
+  boxrule=0pt,leftrule=2.5pt,arc=2pt,fonttitle=\bfseries,title=#1,
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+\newtcolorbox{readme}[1][How to read this]{enhanced,colback=blue!4,colframe=accent,
+  boxrule=0pt,leftrule=2.5pt,arc=2pt,fonttitle=\bfseries,title=#1,
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+
+\title{Advanced Quantitative Research Methods}
+\subtitle{Regression and Causality\\[2pt]{\small Advanced module A13 --- econometrics track}}
+\author{Prof.\ Dr.\ Christoph Weisser}
+\date{}\graphicspath{{images/}}
+% Course repository --- on the title page of every deck
+\usepackage{fontawesome5}
+\newcommand{\courserepo}{\href{https://github.com/ChrisW09/Advanced-Quantitative-Research-Methods}{\color{accent}\faGithub\ \texttt{github.com/ChrisW09/Advanced-Quantitative-Research-Methods}}}
+\titlegraphic{\small Slides, lab notebooks and data:\ \courserepo}
+
+\newtcolorbox{exercise}[1][Exercise]{enhanced, fontupper=\footnotesize, colback=purple!4, colframe=purple!55!black, boxrule=0pt, leftrule=2.5pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+\newtcolorbox{solutionbox}[1][Solution]{enhanced, fontupper=\footnotesize, colback=teal!5, colframe=teal!55!black, boxrule=0pt, leftrule=2.5pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+\newtcolorbox{longexercise}[1][Extended exercise (15 min)]{enhanced, fontupper=\footnotesize, colback=violet!6, colframe=violet!55!black, boxrule=0pt, leftrule=3pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+
+% Reclaim ~2pt of body height (custom nav headline makes full slides tip over by ~1.83pt)
+\addtobeamertemplate{frametitle}{}{\vspace{-2pt}}
+
+\newtcolorbox{labnote}[1][Run this live in the lab notebook]{enhanced, fontupper=\footnotesize, colback=cyan!7, colframe=cyan!45!black, boxrule=0pt, leftrule=3pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+
+% Common-mistake callout --- crimson, for the error to pre-empt
+\newtcolorbox{mistake}[1][Common mistake]{enhanced, fontupper=\footnotesize, colback=red!4, colframe=red!60!black, boxrule=0pt, leftrule=3pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+
+
+% Track map of the econometrics modules; #1 = number of the current module
+\newcommand{\trackmap}[1]{%
+  \begin{tikzpicture}[font=\scriptsize, node distance=2.6mm,
+      mod/.style={draw=accent!55, rounded corners=2pt, minimum height=10mm,
+                  text width=21.5mm, align=center, fill=accent!7, inner sep=1.5pt},
+      cur/.style={mod, fill=accent, text=white, draw=accent},
+      m1/.style={mod}, m13/.style={mod}, m14/.style={mod}, m15/.style={mod}, m16/.style={mod},
+      m#1/.style={cur}]
+    \node[m1]                (a1)  {\textbf{A1}\\Experiments};
+    \node[m13, right=of a1]  (a13) {\textbf{A13}\\Regression and causality};
+    \node[m14, right=of a13] (a14) {\textbf{A14}\\Instrumental variables};
+    \node[m15, right=of a14] (a15) {\textbf{A15}\\DiD and panel data};
+    \node[m16, right=of a15] (a16) {\textbf{A16}\\Regression discontinuity};
+    \foreach \a/\b in {a1/a13, a13/a14, a14/a15, a15/a16}
+      \draw[-{Latex[length=1.6mm]}, accent!70] (\a) -- (\b);
+    \foreach \n/\t in {a1/MHE Ch.\ 2, a13/MHE Ch.\ 3 and 8, a14/MHE Ch.\ 4, a15/MHE Ch.\ 5, a16/MHE Ch.\ 6}
+      \node[below=0.6mm of \n, font=\tiny, text=gray] {\t};
+  \end{tikzpicture}}
+
+% Colours and styles shared by the diagrams of this module
+\definecolor{dorange}{RGB}{200,100,30}
+\definecolor{dgreen}{RGB}{46,125,91}
+\definecolor{dred}{RGB}{198,40,40}
+\tikzset{
+  vnode/.style={draw=accent, rounded corners=2pt, fill=accent!7, align=center,
+                inner sep=3pt, font=\footnotesize, minimum height=7mm},
+  unode/.style={vnode, dashed, draw=gray, fill=gray!8},
+  stepbox/.style={draw=accent!60, rounded corners=3pt, fill=accent!6, align=center,
+               inner sep=4pt, font=\footnotesize,
+               execute at begin node={\hyphenpenalty=10000 \exhyphenpenalty=10000 }},
+  causal/.style={-{Latex[length=2mm]}, thick, accent},
+  flow/.style={-{Latex[length=2.2mm]}, very thick, accent!70}}
+
+
+\begin{document}
+\begin{frame}[plain]\titlepage\end{frame}
+
+\begin{frame}{Where this module fits}
+  \begin{center}\trackmap{13}\end{center}
+  \vspace{-7pt}
+  \begin{takeaway}[The question of this module]
+    Most empirical studies report a regression coefficient. When may we read this
+    coefficient as a causal effect, and how sure can we be about it?
+  \end{takeaway}
+  \begin{readme}[What you need from earlier modules]
+    \footnotesize
+    \begin{itemize}
+      \item Chapter 3: multiple linear regression, coefficients, standard errors
+            and $t$-tests.
+      \item Module A1: potential outcomes $Y(1)$ and $Y(0)$, selection bias, and
+            why randomisation removes it.
+    \end{itemize}
+  \end{readme}
+  {\scriptsize The module follows Angrist and Pischke (2009), \emph{Mostly Harmless
+  Econometrics} (MHE), Chapters 3 and 8. Module A10 gives a one-session overview of
+  the track. \texttt{make\_figures.py} reproduces every number on these slides.}
+\end{frame}
+
+\begin{frame}{Contents}\small\tableofcontents[hideallsubsections]
+  \vfill
+  {\tiny Optional and advanced material is collected in the \textbf{appendix} at the end of the deck.}
+\end{frame}
+
+\begin{frame}{Notation in this module}
+  \footnotesize
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Meaning} \\
+    \midrule
+    $Y$ & outcome, for example the log wage \\
+    $D$ & treatment or regressor of interest, for example years of schooling \\
+    $Y(1), Y(0)$ & potential outcomes with and without treatment (module A1) \\
+    $\tau$ & causal effect of $D$ on $Y$, the coefficient of interest in every regression \\
+    $X$ & observed covariates, also called controls \\
+    $A$ & ability, the confounder of the running example \\
+    $\gamma$ & effect of an omitted variable on $Y$ \\
+    $\delta$ & coefficient of $D$ in a regression of the omitted variable on $D$ \\
+    $\tilde D$ & residual of $D$ after a regression on the controls \\
+    $\varepsilon$ & regression error \\
+    $\rho$ & intraclass correlation of the errors within a cluster \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Sources and references}
+  \begin{block}{Primary textbook}
+    Angrist \& Pischke (2009), \emph{Mostly Harmless Econometrics: An Empiricist's
+    Companion}, Princeton University Press. Chapter 3 (``Making Regression Make
+    Sense'') and Chapter 8 (``Nonstandard Standard Error Issues'').
+  \end{block}
+  \begin{block}{Further reading}
+    \footnotesize
+    Angrist \& Pischke (2015), \emph{Mastering 'Metrics}, Princeton University Press.
+    Cunningham (2021), \emph{Causal Inference: The Mixtape}, Yale University Press.
+    Huntington-Klein (2021), \emph{The Effect}, Chapman \& Hall/CRC.\par\smallskip
+    Original papers: White (1980), \emph{Econometrica} 48(4), on robust standard
+    errors. Moulton (1986), \emph{Journal of Econometrics} 32(3), on clustered data.
+    Frisch \& Waugh (1933), \emph{Econometrica} 1(4), on partialling out.
+  \end{block}
+  {\scriptsize The regression tools themselves come from James, Witten, Hastie,
+  Tibshirani \& Taylor (2023), \emph{An Introduction to Statistical Learning, with
+  Applications in Python} (ISLP), Chapter 3.}
+\end{frame}
+
+\begin{frame}{Learning objectives}
+  By the end of this module you will be able to:
+  \begin{itemize}
+    \item explain what a regression estimates when the true relationship is not
+          linear, using the conditional expectation function,
+    \item state the assumption under which a regression coefficient is a causal
+          effect,
+    \item use the omitted-variable-bias formula to predict the sign and the size
+          of a bias,
+    \item describe what ``controlling for'' a variable does, with the regression
+          anatomy formula,
+    \item separate good controls from bad controls,
+    \item choose between conventional, robust and clustered standard errors and
+          compute each of them in Python.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Roadmap of this module}
+  \begin{takeaway}[The six steps of this module]
+    \begin{enumerate}
+      \item The question: one coefficient and its two readings.
+      \item Regression and the conditional expectation function.
+      \item Causal regression and omitted-variable bias.
+      \item Regression anatomy: what a control does.
+      \item Bad controls: variables that the treatment changes.
+      \item Standard errors: robust and clustered.
+    \end{enumerate}
+  \end{takeaway}
+  {\footnotesize The Python lab, the summary and the appendix follow. The module
+  contains six short exercises and two extended exercises with full solutions.}
+\end{frame}
+
+% ============================================================
+\section{The Question}
+% ============================================================
+
+\begin{frame}{One coefficient, two readings}
+  \begin{numexample}[A regression on the Wage data]
+    We regress the log wage of 3000 male workers on their years of schooling. The
+    slope is $0.068$. A worker with one more year of schooling earns about
+    $6.8\%$ more on average.
+  \end{numexample}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Descriptive reading}
+        \footnotesize
+        Workers with more schooling earn more. This sentence compares different
+        workers. As a summary of the data it is always correct.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Causal reading}
+        \footnotesize
+        One more year of schooling would raise the wage of a given worker by
+        $6.8\%$. This sentence describes a change for the same worker. It needs an
+        assumption.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \vspace{3pt}
+  {\scriptsize The Wage data (ISLP) record five education levels. We map them to
+  10, 12, 14, 16 and 18 years of schooling. This mapping is an approximation.}
+\end{frame}
+
+\begin{frame}{Three questions about every regression}
+  \begin{center}
+  \begin{tikzpicture}[node distance=7mm]
+    \node[stepbox, text width=41mm] (q1)
+      {\textbf{1. What does the\\ regression estimate?}\\[3pt]
+       The conditional expectation function and its best linear approximation};
+    \node[stepbox, text width=41mm, right=of q1] (q2)
+      {\textbf{2. When is the\\ coefficient causal?}\\[3pt]
+       Conditional independence, omitted variables, bad controls};
+    \node[stepbox, text width=41mm, right=of q2] (q3)
+      {\textbf{3. How sure\\ are we?}\\[3pt]
+       Robust standard errors, clustered standard errors};
+    \draw[flow] (q1) -- (q2);
+    \draw[flow] (q2) -- (q3);
+    \node[below=1.5mm of q1, font=\scriptsize, text=gray] {Section 2};
+    \node[below=1.5mm of q2, font=\scriptsize, text=gray] {Sections 3 to 5};
+    \node[below=1.5mm of q3, font=\scriptsize, text=gray] {Section 6};
+  \end{tikzpicture}
+  \end{center}
+  \begin{readme}[How the module uses the three questions]
+    Each question has its own part of the module. The running example is the same
+    in all parts: the wage return to a year of schooling. We use the Wage data for
+    description and a simulation for causal questions, because in a simulation we
+    know the true effect.
+  \end{readme}
+\end{frame}
+
+% ============================================================
+\section{Regression and the CEF}
+% ============================================================
+
+\begin{frame}{The conditional expectation function}
+  \begin{block}{Definition}
+    The \textbf{conditional expectation function} (CEF) gives the mean of $Y$ at
+    each value of $X$:
+    \[ m(x) = E[\,Y \mid X = x\,]. \]
+  \end{block}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \footnotesize
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Education level & Workers & Mean log wage \\
+        \midrule
+        Less than high school & 268 & 4.40 \\
+        High school graduate  & 971 & 4.52 \\
+        Some college          & 650 & 4.64 \\
+        College graduate      & 685 & 4.77 \\
+        Advanced degree       & 426 & 4.96 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{readme}[Reading the table]
+        \footnotesize
+        Education has five values, so the CEF consists of five numbers. Each
+        number is the mean log wage of one group. The CEF describes the data
+        without any model.
+      \end{readme}
+    \end{column}
+  \end{columns}
+  \vspace{3pt}
+  {\footnotesize Every outcome splits into two parts, $Y = E[Y \mid X] + \varepsilon$.
+  The part $\varepsilon$ has mean zero at every value of $X$.}
+\end{frame}
+
+\begin{frame}{The CEF of log wages by education}
+  \begin{center}
+    \includegraphics[width=0.72\textwidth]{cha13_cef_education.png}
+  \end{center}
+  \vspace{-7pt}
+  \begin{readme}[What the figure shows]
+    \footnotesize
+    The orange dots are the five group means. They form the CEF. The blue
+    regression line passes close to all five. Its slope is $0.068$, so one more
+    year of schooling goes with a wage that is about $6.8\%$ higher.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Regression fits a straight line to the CEF}
+  \begin{block}{Three facts about regression and the CEF}
+    \begin{enumerate}
+      \item If the CEF is a straight line, the regression line is the CEF.
+      \item Among all straight lines, the regression line predicts $Y$ with the
+            smallest mean squared error.
+      \item Among all straight lines, the regression line is also the closest one
+            to the CEF.
+    \end{enumerate}
+  \end{block}
+  \begin{numexample}[Fact 3 on the Wage data]
+    \footnotesize
+    We regress the five group means on years of schooling and weight each mean by
+    the size of its group. The slope is $0.0684$. The regression on all 3000
+    workers gives the same slope, $0.0684$.
+  \end{numexample}
+  \begin{takeaway}[What this means for practice]
+    \footnotesize
+    A regression is a sensible summary of the CEF even if the CEF is not exactly
+    linear. This holds without any assumption about the distribution of the
+    errors. The appendix states the three facts precisely.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{A straight line can miss a curved CEF}
+  \begin{center}
+    \includegraphics[width=0.66\textwidth]{cha13_cef_age.png}
+  \end{center}
+  \vspace{-7pt}
+  \begin{readme}[What the figure shows]
+    \footnotesize
+    The mean wage rises until about age 50 and falls afterwards. At age 65 the
+    mean wage is $95.8$. The straight line predicts $127.7$, the regression with
+    age and age squared predicts $109.7$. With a squared term the regression
+    can follow a curved CEF.
+  \end{readme}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: a saturated model reproduces the CEF}
+\begin{lstlisting}
+import statsmodels.formula.api as smf
+Wage = load("Wage")                  # helper from the lab notebook
+years = {"1": 10, "2": 12, "3": 14, "4": 16, "5": 18}
+Wage["level"] = Wage["education"].astype(str).str[0]
+Wage["school"] = Wage["level"].map(years)
+line = smf.ols("logwage ~ school", data=Wage).fit()
+sat = smf.ols("logwage ~ C(level)", data=Wage).fit()
+print(line.params.round(4).tolist())  # [3.6948, 0.0684]
+print(sat.params.round(3).tolist())   # [4.398, 0.123, 0.238, 0.374, 0.56]
+print(Wage.groupby("level")["logwage"].mean().round(3).tolist())
+# [4.398, 4.521, 4.636, 4.771, 4.958]
+\end{lstlisting}
+  \vspace{-4pt}
+  \begin{readme}[Reading the output]
+    \footnotesize
+    A model with one dummy variable for each value of $X$ is called
+    \textbf{saturated}. The intercept $4.398$ is the mean of the lowest level.
+    Every other coefficient is a difference from it, for example
+    $4.398 + 0.560 = 4.958$ for an advanced degree. The saturated model gives
+    the five group means exactly.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{A description is not yet a causal effect}
+  \begin{block}{What the regression has told us so far}
+    \begin{itemize}
+      \item The slope $0.068$ and the five group means compare \emph{different}
+            workers.
+      \item Workers with an advanced degree differ from workers without a
+            high-school diploma in many respects. Ability, family background and
+            motivation are three of them.
+      \item The gap of $0.56$ log points between these two groups contains the
+            effect of schooling and the effect of all these differences.
+    \end{itemize}
+  \end{block}
+  \begin{mistake}
+    Reading the slope $0.068$ as the wage gain that a given worker would obtain
+    from one more year of schooling. The regression alone does not support this
+    reading.
+  \end{mistake}
+  {\footnotesize The next section states the assumption that justifies the causal
+  reading.}
+\end{frame}
+
+\begin{frame}{Exercise A13.1 --- Reading a CEF [Concept]}
+  \begin{exercise}
+    A firm reports the mean hourly wage of its workers by the number of training
+    courses they have completed. Each group contains 100 workers.
+    \begin{center}
+    \begin{tabular}{@{}lrrrr@{}}
+      \toprule
+      Courses completed & 0 & 1 & 2 & 3 \\
+      \midrule
+      Mean hourly wage (euros) & 20 & 23 & 25 & 30 \\
+      \bottomrule
+    \end{tabular}
+    \end{center}
+    \begin{enumerate}
+      \item State the CEF of the wage given the number of courses. Is it linear?
+      \item A regression of the wage on the number of courses gives
+            $\widehat{\text{wage}} = 19.7 + 3.2 \times \text{courses}$. Compute the
+            four fitted values and compare them with the CEF.
+      \item Which regression model reproduces the CEF exactly? How many
+            coefficients does it have, and what are their values?
+      \item A manager says: ``Each course raises the wage by 3.2 euros.'' Which
+            reading of the coefficient is this? What does the table support?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A13.1}
+  \begin{solutionbox}
+    \begin{enumerate}
+      \item The CEF consists of the four means $20$, $23$, $25$ and $30$. The steps
+            between them are $3$, $2$ and $5$ euros. A linear CEF would have equal
+            steps, so this CEF is not linear.
+      \item The fitted values are $19.7$, $22.9$, $26.1$ and $29.3$. They differ
+            from the means by $-0.3$, $-0.1$, $+1.1$ and $-0.7$ euros. The line is
+            close to the CEF at every point, and it is the closest straight line.
+      \item The saturated model with one dummy for 1, 2 and 3 courses. It has four
+            coefficients: the intercept $20$ and the differences $3$, $5$ and $10$.
+      \item This is the causal reading. The table supports only the descriptive
+            reading: workers with one more course earn $3.2$ euros more on average.
+            Workers who take many courses may differ from the others, for example
+            in motivation or in the tasks their managers give them.
+    \end{enumerate}
+  \end{solutionbox}
+  \begin{mistake}
+    Concluding from the good fit of the line that the causal reading is correct.
+    The fit shows how well the line describes the CEF. It does not show why
+    the groups differ.
+  \end{mistake}
+\end{frame}
+
+% ============================================================
+\section{Causal Regression}
+% ============================================================
+
+\begin{frame}{When does a regression coefficient have a causal reading?}
+  \begin{block}{A causal model for wages}
+    Suppose that each year of schooling raises the log wage of every worker by the
+    same amount $\tau$, so that $Y_i = \alpha + \tau D_i + \eta_i$. The term
+    $\eta_i$ collects everything else that determines the wage of worker $i$.
+  \end{block}
+  \begin{block}{Conditional independence assumption (CIA)}
+    Among workers with the same covariates $X$, schooling is unrelated to the
+    other determinants of the wage. In the notation of module A1:
+    $Y_i(d) \perp D_i \mid X_i$ for every level $d$ of schooling.
+  \end{block}
+  \begin{takeaway}[What the assumption gives us]
+    \footnotesize
+    If the CIA holds and the regression includes $X$, the coefficient of $D$
+    estimates $\tau$. In an experiment, randomisation makes the CIA true by
+    design. In observational data it is a claim that the researcher has to defend.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{A simulation in which we know the truth}
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=14mm]
+        \node[vnode] (a) {Ability $A$};
+        \node[vnode, below left=13mm and 1mm of a] (d) {Schooling $D$};
+        \node[vnode, below right=13mm and 1mm of a] (y) {Log wage $Y$};
+        \draw[causal] (a) -- node[left, font=\scriptsize] {$+$} (d);
+        \draw[causal] (a) -- node[right, font=\scriptsize] {$0.15$} (y);
+        \draw[causal, dorange] (d) -- node[below, font=\scriptsize, text=dorange]
+          {$\tau = 0.08$} (y);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \begin{block}{How the data are generated}
+        \footnotesize
+        \begin{itemize}
+          \item 4750 simulated workers.
+          \item Ability $A$ is standard normal.
+          \item Schooling is $13 + 1.5\,A$ plus noise, rounded to whole years
+                between 8 and 20.
+          \item Log wage is $1.40 + 0.08\,D + 0.15\,A$ plus noise.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  \begin{readme}[Why we use a simulation]
+    \footnotesize
+    The true return to a year of schooling is $0.08$ by construction. Ability
+    raises schooling and wages, so it is a confounder. The CIA holds once we
+    control for ability. In real data ability is unobserved. In the simulation we
+    can run the regression with and without it.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Leaving out ability overstates the return}
+  \begin{center}
+    \includegraphics[width=0.66\textwidth]{cha13_ovb.png}
+  \end{center}
+  \vspace{-7pt}
+  \begin{readme}[What the figure shows]
+    \footnotesize
+    The orange line pools all workers. Its slope is $0.130$. The three blue lines
+    hold ability fixed at the mean of the lowest, middle and highest third. Their
+    common slope is $0.080$. Workers in the highest third have $14.6$ years of
+    schooling on average, workers in the lowest third $11.4$ years.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{The omitted-variable-bias formula}
+  \begin{center}
+  \begin{tikzpicture}[node distance=5mm]
+    \node[stepbox, text width=42mm] (long)
+      {\textbf{Long regression}\\[2pt] $Y = \alpha + \tau D + \gamma A + \varepsilon$\\[2pt]
+       {\scriptsize the regression we want}};
+    \node[stepbox, text width=42mm, right=of long, fill=dorange!8, draw=dorange!70] (short)
+      {\textbf{Short regression}\\[2pt] $Y = \alpha_s + \tau_s D + \varepsilon_s$\\[2pt]
+       {\scriptsize the regression we can run}};
+    \node[stepbox, text width=42mm, right=of short] (aux)
+      {\textbf{Auxiliary regression}\\[2pt] $A = \pi + \delta D + u$\\[2pt]
+       {\scriptsize how the omitted variable moves with $D$}};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-4pt}
+  \begin{block}{Omitted-variable bias}
+    \[ \tau_s \;=\; \tau \;+\; \gamma \times \delta \]
+    \centerline{\footnotesize short \;=\; long \;+\; (effect of the omitted variable
+    on $Y$) $\times$ (coefficient of $D$ in the auxiliary regression)}
+  \end{block}
+  \vspace{-3pt}
+  \begin{readme}[Reading the formula]
+    \footnotesize
+    The bias is the product $\gamma\delta$. It is zero if the omitted variable has no
+    effect on $Y$ or if it is unrelated to $D$. The formula holds exactly for the
+    least-squares estimates in every sample.
+  \end{readme}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: checking the formula on the simulation}
+\begin{lstlisting}
+short = smf.ols("logwage ~ school", data=sim).fit()
+long = smf.ols("logwage ~ school + ability", data=sim).fit()
+aux = smf.ols("ability ~ school", data=sim).fit()
+
+tau_s = short.params["school"]              # 0.1302
+tau = long.params["school"]                 # 0.0801
+gamma = long.params["ability"]              # 0.1500
+delta = aux.params["school"]                # 0.3343
+print(round(tau + gamma * delta, 4))        # 0.1302
+\end{lstlisting}
+  \vspace{-3pt}
+  \begin{numexample}[The arithmetic]
+    \[ 0.0801 + 0.1500 \times 0.3343 = 0.0801 + 0.0501 = \mathbf{0.1302} \]
+    The long regression gives the true return of $0.08$. The short regression
+    is too large by $0.05$, and the formula accounts for the whole difference.
+  \end{numexample}
+  {\scriptsize The data frame \texttt{sim} holds the simulated workers. The lab
+  notebook contains the function that creates it.}
+\end{frame}
+
+\begin{frame}{The formula predicts the sign of the bias}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}p{3.6cm}p{4.4cm}p{4.4cm}@{}}
+    \toprule
+    \textbf{The omitted variable} & \textbf{rises with $D$} ($\delta > 0$)
+     & \textbf{falls with $D$} ($\delta < 0$) \\
+    \midrule
+    \textbf{raises $Y$} ($\gamma > 0$) & short coefficient too large
+      & short coefficient too small \\[2pt]
+    \textbf{lowers $Y$} ($\gamma < 0$) & short coefficient too small
+      & short coefficient too large \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{numexample}[Two cases]
+    \footnotesize
+    \textbf{Schooling and wages.} Ability raises wages ($\gamma > 0$) and rises with
+    schooling ($\delta > 0$). The short coefficient is too large.\par\smallskip
+    \textbf{Hospital stays and health.} Severe illness lowers later health
+    ($\gamma < 0$) and is more common among patients ($\delta > 0$). A regression
+    of health on a hospital stay makes hospitals look harmful.
+  \end{numexample}
+  \begin{readme}[How to use the formula in practice]
+    \footnotesize
+    We rarely know $\gamma$ and $\delta$ for an unobserved variable. We can usually
+    argue about their signs, and the signs give the direction of the bias.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{A published case: the return to schooling in the NLSY}
+  \begin{center}
+    \includegraphics[width=0.66\textwidth]{cha13_mhe_table.png}
+  \end{center}
+  \vspace{-8pt}
+  \begin{readme}[Reading the figure]
+    \footnotesize
+    Each bar is the coefficient of schooling in a log-wage regression, with a 95\%
+    interval. Parents' schooling, race and region lower it from $0.131$ to $0.114$.
+    A test score (AFQT) lowers it to $0.087$. Family background and ability raise
+    both schooling and wages, so the formula predicts this fall. Section 5 returns
+    to column 5.
+  \end{readme}
+  {\tiny Source: Angrist and Pischke (2009), \emph{Mostly Harmless Econometrics},
+  Table 3.2.1. National Longitudinal Survey of Youth, 1979 cohort, men.}
+\end{frame}
+
+\begin{frame}{What controls can do and what they cannot do}
+  \begin{block}{What controls achieve}
+    \begin{itemize}
+      \item A control removes the bias from a confounder that we observe and
+            measure well.
+      \item The formula shows which variables matter: those that affect $Y$
+            and are related to $D$.
+    \end{itemize}
+  \end{block}
+  \begin{alertblock}{What remains open}
+    \begin{itemize}
+      \item A test score is an imperfect measure of ability. Motivation, health
+            and family connections are not in the data at all.
+      \item The CIA cannot be tested with the data. It has to be argued case by
+            case.
+    \end{itemize}
+  \end{alertblock}
+  \begin{takeaway}[Where the track goes from here]
+    \footnotesize
+    If important confounders are unobservable, more controls do not help. Then we
+    need a different design: an instrument (A14), a comparison over time (A15) or
+    a cutoff (A16).
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Exercise A13.2 --- Sign and size of the bias [Math]}
+  \begin{exercise}
+    A regression of the log wage on years of schooling gives a coefficient of
+    $0.110$. Two variables are missing. The values below are hypothetical.
+    \begin{center}\vspace{-3pt}
+    \begin{tabular}{@{}lcc@{}}
+      \toprule
+      Omitted variable & Effect on log wage ($\gamma$) & Coefficient on schooling ($\delta$) \\
+      \midrule
+      Family income in childhood (in 10\,000 euros) & $0.04$ & $0.5$ \\
+      Work experience (in years) & $0.02$ & $-0.8$ \\
+      \bottomrule
+    \end{tabular}
+    \end{center}\vspace{-7pt}
+    \begin{enumerate}
+      \item Suppose that only family income is omitted. Compute the bias and the
+            coefficient of schooling in the long regression.
+      \item Suppose that only work experience is omitted. Compute the bias and
+            the long coefficient. Why is $\delta$ negative?
+      \item With both variables omitted, the biases add up. Compute the long coefficient.
+      \item A colleague says: ``This omitted variable has a large effect on wages,
+            so the bias is large.'' Is this correct?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A13.2}
+  \begin{solutionbox}
+    \textbf{Method.} Use $\tau_s = \tau + \gamma\delta$, so the long coefficient is
+    $\tau = \tau_s - \gamma\delta$.
+    \begin{enumerate}
+      \item Bias $= 0.04 \times 0.5 = 0.020$. Long coefficient
+            $= 0.110 - 0.020 = \mathbf{0.090}$. The short regression is too large.
+      \item Bias $= 0.02 \times (-0.8) = -0.016$. Long coefficient
+            $= 0.110 + 0.016 = \mathbf{0.126}$. At a given age, a worker with one
+            more year of schooling has spent less time in work, so experience
+            falls with schooling.
+      \item Total bias $= 0.020 - 0.016 = 0.004$. Long coefficient
+            $= 0.110 - 0.004 = \mathbf{0.106}$. The two biases have opposite signs
+            and nearly cancel.
+      \item No. The bias is the product $\gamma\delta$. A variable with a large
+            effect on wages causes no bias if it is unrelated to schooling
+            ($\delta = 0$). Randomisation works for this reason: it makes $\delta$
+            zero for every omitted variable.
+    \end{enumerate}
+  \end{solutionbox}
+  \begin{mistake}
+    Signing the bias from $\gamma$ alone. The direction depends on the signs of
+    both $\gamma$ and $\delta$.
+  \end{mistake}
+\end{frame}
+
+% ============================================================
+\section{Regression Anatomy}
+% ============================================================
+
+\begin{frame}{What does ``controlling for'' a variable do?}
+  \begin{block}{The idea}
+    The coefficient of $D$ in a multiple regression equals the slope of a simple
+    regression that uses only the part of $D$ which the other covariates do not
+    explain.
+  \end{block}
+  \begin{numexample}[Schooling and ability]
+    \footnotesize
+    Ability predicts schooling. For each worker we can compute the schooling that
+    we expect at their ability. The difference between actual and expected
+    schooling is the part that ability does not explain. The long regression uses
+    only these differences to estimate the return to schooling.
+  \end{numexample}
+  \begin{readme}[Names for this result]
+    \footnotesize
+    Angrist and Pischke call the result \textbf{regression anatomy} (MHE, equation
+    3.1.3). It goes back to Frisch and Waugh (1933) and is also known as the
+    Frisch--Waugh--Lovell theorem.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Regression anatomy in three steps}
+  \begin{center}
+  \begin{tikzpicture}[node distance=7mm]
+    \node[stepbox, text width=40mm] (s1)
+      {\textbf{Step 1}\\[2pt] Regress $D$ on the controls $X$.\\[2pt]
+       Keep the residual $\tilde D$.};
+    \node[stepbox, text width=40mm, right=of s1] (s2)
+      {\textbf{Step 2}\\[2pt] Regress $Y$ on $\tilde D$ alone.\\[2pt]
+       No other regressor is needed.};
+    \node[stepbox, text width=40mm, right=of s2, fill=dgreen!8, draw=dgreen!70] (s3)
+      {\textbf{Result}\\[2pt] The slope equals the coefficient of $D$ in the
+       regression of $Y$ on $D$ and $X$.};
+    \draw[flow] (s1) -- (s2);
+    \draw[flow] (s2) -- (s3);
+  \end{tikzpicture}
+  \end{center}
+  \begin{block}{The formula}
+    \[ \hat\tau \;=\; \frac{\operatorname{Cov}(Y_i, \tilde D_i)}{\operatorname{Var}(\tilde D_i)},
+       \qquad \tilde D_i = \text{residual of } D_i \text{ after a regression on } X_i . \]
+  \end{block}
+  \begin{readme}[Reading the formula]
+    \footnotesize
+    The residual $\tilde D$ is uncorrelated with every control by construction.
+    The controls can therefore not explain any of the remaining relationship
+    between $Y$ and $\tilde D$.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{The simulation before and after partialling out}
+  \begin{center}
+    \includegraphics[width=0.74\textwidth]{cha13_anatomy.png}
+  \end{center}
+  \vspace{-7pt}
+  \begin{readme}[What the figure shows]
+    \footnotesize
+    Left: log wage against schooling, slope $0.130$. Right: both variables after
+    ability has been removed by a regression. The slope is $0.080$, the coefficient
+    of the long regression. The horizontal spread is smaller on the right, because
+    ability explains half of the variation in schooling.
+  \end{readme}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: the three steps}
+\begin{lstlisting}
+import numpy as np
+step1 = smf.ols("school ~ ability", data=sim).fit()
+sim["school_res"] = step1.resid          # part ability does not explain
+
+step2 = smf.ols("logwage ~ school_res", data=sim).fit()
+print(round(step2.params["school_res"], 4))        # 0.0801
+
+cov = np.cov(sim["logwage"], sim["school_res"])[0, 1]
+print(round(cov / sim["school_res"].var(), 4))     # 0.0801
+print(round(step1.rsquared, 2))                    # 0.5
+\end{lstlisting}
+  \vspace{-3pt}
+  \begin{numexample}[Reading the output]
+    \footnotesize
+    Step 2 and the covariance formula both give $0.0801$. This is the coefficient
+    of schooling in the long regression on the earlier slide. The $R^2$ of step 1
+    is $0.50$: ability explains half of the variance of schooling.
+  \end{numexample}
+\end{frame}
+
+\begin{frame}{Only the leftover variation in $D$ identifies the effect}
+  \begin{numexample}[Variation before and after]
+    \footnotesize
+    The variance of schooling is $4.44$. After ability is removed, $2.23$ remains.
+    The standard error of the schooling coefficient rises from $0.0025$ in the
+    short regression to $0.0034$ in the long regression.
+  \end{numexample}
+  \begin{block}{Three consequences}
+    \footnotesize
+    \begin{enumerate}
+      \item \textbf{Precision.} A control that predicts $D$ well leaves little
+            variation in $\tilde D$, and the standard error grows. This is the
+            collinearity problem of Chapter 3.
+      \item \textbf{Group dummies.} If the controls are dummies for groups,
+            $\tilde D$ is the deviation of $D$ from its group mean. The regression
+            then compares units within the same group.
+      \item \textbf{Fixed effects.} A dummy for every person in a panel leaves only
+            the changes over time within a person. Module A15 builds on this.
+    \end{enumerate}
+  \end{block}
+  {\footnotesize A question to ask of every regression: which variation in $D$ is
+  left after the controls, and where does it come from?}
+\end{frame}
+
+\begin{frame}{Exercise A13.3 --- Regression anatomy by hand [Math]}
+  \begin{exercise}
+    Four workers in two firms. $D$ is the number of training days and $Y$ is the
+    output per hour.
+    \begin{center}
+    \begin{tabular}{@{}lcccc@{}}
+      \toprule
+      Worker & 1 & 2 & 3 & 4 \\
+      \midrule
+      Firm & A & A & B & B \\
+      Training days $D$ & 1 & 3 & 4 & 6 \\
+      Output $Y$ & 3 & 6 & 9 & 10 \\
+      \bottomrule
+    \end{tabular}
+    \end{center}
+    \begin{enumerate}
+      \item Compute the slope of the simple regression of $Y$ on $D$ for all four
+            workers.
+      \item Now control for the firm. Compute $\tilde D$ as the deviation of $D$
+            from its firm mean. Then compute the slope
+            $\sum \tilde D_i Y_i / \sum \tilde D_i^2$.
+      \item Compute the slope within each firm. How do these two slopes relate to
+            your answer in part 2?
+      \item Explain with the omitted-variable-bias formula why the slope in part 1
+            is larger than the slope in part 2.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A13.3}
+  \begin{solutionbox}
+    \begin{enumerate}
+      \item The means are $\bar D = 3.5$ and $\bar Y = 7$. The cross products sum to
+            $(-2.5)(-4) + (-0.5)(-1) + (0.5)(2) + (2.5)(3) = 19$. The squared
+            deviations of $D$ sum to $6.25 + 0.25 + 0.25 + 6.25 = 13$. The slope is
+            $19 / 13 = \mathbf{1.46}$.
+      \item The firm means of $D$ are $2$ and $5$, so $\tilde D = -1, +1, -1, +1$.
+            Then $\sum \tilde D_i Y_i = -3 + 6 - 9 + 10 = 4$ and
+            $\sum \tilde D_i^2 = 4$. The slope is $4 / 4 = \mathbf{1.0}$.
+      \item Firm A: $(6 - 3)/(3 - 1) = 1.5$. Firm B: $(10 - 9)/(6 - 4) = 0.5$. The
+            answer in part 2 is their average, $1.0$. Both firms get the same
+            weight because $D$ varies equally within both.
+      \item The firm is the omitted variable. Firm B produces more at any number
+            of training days ($\gamma > 0$) and trains more ($\delta > 0$). The
+            product $\gamma\delta$ is positive, so the simple regression is too large.
+    \end{enumerate}
+  \end{solutionbox}
+  \begin{mistake}
+    Subtracting the overall mean of $D$ in part 2. Controlling for the firm means
+    subtracting the mean of the worker's own firm.
+  \end{mistake}
+\end{frame}
+
+% ============================================================
+\section{Bad Controls}
+% ============================================================
+
+\begin{frame}{More controls do not always help}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Good control}
+        \footnotesize
+        A variable that was determined before $D$ and that is related to $D$ and
+        to $Y$. Example: the schooling of a worker's parents.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Bad control}
+        \footnotesize
+        A variable that $D$ itself changes. It is an outcome of the treatment.
+        Example: the occupation that a worker holds after school.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \begin{center}
+  \begin{tikzpicture}
+    \draw[-{Latex[length=2.5mm]}, thick, gray] (0,0) -- (13.4,0);
+    \node[font=\scriptsize, text=gray] at (13.0,-0.28) {time};
+    \node[vnode, fill=accent, text=white] (d) at (5.3,0) {$D$: schooling};
+    \node[vnode, fill=dorange!15, draw=dorange] (y) at (11.4,0) {$Y$: wage};
+    \node[font=\scriptsize, align=center, text=dgreen] at (2.3,0.72)
+      {parents' schooling\\ ability at age 10\\ region of birth};
+    \node[font=\scriptsize, align=center, text=dred] at (8.4,0.72)
+      {occupation\\ industry\\ job satisfaction};
+    \draw[dgreen, thick] (0.3,-0.45) -- (4.0,-0.45);
+    \node[font=\scriptsize, text=dgreen] at (2.15,-0.72) {determined before $D$: candidates for controls};
+    \draw[dred, thick] (6.7,-0.45) -- (10.1,-0.45);
+    \node[font=\scriptsize, text=dred] at (8.4,-0.72) {determined after $D$: bad controls};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-5pt}
+  \begin{takeaway}[A timing rule]
+    \footnotesize
+    Ask when the variable was determined. If the treatment could have changed it,
+    leave it out of the regression.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{A bad control is a mediator or a common outcome}
+  \begin{center}
+  \begin{tikzpicture}
+    % confounder
+    \node[font=\footnotesize\bfseries, text=dgreen] at (0,2.25) {Confounder: control for it};
+    \node[vnode] (x1) at (0,1.45) {$X$};
+    \node[vnode] (d1) at (-1.2,0) {$D$};
+    \node[vnode] (y1) at (1.2,0) {$Y$};
+    \draw[causal] (x1) -- (d1);
+    \draw[causal] (x1) -- (y1);
+    \draw[causal, dorange] (d1) -- (y1);
+    % mediator
+    \begin{scope}[xshift=4.7cm]
+      \node[font=\footnotesize\bfseries, text=dred] at (0,2.25) {Mediator: bad control};
+      \node[vnode] (m2) at (0,1.45) {$M$};
+      \node[vnode] (d2) at (-1.2,0) {$D$};
+      \node[vnode] (y2) at (1.2,0) {$Y$};
+      \draw[causal] (d2) -- (m2);
+      \draw[causal] (m2) -- (y2);
+      \draw[causal, dorange] (d2) -- (y2);
+    \end{scope}
+    % common outcome
+    \begin{scope}[xshift=9.6cm]
+      \node[font=\footnotesize\bfseries, text=dred] at (0.2,2.25) {Common outcome: bad control};
+      \node[vnode] (c3) at (-0.3,1.45) {$C$};
+      \node[unode] (u3) at (1.6,1.45) {$U$};
+      \node[vnode] (d3) at (-1.4,0) {$D$};
+      \node[vnode] (y3) at (1.6,0) {$Y$};
+      \draw[causal] (d3) -- (c3);
+      \draw[causal] (u3) -- (c3);
+      \draw[causal] (u3) -- (y3);
+      \draw[causal, dorange] (d3) -- (y3);
+    \end{scope}
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-4pt}
+  \begin{columns}[T]
+    \begin{column}{0.31\textwidth}
+      \footnotesize
+      $X$ causes $D$ and $Y$. Without $X$ the regression is biased.\par\smallskip
+      \emph{Example:} ability causes schooling and wages.
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \footnotesize
+      $D$ changes $M$, and $M$ changes $Y$. A control for $M$ removes this part of
+      the effect.\par\smallskip
+      \emph{Example:} schooling opens the way to better-paid occupations.
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \footnotesize
+      $D$ and an unobserved $U$ both change $C$. A control for $C$ creates a link
+      between $D$ and $U$.\par\smallskip
+      \emph{Example:} schooling and talent both lead to an office job.
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  {\scriptsize Module A10 introduced the three roles. A common outcome is also called
+  a collider. Dashed box: not observed.}
+\end{frame}
+
+\begin{frame}{Why occupation is a bad control for schooling}
+  \begin{block}{A second simulation, step by step}
+    \footnotesize
+    \begin{enumerate}
+      \item We simulate 5000 workers. Schooling between 10 and 18 years is
+            assigned \emph{at random}. The true return is again $0.08$.
+      \item Talent raises the wage. Talent and schooling both raise the chance of
+            an office job. $12\%$ of the workers with 10 years of schooling hold
+            an office job, and $87\%$ of the workers with 18 years.
+      \item An office worker with little schooling must have got the job through
+            talent. The mean talent of office workers is $1.18$ at 10 years of
+            schooling and $0.19$ at 18 years.
+      \item Among office workers, schooling and talent are therefore negatively
+            correlated ($-0.27$). In the full sample the correlation is $0.01$.
+    \end{enumerate}
+  \end{block}
+  \begin{takeaway}[The consequence]
+    \footnotesize
+    A regression that holds the occupation fixed compares workers with little
+    schooling and much talent to workers with much schooling and less talent.
+    The return to schooling appears too small.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{The control creates the bias that it was meant to remove}
+  \begin{center}
+    \includegraphics[width=0.74\textwidth]{cha13_badcontrol.png}
+  \end{center}
+  \vspace{-7pt}
+  \begin{readme}[What the figure shows]
+    \footnotesize
+    Left: mean talent by schooling. It is flat for all workers and falls inside
+    each occupation. Right: the regression on schooling alone gives $0.083$, close
+    to the true $0.08$. With the occupation dummy the coefficient drops to $0.054$.
+    The bias comes from the control. No variable was omitted.
+  \end{readme}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: a regression with a bad control}
+\begin{lstlisting}
+good = smf.ols("logwage ~ school", data=bad).fit()
+ctrl = smf.ols("logwage ~ school + office", data=bad).fit()
+print(round(good.params["school"], 4))               # 0.0826
+print(round(ctrl.params["school"], 4))               # 0.0537
+
+print(round(bad["school"].corr(bad["talent"]), 3))   # 0.014
+for job, part in bad.groupby("office"):
+    print(job, round(part["school"].corr(part["talent"]), 3))
+# 0 -0.281
+# 1 -0.266
+\end{lstlisting}
+  \vspace{-3pt}
+  \begin{readme}[Reading the output]
+    \footnotesize
+    The data frame \texttt{bad} holds the second simulation. Schooling and talent
+    are uncorrelated in the full sample ($0.014$). Inside each occupation the
+    correlation is about $-0.27$. The regression with \texttt{office} absorbs this
+    negative correlation and gives $0.054$.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{The published case again: what column 5 shows}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \textbf{Controls in the log-wage regression} & \textbf{Coefficient of schooling} & \textbf{Standard error} \\
+    \midrule
+    (4) age dummies, family background, AFQT score & $0.087$ & $0.009$ \\
+    (5) the same and occupation dummies & $0.066$ & $0.010$ \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  {\tiny Source: Angrist and Pischke (2009), \emph{Mostly Harmless Econometrics}, Table 3.2.1.}
+  \end{center}
+  \vspace{-4pt}
+  \begin{readme}[Reading the table]
+    \footnotesize
+    Occupation is partly a result of schooling. Column 5 compares workers within
+    the same occupation, so its coefficient has no clear causal reading. The fall
+    from $0.087$ to $0.066$ does not show that column 4 was too large.
+  \end{readme}
+  \begin{numexample}[The same pattern in the Wage data]
+    \footnotesize
+    The coefficient of schooling is $0.068$ without controls and $0.064$ with age
+    and age squared. It falls to $0.056$ once job class and health insurance are
+    added. Both come with the job that a worker obtains after school. More
+    controls or a higher $R^2$ are no reason to prefer the last regression.
+  \end{numexample}
+\end{frame}
+
+\begin{frame}{Exercise A13.4 --- Which controls belong in the regression? [Concept]}
+  \begin{exercise}
+    A firm offered a management course in 2022. Participation was voluntary. You
+    want to estimate the effect of the course ($D$) on the salary in 2024 ($Y$)
+    with a regression. The personnel records contain six further variables:
+    \begin{enumerate}
+      \item years of tenure at the start of 2022,
+      \item the performance rating of 2021,
+      \item promotion to team leader in 2023,
+      \item the department in 2021,
+      \item the score in a job-satisfaction survey of 2023,
+      \item the salary in 2021.
+    \end{enumerate}
+    For each variable, decide whether it is a good control or a bad control and
+    give the reason. Which two variables are the most important controls, and
+    why? Does the regression with all good controls estimate the causal effect?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A13.4}
+  \begin{solutionbox}
+    \textbf{Method.} Apply the timing rule: was the variable determined before the
+    course started in 2022?
+    \begin{itemize}
+      \item \textbf{Good controls: 1, 2, 4 and 6.} Tenure, the rating of 2021, the
+            department and the salary of 2021 were fixed before the course. The
+            course cannot have changed them.
+      \item \textbf{Bad controls: 3 and 5.} The promotion and the job satisfaction
+            of 2023 may be results of the course. A promotion is a channel through
+            which the course raises the salary. A regression that holds it fixed
+            removes this part of the effect.
+      \item \textbf{Most important: 2 and 6.} Able and ambitious employees choose
+            the course more often and would earn more in 2024 anyway. The rating
+            and the salary of 2021 measure a part of this difference.
+      \item \textbf{Causal effect?} Only if the conditional independence assumption
+            holds. Ambition that the records of 2021 do not capture remains an
+            omitted variable with $\gamma > 0$ and $\delta > 0$. The estimate is
+            then too large.
+    \end{itemize}
+  \end{solutionbox}
+\end{frame}
+
+\begin{frame}{Extended Exercise A13.1 --- A schooling table of your own [Python]}
+  \begin{longexercise}
+    Build a table like MHE Table 3.2.1 in a simulation with a true return of
+    $0.08$. Use 5000 workers and the seed 2024. Draw the variables in this order:
+    \begin{center}\vspace{-3pt}\scriptsize
+    \begin{tabular}{@{}ll@{}}
+      \texttt{parents}, \texttt{ability} & $N(0,1)$ and $0.5 \times \texttt{parents} + N(0,1)$ \\
+      \texttt{school} & $13 + 0.8 \times \texttt{parents} + 1.2 \times \texttt{ability} + N(0, 1.5)$, rounded, between 8 and 20 years \\
+      \texttt{drive} & $N(0,1)$, never observed by the researcher \\
+      \texttt{office} & $1$ if $0.4 \times (\texttt{school} - 13) + \texttt{drive} + N(0,1) > 0$, otherwise $0$ \\
+      \texttt{logwage} & $1.40 + 0.08 \times \texttt{school} + 0.05 \times \texttt{parents} + 0.12 \times \texttt{ability} + 0.20 \times \texttt{drive} + N(0, 0.30)$ \\
+    \end{tabular}
+    \end{center}\vspace{-5pt}
+    \begin{enumerate}
+      \item Estimate four regressions of \texttt{logwage}: on \texttt{school}
+            alone, then adding \texttt{parents}, then \texttt{ability}, then
+            \texttt{office}. Report the coefficient of schooling with robust
+            standard errors.
+      \item Which column do you trust? Why does the last column move away from $0.08$?
+      \item Check the bias formula with two omitted variables: column 1 equals
+            column 3 plus $\gamma\delta$ for \texttt{parents} plus $\gamma\delta$
+            for \texttt{ability}.
+      \item Check the regression anatomy formula for column 3.
+    \end{enumerate}
+  \end{longexercise}
+\end{frame}
+
+\begin{frame}[fragile]{Solution --- Extended Exercise A13.1 (1/3)}
+  \begin{solutionbox}[Solution: the simulation]
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def simulate_family(n=5000, seed=2024):
+    rng = np.random.default_rng(seed)
+    parents = rng.normal(0, 1, n)
+    ability = 0.5 * parents + rng.normal(0, 1, n)
+    school = np.clip(np.round(13 + 0.8 * parents + 1.2 * ability
+                              + rng.normal(0, 1.5, n)), 8, 20)
+    drive = rng.normal(0, 1, n)                  # never observed
+    office = (0.4 * (school - 13) + drive
+              + rng.normal(0, 1, n) > 0).astype(int)
+    logwage = (1.40 + 0.08 * school + 0.05 * parents + 0.12 * ability
+               + 0.20 * drive + rng.normal(0, 0.30, n))
+    return pd.DataFrame({"logwage": logwage, "school": school,
+        "parents": parents, "ability": ability, "office": office})
+
+fam = simulate_family()
+\end{lstlisting}
+  \end{solutionbox}
+\end{frame}
+
+\begin{frame}[fragile]{Solution --- Extended Exercise A13.1 (2/3)}
+  \begin{solutionbox}[Solution: parts 1 and 2]
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+cols = ["logwage ~ school",
+        "logwage ~ school + parents",
+        "logwage ~ school + parents + ability",
+        "logwage ~ school + parents + ability + office"]
+fits = [smf.ols(f, data=fam).fit(cov_type="HC1") for f in cols]
+for k, m in enumerate(fits, start=1):
+    print(k, round(m.params["school"], 4), round(m.bse["school"], 4))
+# 1 0.1346 0.0023
+# 2 0.1203 0.0028
+# 3 0.0812 0.0034
+# 4 0.0594 0.0034
+\end{lstlisting}
+    \textbf{Part 2.} Column 3 contains both confounders and gives $0.081$, within
+    one standard error of the true $0.08$. Column 4 adds the office job, which is a
+    common outcome of schooling and of the unobserved drive. Among workers with the
+    same occupation, schooling and drive are negatively correlated. The
+    coefficient falls to $0.059$ and is now too small.
+  \end{solutionbox}
+\end{frame}
+
+\begin{frame}[fragile]{Solution --- Extended Exercise A13.1 (3/3)}
+  \begin{solutionbox}[Solution: parts 3 and 4]
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+long = fits[2]
+d_par = smf.ols("parents ~ school", data=fam).fit().params["school"]
+d_abi = smf.ols("ability ~ school", data=fam).fit().params["school"]
+total = (long.params["school"] + long.params["parents"] * d_par
+         + long.params["ability"] * d_abi)
+print(round(total, 4))                                   # 0.1346
+res = smf.ols("school ~ parents + ability", data=fam).fit().resid
+print(round(np.cov(fam["logwage"], res)[0, 1] / res.var(), 4))  # 0.0812
+\end{lstlisting}
+    \textbf{Part 3.} The long regression gives $\gamma = 0.0507$ for parents and
+    $\gamma = 0.1229$ for ability. The auxiliary regressions give
+    $\delta = 0.2447$ and $\delta = 0.3335$.
+    \[ 0.0812 + 0.0507 \times 0.2447 + 0.1229 \times 0.3335
+       = 0.0812 + 0.0124 + 0.0410 = \mathbf{0.1346} \]
+    \textbf{Part 4.} The covariance formula gives $0.0812$, the coefficient of
+    column 3. The variance of schooling is $5.42$. The controls leave $2.26$ of it.
+  \end{solutionbox}
+\end{frame}
+
+% ============================================================
+\section{Standard Errors}
+% ============================================================
+
+\begin{frame}{Conventional standard errors rest on two assumptions}
+  \begin{block}{The conventional formula for a simple regression}
+    \[ \operatorname{SE}(\hat\tau) = \frac{\sigma_\varepsilon}{\sqrt{n}\;\operatorname{sd}(D)} \]
+    \vspace{-8pt}
+
+    The formula is correct if (1) all errors have the same variance
+    $\sigma_\varepsilon^2$ and (2) the errors of different observations are
+    independent.
+  \end{block}
+  \vspace{-9pt}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}p{2.6cm}p{5.6cm}p{4.9cm}@{}}
+    \toprule
+    \textbf{Assumption} & \textbf{How it fails} & \textbf{Remedy} \\
+    \midrule
+    Equal variance & The spread of the errors depends on $X$
+      (\textbf{heteroskedasticity}). & Robust standard errors (White 1980) \\[2pt]
+    Independence & Observations come in groups (\textbf{clustered} data).
+      & Clustered standard errors (Liang and Zeger 1986) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{takeaway}[What changes and what stays]
+    \footnotesize
+    Both failures leave the coefficient as it is. They change the standard error,
+    and with it every $t$-test and every confidence interval.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Heteroskedasticity: the spread of the errors depends on $X$}
+  \begin{numexample}[The Wage data]
+    \footnotesize
+    The standard deviation of the wage rises with the education level: $21.6$,
+    $28.6$, $32.5$, $41.2$ and $53.9$ thousand dollars. The errors of a wage
+    regression are more variable for workers with more schooling.
+  \end{numexample}
+  \begin{block}{Robust standard errors (White 1980)}
+    \footnotesize
+    The conventional formula uses one error variance for all observations. The
+    robust formula uses the squared residual of each observation:
+    \[ \widehat{\operatorname{Var}}(\hat\tau) =
+       \frac{\sum_i (D_i - \bar D)^2\, \hat\varepsilon_i^{\,2}}
+            {\bigl[\sum_i (D_i - \bar D)^2\bigr]^2} . \]
+    Residuals of observations far from $\bar D$ receive a large weight. If the
+    errors vary most there, the robust standard error exceeds the conventional
+    one.
+  \end{block}
+  {\scriptsize Other names for this formula: heteroskedasticity-consistent,
+  Eicker--Huber--White, sandwich.}
+\end{frame}
+
+\begin{frame}{Conventional intervals cover the truth too rarely}
+  \begin{center}
+    \includegraphics[width=0.74\textwidth]{cha13_hetero.png}
+  \end{center}
+  \vspace{-7pt}
+  \begin{readme}[What the figure shows]
+    \footnotesize
+    We draw 4000 samples of 300 observations in which the spread grows with $x$.
+    The estimated slopes have a standard deviation of $0.104$. The conventional
+    standard error is $0.074$ on average, and its 95\% interval covers the true
+    slope in only $83.9\%$ of the samples. The robust standard error is $0.102$
+    on average, and its interval covers the truth in $95.0\%$ of the samples.
+  \end{readme}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: robust standard errors}
+\begin{lstlisting}
+conv = smf.ols("wage ~ school", data=Wage).fit()
+rob = smf.ols("wage ~ school", data=Wage).fit(cov_type="HC1")
+
+print(round(conv.params["school"], 3))     # 8.166
+print(round(rob.params["school"], 3))      # 8.166
+print(round(conv.bse["school"], 3))        # 0.276
+print(round(rob.bse["school"], 3))         # 0.308
+\end{lstlisting}
+  \vspace{-3pt}
+  \begin{readme}[Reading the output]
+    \footnotesize
+    One year of schooling goes with a wage that is higher by $8.166$ thousand
+    dollars in both fits. The robust standard error is $0.308$, which is $12\%$
+    larger than the conventional $0.276$.
+  \end{readme}
+  \begin{takeaway}[Practice]
+    \footnotesize
+    Applied researchers report robust standard errors as the default.
+    \texttt{HC1} is the variant that most software calls ``robust''. The appendix
+    lists the other variants.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Clustered data: observations that come in groups}
+  \begin{columns}[c]
+    \begin{column}{0.40\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \c in {0,...,5} {
+          \pgfmathsetmacro{\x}{mod(\c,3)*1.75}
+          \pgfmathsetmacro{\y}{-floor(\c/3)*1.55}
+          \ifnum\c<3
+            \draw[rounded corners=2pt, fill=accent!22, draw=accent!70] (\x,\y) rectangle ++(1.5,1.15);
+          \else
+            \draw[rounded corners=2pt, fill=gray!10, draw=gray!70] (\x,\y) rectangle ++(1.5,1.15);
+          \fi
+          \foreach \i in {0,...,3} { \foreach \j in {0,...,2} {
+            \fill[accent!85] (\x+0.24+\i*0.34, \y+0.22+\j*0.36) circle (1.6pt); } }
+        }
+        \node[font=\scriptsize, text=accent] at (2.5, 1.4) {schools with the programme};
+        \node[font=\scriptsize, text=gray] at (2.5, -1.8) {schools without the programme};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.57\textwidth}
+      \begin{block}{What is special about these data}
+        \footnotesize
+        \begin{itemize}
+          \item A programme is assigned to whole schools. All pupils of a school
+                have the same value of $D$.
+          \item Pupils of one school share teachers and a neighbourhood. Their
+                errors are correlated.
+          \item The \textbf{intraclass correlation} $\rho$ is the correlation
+                between the errors of two pupils from the same school.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{3pt}
+  \begin{readme}[The extreme case]
+    \footnotesize
+    If $\rho = 1$, all pupils of a school have the same error. Then 1000 pupils in
+    40 schools carry the information of 40 observations. The conventional formula
+    still divides by $\sqrt{1000}$.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{The Moulton factor}
+  \begin{block}{How much too small is the conventional standard error?}
+    Suppose that the regressor is the same for all members of a group and that
+    all groups have $n$ members. Then
+    \[ \frac{\text{true variance of } \hat\tau}{\text{conventional variance of } \hat\tau}
+       \;=\; 1 + (n - 1)\,\rho . \]
+    The \textbf{Moulton factor} is the square root of this ratio. The conventional
+    standard error has to be multiplied by $\sqrt{1 + (n-1)\rho}$.
+  \end{block}
+  \begin{numexample}[40 schools with 25 pupils each]
+    \footnotesize
+    With $\rho = 0.2$ the ratio of the variances is $1 + 24 \times 0.2 = 5.8$. The
+    Moulton factor is $\sqrt{5.8} = \mathbf{2.41}$. The conventional standard
+    error is less than half as large as it should be.
+  \end{numexample}
+  {\scriptsize Sources: Moulton (1986), \emph{Journal of Econometrics} 32(3).
+  MHE, Section 8.2.1, ``Clustering and the Moulton Factor''.}
+\end{frame}
+
+\begin{frame}{A small correlation inside the clusters is enough}
+  \begin{center}
+    \includegraphics[width=0.66\textwidth]{cha13_moulton.png}
+  \end{center}
+  \vspace{-7pt}
+  \begin{readme}[What the figure shows]
+    \footnotesize
+    The line is the Moulton factor for schools of 25 pupils. The dots come from a
+    simulation with 5000 samples for each value of $\rho$. An intraclass
+    correlation of $0.05$ gives a factor of $1.48$. The factor grows with $\rho$
+    and with the size of the groups.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Without clustering, the test rejects a true null far too often}
+  \begin{center}
+    \includegraphics[width=0.72\textwidth]{cha13_cluster_fp.png}
+  \end{center}
+  \vspace{-7pt}
+  \begin{readme}[What the figure shows]
+    \footnotesize
+    The programme has no effect in these 5000 samples ($\rho = 0.2$). A test at the
+    5\% level should reject in 5\% of them. With conventional standard errors it
+    rejects in $43.0\%$. Robust standard errors give the same $43.0\%$, because
+    they correct for unequal variances and leave the correlation untouched.
+    Clustered standard errors give $6.2\%$.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Exercise A13.5 --- The Moulton factor by hand [Math]}
+  \begin{exercise}
+    A reading programme is assigned to whole classes. The study covers 40 classes
+    with 20 pupils each. The outcome is a test score. The analyst reports an
+    effect of $0.12$ with a conventional standard error of $0.05$. The intraclass
+    correlation of the test scores is $\rho = 0.10$.
+    \begin{enumerate}
+      \item Compute the $t$-statistic that the analyst reports.
+      \item Compute the ratio of the variances and the Moulton factor.
+      \item Correct the standard error and compute the new $t$-statistic. Is the
+            effect significant at the 5\% level?
+      \item The 800 pupils carry as much information as how many independent
+            pupils? Divide the sample size by the ratio of the variances.
+      \item Suppose instead that the programme had been assigned to individual
+            pupils at random within each class. Would the correction still be
+            needed?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A13.5}
+  \begin{solutionbox}
+    \begin{enumerate}
+      \item $t = 0.12 / 0.05 = 2.40$. The effect appears significant.
+      \item Ratio of the variances: $1 + (20 - 1) \times 0.10 = 2.9$. Moulton
+            factor: $\sqrt{2.9} = \mathbf{1.70}$.
+      \item Corrected standard error: $0.05 \times 1.70 = 0.085$. New
+            $t = 0.12 / 0.085 = \mathbf{1.41}$. This is below $1.96$, so the effect
+            is not significant at the 5\% level.
+      \item $800 / 2.9 \approx 276$ independent pupils.
+      \item No. The formula requires a regressor that is the same for all members
+            of a group. With random assignment inside each class, the treatment
+            varies within classes and is unrelated to the class. The shared class
+            effect then no longer inflates the variance of the estimate, and
+            the conventional standard error is not too small.
+    \end{enumerate}
+  \end{solutionbox}
+  \begin{mistake}
+    Multiplying the standard error by $2.9$. The value $1 + (n-1)\rho$ is the ratio
+    of the variances. The standard error is multiplied by its square root.
+  \end{mistake}
+\end{frame}
+
+\begin{frame}{Clustered standard errors}
+  \begin{block}{The idea}
+    \begin{enumerate}
+      \item For each observation, multiply the residual $\hat\varepsilon_i$ by the
+            deviation $D_i - \bar D$.
+      \item Add these products within each cluster $g$.
+      \item Square the cluster sums and add them over all clusters.
+    \end{enumerate}
+    \[ \widehat{\operatorname{Var}}(\hat\tau) =
+       \frac{\sum_g \bigl[\sum_{i \in g} (D_i - \bar D)\,\hat\varepsilon_i\bigr]^2}
+            {\bigl[\sum_i (D_i - \bar D)^2\bigr]^2} \]
+  \end{block}
+  \begin{readme}[What the formula allows and what it needs]
+    \footnotesize
+    Errors may be correlated in any way inside a cluster. Different clusters are
+    assumed to be independent. The formula is reliable if there are many
+    clusters. Many observations inside each cluster do not help.
+  \end{readme}
+  {\scriptsize Source: Liang and Zeger (1986), \emph{Biometrika} 73(1). With one
+  observation per cluster the formula is the robust formula of White (1980).}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: clustered standard errors}
+\begin{lstlisting}
+conv = smf.ols("score ~ programme", data=sch).fit()
+clu = smf.ols("score ~ programme", data=sch).fit(
+    cov_type="cluster", cov_kwds={"groups": sch["school"]})
+
+print(round(conv.params["programme"], 3))    # 0.282
+print(round(conv.bse["programme"], 3))       # 0.064
+print(round(clu.bse["programme"], 3))        # 0.151
+print(round(clu.tvalues["programme"], 2))    # 1.86
+\end{lstlisting}
+  \vspace{-3pt}
+  \begin{numexample}[One sample of 1000 pupils in 40 schools]
+    \footnotesize
+    The data frame \texttt{sch} holds one simulated sample with a true programme
+    effect of $0.25$. The estimate is $0.282$. The conventional standard error is
+    $0.064$ and gives $t = 4.42$. The clustered standard error is $0.151$ and
+    gives $t = 1.86$. The ratio $0.151 / 0.064 = 2.37$ is close to the Moulton
+    factor of $2.41$.
+  \end{numexample}
+\end{frame}
+
+\begin{frame}{Which standard error should we report?}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}p{5.4cm}p{3.6cm}p{4.2cm}@{}}
+    \toprule
+    \textbf{Data} & \textbf{Standard error} & \textbf{In \texttt{statsmodels}} \\
+    \midrule
+    Independent units, one observation each & robust & \texttt{cov\_type="HC1"} \\[2pt]
+    Treatment assigned to whole groups, for example schools or regions
+      & clustered by group & \texttt{cov\_type="cluster"} \\[2pt]
+    Units observed in several years (module A15)
+      & clustered by unit & \texttt{cov\_type="cluster"} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{takeaway}[Rule]
+    \footnotesize
+    Cluster at the level at which the treatment was assigned. If whole schools
+    receive the programme, the school is the cluster.
+  \end{takeaway}
+  \begin{mistake}
+    Trusting clustered standard errors with few clusters. In our simulation the
+    test rejects a true null hypothesis in $6.2\%$ of the samples with 40 schools
+    and in $9.4\%$ with 10 schools. The appendix shows a simple correction.
+  \end{mistake}
+\end{frame}
+
+\begin{frame}{Exercise A13.6 --- Three standard errors in statsmodels [Python]}
+  \begin{exercise}
+    The lab notebook creates the data frame \texttt{sch} with 1000 pupils in 40
+    schools of 25 pupils. It has the columns \texttt{score}, \texttt{programme}
+    and \texttt{school}. The programme was assigned to 20 whole schools.
+    \begin{enumerate}
+      \item Regress \texttt{score} on \texttt{programme} with conventional, robust
+            (\texttt{HC1}) and clustered standard errors. Report the estimate, the
+            standard error and the $t$-statistic of each fit.
+      \item Compute the ratio of the clustered to the conventional standard
+            error. Compare it with the Moulton factor for $n = 25$ and
+            $\rho = 0.19$, the intraclass correlation of the residuals.
+      \item Report the 95\% confidence interval with clustered standard errors.
+            The data were simulated with a true effect of $0.25$. What do you
+            conclude about this study?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}[fragile]{Solution --- Exercise A13.6}
+  \begin{solutionbox}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+conv = smf.ols("score ~ programme", data=sch).fit()
+hc1 = smf.ols("score ~ programme", data=sch).fit(cov_type="HC1")
+clu = smf.ols("score ~ programme", data=sch).fit(
+    cov_type="cluster", cov_kwds={"groups": sch["school"]})
+for name, m in [("conventional", conv), ("HC1", hc1), ("cluster", clu)]:
+    print(name, round(m.params["programme"], 3),
+          round(m.bse["programme"], 3), round(m.tvalues["programme"], 2))
+# conventional 0.282 0.064 4.42 | HC1 0.282 0.064 4.42 | cluster 0.282 0.151 1.86
+print(round(clu.bse["programme"] / conv.bse["programme"], 2))  # 2.37
+print(clu.conf_int().loc["programme"].round(3).tolist())    # [-0.015, 0.578]
+\end{lstlisting}
+    \textbf{Part 2.} The Moulton factor is
+    $\sqrt{1 + 24 \times 0.19} = \sqrt{5.56} = 2.36$. The ratio of the two standard
+    errors is $2.37$.\par
+    \textbf{Part 3.} The interval from $-0.015$ to $0.578$ contains the true effect
+    of $0.25$ and also zero. A study with 40 schools cannot separate an effect of
+    this size from no effect. The conventional interval,
+    $0.282 \pm 1.96 \times 0.064$, runs from $0.157$ to $0.407$. It is this narrow
+    because the formula assumes that the 1000 pupils are independent.
+  \end{solutionbox}
+\end{frame}
+
+\begin{frame}{Extended Exercise A13.2 --- Review a regression study [Integrative]}
+  \begin{longexercise}
+    A retail chain has 60 stores with 30 sales employees each. In 2023 some store
+    managers introduced flexible working hours for their whole store ($D$). An
+    analyst regresses the log sales per employee in 2024 on $D$ and six controls:
+    age, tenure, store size, the employee's sales in 2022, the customer
+    satisfaction score of 2024, and a dummy for a promotion in 2024. The report
+    says: ``Flexible hours raise sales by 5\%. The coefficient is $0.050$ with a
+    standard error of $0.015$.''
+    \begin{enumerate}
+      \item Which reading of the coefficient does the report use, and which
+            assumption does it need? Name two omitted variables and sign their
+            bias with the formula $\gamma\delta$.
+      \item Sort the six controls into good and bad controls.
+      \item The standard error is the conventional one. The intraclass
+            correlation of sales within a store is $\rho = 0.10$. Correct the
+            standard error and compute the $t$-statistic and the 95\% interval.
+      \item Propose two changes that would make the study more convincing.
+    \end{enumerate}
+  \end{longexercise}
+\end{frame}
+
+\begin{frame}{Solution --- Extended Exercise A13.2 (1/2)}
+  \begin{solutionbox}[Solution: parts 1 and 2]
+    \textbf{Part 1.} The report uses the causal reading. It needs the conditional
+    independence assumption: given the controls, stores with and without flexible
+    hours would have had the same sales without the scheme. Two omitted variables:
+    \begin{itemize}
+      \item \emph{Quality of the store manager.} Good managers raise sales
+            ($\gamma > 0$) and are more likely to try a new scheme ($\delta > 0$).
+            The product is positive, so the coefficient is too large.
+      \item \emph{Staff shortage.} A shortage lowers sales ($\gamma < 0$) and makes
+            a manager more likely to offer flexible hours ($\delta > 0$). The
+            product is negative, so the coefficient is too small.
+    \end{itemize}
+    The two biases have opposite signs. The direction of the total bias is open.
+    \par\smallskip
+    \textbf{Part 2.} Good controls: age, tenure, store size and the sales of 2022.
+    All four were determined before the scheme started. Bad controls: customer
+    satisfaction in 2024 and the promotion in 2024. The scheme may have changed
+    both, and both are related to sales. The regression should not contain them.
+  \end{solutionbox}
+\end{frame}
+
+\begin{frame}{Solution --- Extended Exercise A13.2 (2/2)}
+  \begin{solutionbox}[Solution: parts 3 and 4]
+    \textbf{Part 3.} The scheme is the same for all 30 employees of a store, so
+    the Moulton formula applies.
+    \[ 1 + (30 - 1) \times 0.10 = 3.9, \qquad \sqrt{3.9} = 1.97, \qquad
+       0.015 \times 1.97 = \mathbf{0.030} \]
+    The $t$-statistic falls from $0.050 / 0.015 = 3.33$ to
+    $0.050 / 0.0296 = \mathbf{1.69}$. The 95\% interval is
+    $0.050 \pm 1.96 \times 0.0296$, which runs from $-0.008$ to $0.108$. The
+    effect is not significant at the 5\% level.\par\smallskip
+    \textbf{Part 4.} Possible changes:
+    \begin{itemize}
+      \item Remove the two bad controls and cluster the standard errors by store.
+            The study has 60 independent units, and the 1800 employees do not
+            change this.
+      \item Compare the change in sales from 2022 to 2024 between the two groups
+            of stores. This removes all stable differences between stores, such as
+            the quality of the manager (module A15).
+      \item Introduce the scheme in randomly chosen stores (module A1). Then no
+            omitted variable is related to $D$.
+    \end{itemize}
+  \end{solutionbox}
+\end{frame}
+
+% ============================================================
+\section{Python Lab}
+% ============================================================
+
+\begin{frame}{Python lab: run it live}
+  \begin{labnote}[The lab notebook of this module]
+    The notebook \texttt{advanced\_13\_regression\_causality\_lab.ipynb} reproduces
+    the numbers of this deck with \texttt{numpy}, \texttt{pandas} and
+    \texttt{statsmodels}. Its sections follow the slides:
+    \begin{enumerate}
+      \item Regression and the CEF on the Wage data: group means, the regression
+            line, the saturated model.
+      \item Omitted-variable bias in a simulation: short, long and auxiliary
+            regression.
+      \item Regression anatomy: the three steps and the covariance formula.
+      \item A bad control: the occupation dummy.
+      \item Robust standard errors: coverage in a simulation and the Wage data.
+      \item Clustered standard errors: the Moulton factor and the three standard
+            errors.
+    \end{enumerate}
+    Worked Python solutions for Exercise A13.6 and Extended Exercise A13.1 follow.
+    The notebook ends with four further exercises.
+  \end{labnote}
+  {\footnotesize The script \texttt{make\_figures.py} in the module folder creates
+  all figures of the deck and prints every number that the slides quote.}
+\end{frame}
+
+\begin{frame}[fragile]{A complete workflow on the Wage data}
+\begin{lstlisting}
+# info_job and insured are 0/1 dummies, created in the lab notebook
+specs = {"no controls": "logwage ~ school",
+         "+ age": "logwage ~ school + age + I(age**2)",
+         "+ job": "logwage ~ school + age + I(age**2)"
+                  " + info_job + insured"}
+for name, f in specs.items():
+    m = smf.ols(f, data=Wage).fit(cov_type="HC1")
+    print(f"{name:12s}{m.params['school']:.4f} ({m.bse['school']:.4f})")
+# no controls 0.0684 (0.0024)
+# + age       0.0637 (0.0023)
+# + job       0.0558 (0.0023)
+\end{lstlisting}
+  \vspace{-3pt}
+  \begin{readme}[Reading the output]
+    \footnotesize
+    Schooling does not change a worker's age, so age is an admissible control.
+    The job class and the health insurance come with the job and are bad controls.
+    The Wage data contain no measure of ability or family background. None of the
+    three coefficients has a causal reading.
+  \end{readme}
+\end{frame}
+
+\begin{frame}[fragile]{In practice: regression tables and specialised packages}
+  \begin{block}{A regression table from several fits}
+\begin{lstlisting}
+from statsmodels.iolib.summary2 import summary_col
+print(summary_col([m1, m2, m3], stars=True, float_format="%.4f"))
+\end{lstlisting}
+  \end{block}
+  \begin{block}{Packages that applied researchers use}
+    \footnotesize
+    \begin{itemize}
+      \item \texttt{linearmodels}, the package of modules A14 and A15. The call
+            \texttt{IV2SLS.from\_formula("score $\sim$ 1 + programme",
+            sch).fit(cov\_type="clustered", clusters=sch["school"],
+            debiased=True)} returns the clustered standard error $0.151$ of our
+            school sample. Without \texttt{debiased=True} it returns $0.149$.
+      \item \texttt{pyfixest} estimates regressions with many fixed effects. The
+            call is \texttt{pf.feols("score $\sim$ programme",
+            data=sch, vcov=\{"CRV1": "school"\})}.
+      \item \texttt{wildboottest} runs the wild cluster bootstrap for studies with
+            few clusters (Cameron, Gelbach and Miller 2008).
+    \end{itemize}
+  \end{block}
+  {\scriptsize The lab notebook uses \texttt{statsmodels} only. The
+  \texttt{linearmodels} numbers were computed with version 6.1.}
+\end{frame}
+
+% ============================================================
+\section{Summary}
+% ============================================================
+
+\begin{frame}{Module A13 in one slide}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{What a regression estimates}
+        \footnotesize
+        The conditional expectation function, or the closest straight line to it.
+        This is a description of the data.
+      \end{block}
+      \begin{block}{When the coefficient is causal}
+        \footnotesize
+        If the conditional independence assumption holds. An omitted variable
+        changes the coefficient by $\gamma\delta$. A control for an outcome of the
+        treatment creates a bias.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{What a control does}
+        \footnotesize
+        It removes from $D$ the part that the control explains. Only the remaining
+        variation in $D$ is used.
+      \end{block}
+      \begin{block}{How sure we are}
+        \footnotesize
+        Robust standard errors are the default. Data in groups need clustered
+        standard errors. The Moulton factor $\sqrt{1 + (n-1)\rho}$ shows how large
+        the correction is.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{3pt}
+  \begin{takeaway}[The running example in three numbers]
+    \footnotesize
+    In the simulation the true return to schooling is $0.08$. The regression
+    without ability gives $0.130$, the regression with ability $0.080$, and a
+    regression with a bad control $0.054$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Key formulas at a glance}
+  \footnotesize
+  \begin{center}
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabular}{@{}p{5.6cm}p{7.6cm}@{}}
+    \toprule
+    \textbf{Concept} & \textbf{Formula} \\
+    \midrule
+    Conditional expectation function & $m(x) = E[\,Y \mid X = x\,]$ \\
+    Omitted-variable bias & $\tau_s = \tau + \gamma\delta$ \\
+    Regression anatomy & $\hat\tau = \operatorname{Cov}(Y_i, \tilde D_i) \,/\,
+      \operatorname{Var}(\tilde D_i)$ \\
+    Robust variance, simple regression &
+      $\sum_i (D_i - \bar D)^2 \hat\varepsilon_i^{\,2} \,/\,
+       \bigl[\sum_i (D_i - \bar D)^2\bigr]^2$ \\
+    Ratio of the variances with clusters & $1 + (n - 1)\rho$ \\
+    Moulton factor for standard errors & $\sqrt{1 + (n - 1)\rho}$ \\
+    Clustered variance, simple regression &
+      $\sum_g \bigl[\sum_{i \in g} (D_i - \bar D)\hat\varepsilon_i\bigr]^2 \,/\,
+       \bigl[\sum_i (D_i - \bar D)^2\bigr]^2$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Vocabulary checklist}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item \textbf{CEF}: the mean of $Y$ at each value of $X$.
+        \item \textbf{Saturated model}: one dummy for each value of $X$.
+        \item \textbf{Conditional independence assumption}: given $X$, the
+              treatment is unrelated to the potential outcomes.
+        \item \textbf{Short and long regression}: without and with the omitted
+              variable.
+        \item \textbf{Omitted-variable bias}: the product $\gamma\delta$.
+        \item \textbf{Regression anatomy}: the coefficient as a slope on the
+              residual $\tilde D$.
+        \item \textbf{Good control}: determined before the treatment.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item \textbf{Bad control}: an outcome of the treatment.
+        \item \textbf{Mediator}: a variable on the path from $D$ to $Y$.
+        \item \textbf{Common outcome}: a variable caused by $D$ and by another
+              cause of $Y$.
+        \item \textbf{Heteroskedasticity}: the error variance depends on $X$.
+        \item \textbf{Robust standard error}: valid with unequal error variances.
+        \item \textbf{Intraclass correlation}: the correlation of errors within a
+              cluster.
+        \item \textbf{Moulton factor}: the factor by which clustering raises the
+              standard error.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Decision rules of thumb}
+  \begin{center}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}p{6.2cm}p{7.0cm}@{}}
+    \toprule
+    \textbf{Situation} & \textbf{What to do} \\
+    \midrule
+    You want to describe how $Y$ varies with $X$ & Report group means or a
+      regression. This needs no causal claim. \\
+    You want a causal effect & State the conditional independence assumption
+      and defend it. \\
+    A variable was fixed before $D$ and affects $Y$ & Include it as a control. \\
+    A variable may have been changed by $D$ & Leave it out. \\
+    An important confounder is unobserved & Sign the bias with $\gamma\delta$.
+      Consider another design (A14 to A16). \\
+    Independent observations & Report robust standard errors. \\
+    Treatment assigned to groups & Cluster by group. Check the number of
+      clusters. \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Common pitfalls}
+  \begin{mistake}[Five mistakes to avoid]
+    \begin{enumerate}
+      \item Reading a regression coefficient as a causal effect without stating
+            an assumption.
+      \item Adding every available variable as a control. Outcomes of the
+            treatment are bad controls.
+      \item Choosing the regression with the highest $R^2$. The $R^2$ measures
+            fit and does not measure bias.
+      \item Reporting conventional standard errors for clustered data. With
+            $\rho = 0.2$ and 25 pupils per school they are too small by a factor
+            of $2.41$.
+      \item Multiplying the standard error by $1 + (n-1)\rho$. The standard error
+            is multiplied by the square root of this value.
+    \end{enumerate}
+  \end{mistake}
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \footnotesize
+  \begin{enumerate}
+    \item \textbf{What does a regression estimate if the CEF is not linear?}\\
+          The straight line that is closest to the CEF.
+    \item \textbf{A short regression gives $0.130$. The omitted variable has
+          $\gamma = 0.15$ and $\delta = 0.33$. What is the long coefficient?}\\
+          $0.130 - 0.15 \times 0.33 = 0.130 - 0.050 = 0.080$.
+    \item \textbf{Why does a control that predicts $D$ well raise the standard
+          error?}\\
+          It leaves little variation in the residual $\tilde D$.
+    \item \textbf{A study of a training course controls for the promotion that
+          followed the course. What is the problem?}\\
+          The promotion is an outcome of the course, so it is a bad control.
+    \item \textbf{30 pupils per class and $\rho = 0.05$. What is the Moulton
+          factor?}\\
+          $\sqrt{1 + 29 \times 0.05} = \sqrt{2.45} = 1.57$.
+    \item \textbf{A policy varies by region. At which level do you cluster?}\\
+          By region, the level at which the treatment was assigned.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Five things to remember}
+  \begin{takeaway}[Five results of this module]
+    \begin{enumerate}
+      \item A regression describes the conditional expectation function. This
+            needs no causal assumption.
+      \item The coefficient is a causal effect if the conditional independence
+            assumption holds.
+      \item An omitted variable changes the coefficient by $\gamma\delta$. The
+            signs of $\gamma$ and $\delta$ give the direction of the bias.
+      \item Controls should be determined before the treatment. A control that
+            the treatment changes creates a bias.
+      \item Robust standard errors are the default. Cluster at the level at which
+            the treatment was assigned.
+    \end{enumerate}
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{What's next}
+  \begin{center}\trackmap{13}\end{center}
+  \vspace{-6pt}
+  \begin{block}{Two limits of regression and the modules that address them}
+    \begin{itemize}
+      \item \textbf{Unobservable confounders.} If ability cannot be measured, no
+            set of controls removes its bias. Module A14 uses an instrument: a
+            variable that moves $D$ and affects $Y$ only through $D$.
+      \item \textbf{Stable differences between units.} Module A15 controls for
+            them with fixed effects. This is regression anatomy with one dummy
+            for each unit, and the standard errors are clustered by unit.
+    \end{itemize}
+  \end{block}
+  {\footnotesize Module A16 then uses a cutoff rule as a source of comparison.
+  All three modules build on the regression tools of this module.}
+\end{frame}
+
+% ============================================================
+\appendix
+\AtBeginSection[]{}
+\section{Appendix: optional and advanced material}
+% ============================================================
+
+\begin{frame}{Appendix --- what is in here, and why}
+  \begin{readme}[How to use the appendix]
+    The main part of the deck contains everything that the exercises need. The
+    appendix adds statements, derivations and special cases for readers who want
+    more detail.
+  \end{readme}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}p{6.2cm}p{7.0cm}@{}}
+    \toprule
+    \textbf{Topic} & \textbf{Why it is here} \\
+    \midrule
+    Properties of the CEF and of regression & The precise statements behind
+      Section 2 \\
+    Coefficients in a log-wage regression & Log points and per cent \\
+    Derivation of the bias formula & The formula with several omitted variables \\
+    Regression and matching & Which average effect a regression estimates \\
+    Variants of robust standard errors & HC0 to HC3 in small samples \\
+    Unequal group sizes and few clusters & Two limits of the Moulton formula \\
+    Binary outcomes & Linear probability model and logit \\
+    Further reading & The original papers \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Three properties of the CEF}
+  \begin{block}{Statements}
+    \begin{enumerate}
+      \item \textbf{Decomposition.} $Y = E[Y \mid X] + \varepsilon$ with
+            $E[\varepsilon \mid X] = 0$. The error $\varepsilon$ is uncorrelated
+            with every function of $X$.
+      \item \textbf{Prediction.} Among all functions of $X$, the CEF predicts $Y$
+            with the smallest mean squared error.
+      \item \textbf{Variance.} $\operatorname{Var}(Y) =
+            \operatorname{Var}\bigl(E[Y \mid X]\bigr) +
+            E\bigl[\operatorname{Var}(Y \mid X)\bigr]$.
+    \end{enumerate}
+  \end{block}
+  \begin{numexample}[Property 3 on the Wage data]
+    \footnotesize
+    The variance of the log wage is $0.1237$. The variance of the five level means
+    is $0.0280$, and the mean variance within the levels is $0.0957$. The two
+    parts add up to $0.1237$. The share of the first part is $0.226$, which is the
+    $R^2$ of the saturated model.
+  \end{numexample}
+  {\scriptsize Source: MHE, Section 3.1.}
+\end{frame}
+
+\begin{frame}{Regression as the best linear approximation to the CEF}
+  \begin{block}{Statement}
+    The regression coefficients solve two problems at once:
+    \[ \min_b \; E\bigl[(Y - X'b)^2\bigr] \qquad \text{and} \qquad
+       \min_b \; E\bigl[(E[Y \mid X] - X'b)^2\bigr] . \]
+    The line that predicts $Y$ best is also the line that is closest to the CEF.
+  \end{block}
+  \begin{numexample}[The weights matter]
+    \footnotesize
+    The expectation in the second problem weights each value of $X$ by its
+    frequency. A regression of the five level means on years of schooling gives
+    the slope $0.0684$ if each mean is weighted by its group size. This is the
+    slope from the 3000 workers. Without weights the slope is $0.0686$. A
+    regression fits the CEF most closely where most of the data are.
+  \end{numexample}
+  {\scriptsize Source: MHE, Section 3.1.}
+\end{frame}
+
+\begin{frame}{Reading a coefficient in a log-wage regression}
+  \begin{block}{Log points and per cent}
+    If the outcome is $\log Y$ and the coefficient of $D$ is $b$, one more unit of
+    $D$ multiplies $Y$ by $e^{b}$. The change in per cent is $100\,(e^{b} - 1)$.
+    For small $b$ this is close to $100\,b$.
+  \end{block}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Coefficient} & \textbf{$b$ in log points} & \textbf{$100\,b$} & \textbf{$100\,(e^b - 1)$} \\
+    \midrule
+    One more year of schooling (Wage data) & $0.0684$ & $6.8\%$ & $7.1\%$ \\
+    Advanced degree against less than high school & $0.5604$ & $56.0\%$ & $75.1\%$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{readme}[Reading the table]
+    \footnotesize
+    For the return to one year the approximation is good. For the large gap
+    between the highest and the lowest level it is poor. Report $100\,(e^b - 1)$
+    whenever $b$ exceeds about $0.1$.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Where the omitted-variable-bias formula comes from}
+  \begin{block}{Derivation for one omitted variable}
+    The slope of the short regression is
+    $\tau_s = \operatorname{Cov}(Y, D) / \operatorname{Var}(D)$. Insert the long
+    regression $Y = \alpha + \tau D + \gamma A + \varepsilon$:
+    \[ \operatorname{Cov}(Y, D) = \tau \operatorname{Var}(D)
+       + \gamma \operatorname{Cov}(A, D) + \operatorname{Cov}(\varepsilon, D) . \]
+    The last term is zero, because least-squares residuals are uncorrelated with
+    the regressors. Division by $\operatorname{Var}(D)$ gives
+    $\tau_s = \tau + \gamma \operatorname{Cov}(A, D) / \operatorname{Var}(D)
+            = \tau + \gamma\delta$.
+  \end{block}
+  \begin{block}{Several omitted variables}
+    With omitted variables $A_1, \dots, A_K$ the biases add up:
+    $\tau_s = \tau + \sum_k \gamma_k \delta_k$. Each $\delta_k$ comes from a
+    regression of $A_k$ on $D$.
+  \end{block}
+  {\footnotesize Extended Exercise A13.1 checks this case:
+  $0.0812 + 0.0507 \times 0.2447 + 0.1229 \times 0.3335 = 0.1346$.}
+\end{frame}
+
+\begin{frame}{Regression and matching weight the same effects differently}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Group} & \textbf{Treated} & \textbf{Controls} & \textbf{Effect in the group} & \textbf{Regression weight} \\
+    \midrule
+    $X = 0$ & 50 & 50 & $2$ & $0.735$ \\
+    $X = 1$ & 10 & 90 & $6$ & $0.265$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{numexample}[Three averages of the two effects]
+    \footnotesize
+    \begin{itemize}
+      \item Average effect in the population: $0.5 \times 2 + 0.5 \times 6 = 4.00$.
+      \item Average effect on the treated: $(50 \times 2 + 10 \times 6) / 60 = 2.67$.
+      \item Regression of $Y$ on $D$ and a dummy for the group: $3.06$.
+    \end{itemize}
+  \end{numexample}
+  \begin{readme}[Where the regression weights come from]
+    \footnotesize
+    The regression weights each group by $n_x\,p_x(1 - p_x)$, where $p_x$ is the
+    share of treated units. The weights are proportional to
+    $100 \times 0.5 \times 0.5 = 25$ and $100 \times 0.1 \times 0.9 = 9$. Groups with
+    a balanced mix of treated and controls count most. If the effect is the same
+    in every group, the three averages agree.
+  \end{readme}
+  {\scriptsize Source: MHE, Section 3.3.}
+\end{frame}
+
+\begin{frame}{The sandwich formula and the variants HC0 to HC3}
+  \begin{block}{The general robust formula}
+    \[ \widehat{\operatorname{Var}}(\hat\beta) = (X'X)^{-1}
+       \Bigl[\sum_i x_i x_i'\, \hat u_i\Bigr] (X'X)^{-1} \]
+    \vspace{-8pt}
+
+    {\footnotesize The variants differ in $\hat u_i$. The leverage $h_{ii}$ measures
+    how far observation $i$ lies from the centre of the regressors.}
+  \end{block}
+  \vspace{-4pt}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+     & \textbf{HC0} & \textbf{HC1} & \textbf{HC2} & \textbf{HC3} \\
+    \midrule
+    $\hat u_i$ & $\hat\varepsilon_i^{\,2}$ & $\frac{n}{n-k}\,\hat\varepsilon_i^{\,2}$
+      & $\hat\varepsilon_i^{\,2} / (1 - h_{ii})$ & $\hat\varepsilon_i^{\,2} / (1 - h_{ii})^2$ \\[3pt]
+    Wage data, $n = 3000$ & $0.3080$ & $0.3081$ & $0.3081$ & $0.3083$ \\
+    Simulated sample, $n = 40$ & $0.278$ & $0.285$ & $0.291$ & $0.304$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{readme}[Reading the table]
+    \footnotesize
+    The rows show the standard error of the slope. In a large sample the four
+    variants agree. In a small sample HC0 is the smallest and HC3 the largest, so
+    HC2 or HC3 are the careful choice (\texttt{cov\_type="HC3"}).
+  \end{readme}
+\end{frame}
+
+\begin{frame}{The Moulton factor with unequal group sizes}
+  \begin{block}{The general formula}
+    \[ \frac{\text{true variance of } \hat\tau}{\text{conventional variance of } \hat\tau}
+       \;=\; 1 + \Bigl[\frac{V(n_g)}{\bar n} + \bar n - 1\Bigr]\,\rho_x\,\rho \]
+    Here $\bar n$ is the mean group size and $V(n_g)$ the variance of the group
+    sizes. The value $\rho_x$ is the intraclass correlation of the regressor. It
+    equals $1$ if the regressor is the same for all members of a group.
+  \end{block}
+  \begin{numexample}[20 schools with 10 pupils and 20 schools with 40 pupils]
+    \footnotesize
+    The mean size is $25$ and the variance of the sizes is $225$. With
+    $\rho = 0.2$ the ratio is $1 + (225/25 + 24) \times 0.2 = 7.6$, and the Moulton
+    factor is $\sqrt{7.6} = 2.76$. Schools of equal size $25$ gave $2.41$. A
+    simulation with 20\,000 samples gives a ratio of $7.61$.
+  \end{numexample}
+  {\scriptsize Source: MHE, Section 8.2.1. The formula was checked against the
+  simulation in \texttt{make\_figures.py}.}
+\end{frame}
+
+\begin{frame}{Clustered standard errors with few clusters}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \textbf{Rejections of a true null hypothesis at the 5\% level} & \textbf{40 schools} & \textbf{10 schools} \\
+    \midrule
+    Clustered standard error, critical value $1.96$ & $6.2\%$ & $9.4\%$ \\
+    Clustered standard error, critical value from $t$ with $G - 1$ degrees of freedom & $5.3\%$ & $5.7\%$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{readme}[Reading the table]
+    \footnotesize
+    The clustered formula estimates the variance from $G$ cluster sums. With few
+    clusters this estimate is noisy and too small on average. The $t$
+    distribution with $G - 1$ degrees of freedom has the critical values $2.02$
+    for 40 schools and $2.26$ for 10 schools. It removes most of the problem in
+    this simulation.
+  \end{readme}
+  \begin{block}{In practice}
+    \footnotesize
+    In \texttt{statsmodels}, add \texttt{use\_t=True} to the clustered fit. For
+    very few clusters or clusters of unequal size, researchers use the wild
+    cluster bootstrap (Cameron, Gelbach and Miller 2008). MHE discuss the problem
+    in Section 8.2.3, ``Fewer than 42 Clusters''.
+  \end{block}
+\end{frame}
+
+\begin{frame}{A binary outcome: linear probability model or logit?}
+  \begin{center}
+    \includegraphics[width=0.63\textwidth]{cha13_lpm.png}
+  \end{center}
+  \vspace{-7pt}
+  \begin{readme}[What the figure shows]
+    \footnotesize
+    The outcome is whether a worker in the Wage data has health insurance
+    ($69.4\%$ do). The linear probability model regresses this dummy on schooling
+    and age. Its coefficient of schooling is $0.0378$, or $3.8$ percentage points
+    for one more year. The average marginal effect of a logit model is $0.0381$.
+    Both have a standard error of $0.0033$.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Further reading}
+  \footnotesize
+  \begin{block}{Textbooks}
+    Angrist \& Pischke (2009), \emph{Mostly Harmless Econometrics}, Princeton
+    University Press, Chapters 3 and 8.\\
+    Angrist \& Pischke (2015), \emph{Mastering 'Metrics}, Princeton University
+    Press, Chapter 2.\\
+    Cunningham (2021), \emph{Causal Inference: The Mixtape}, Yale University
+    Press.\\
+    Huntington-Klein (2021), \emph{The Effect}, Chapman \& Hall/CRC.
+  \end{block}
+  \begin{block}{Original papers}
+    Frisch \& Waugh (1933), \emph{Econometrica} 1(4), 387--401.\\
+    Lovell (1963), \emph{Journal of the American Statistical Association} 58(304),
+    993--1010.\\
+    White (1980), \emph{Econometrica} 48(4), 817--838.\\
+    Liang \& Zeger (1986), \emph{Biometrika} 73(1), 13--22.\\
+    Moulton (1986), \emph{Journal of Econometrics} 32(3), 385--397.\\
+    Moulton (1990), \emph{Review of Economics and Statistics} 72(2), 334--338.\\
+    Cameron, Gelbach \& Miller (2008), \emph{Review of Economics and Statistics}
+    90(3), 414--427.
+  \end{block}
+\end{frame}
+
+\end{document}

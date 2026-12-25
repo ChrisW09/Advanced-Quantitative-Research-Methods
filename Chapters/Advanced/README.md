@@ -1,12 +1,15 @@
 # Advanced modules
 
-Twelve optional, self-study modules. Seven extend the taught course beyond ISLP —
-causal inference from experiments (A1) and from observational data (A10), model
-explanation, distribution-free uncertainty, the GLM/spline machinery behind
-Chapters 4 and 7, time series and forecasting (A11), and Bayesian inference
-(A12) — and five are ISLP chapters lifted out of the taught sequence: support
-vector machines (Ch 9), deep learning (Ch 10), survival analysis (Ch 11),
-unsupervised learning (Ch 12) and multiple testing (Ch 13).
+Sixteen optional modules. Eleven extend the taught course beyond ISLP: causal
+inference from experiments (A1) and from observational data (A10), the
+econometrics track that continues from A1 (A13–A16: regression and causality,
+instrumental variables, difference-in-differences and panel data, regression
+discontinuity), model explanation, distribution-free uncertainty, the
+GLM/spline machinery behind Chapters 4 and 7, time series and forecasting
+(A11), and Bayesian inference (A12). Five are ISLP chapters lifted out of the
+taught sequence: support vector machines (Ch 9), deep learning (Ch 10),
+survival analysis (Ch 11), unsupervised learning (Ch 12) and multiple testing
+(Ch 13).
 Each module is a full Beamer
 deck in the course's house style — same box grammar, every exercise followed
 immediately by its worked solution, closing summary block, optional appendix —
@@ -29,6 +32,34 @@ and Short Exam E carries a multiple-testing problem drawn from A7.
 | A10 | Causal Inference from Observational Data | Confounders/mediators/colliders, omitted-variable bias (γδ), regression adjustment, stratification, propensity-score matching, difference-in-differences, instrumental variables (Wald) | 58 pages | 5 + 2 extended | *(in preparation — `make_figures.py` is the lab)* |
 | A11 | Time Series and Forecasting | Stationarity, the ACF by hand and in code, AR as OLS on lags, baselines (mean, seasonal naive), rolling-origin backtesting vs shuffled-CV leakage, why returns resist forecasting | 55 pages | 5 + 2 extended | *(in preparation — `make_figures.py` is the lab)* |
 | A12 | Bayesian Inference | Prior × likelihood ∝ posterior, Beta–binomial updating, credible intervals, precision-weighted shrinkage, ridge as MAP (λ = σ²/τ²), Metropolis from scratch, a Bayesian A/B decision | 53 pages | 4 + 2 extended | *(in preparation — `make_figures.py` is the lab)* |
+| A13 | Regression and Causality *(MHE Ch 3 and 8)* | The conditional expectation function, the conditional independence assumption, omitted-variable bias, regression anatomy, good and bad controls, robust and clustered standard errors, the Moulton factor | 94 pages | 6 + 2 extended | `advanced_13_regression_causality_lab.ipynb` |
+| A14 | Instrumental Variables *(MHE Ch 4)* | Endogeneity, the three conditions for an instrument, the Wald estimator, two-stage least squares, compliers and the LATE, weak instruments and the first-stage *F*, how to argue for exclusion | 94 pages | 6 + 2 extended | `advanced_14_instrumental_variables_lab.ipynb` |
+| A15 | Difference-in-Differences and Panel Data *(MHE Ch 5)* | The 2×2 comparison of Card and Krueger, DiD as a regression, parallel trends and the event study, unit and time fixed effects, clustering in panels, staggered adoption, synthetic control | 96 pages | 6 + 2 extended | `advanced_15_did_panel_lab.ipynb` |
+| A16 | Regression Discontinuity *(MHE Ch 6)* | The sharp design and the continuity assumption, the RD plot, local linear regression with kernel weights, the choice of the bandwidth, density, covariate and placebo checks, the fuzzy design as an instrument | 91 pages | 6 + 2 extended | `advanced_16_regression_discontinuity_lab.ipynb` |
+
+## The econometrics track
+
+Five modules form a track on causal inference as it is taught in applied
+econometrics. They follow Angrist and Pischke (2009), *Mostly Harmless
+Econometrics* (MHE), chapter by chapter:
+
+| Step | Module | The source of the comparison | MHE |
+|:--:|---|---|:--:|
+| 1 | A1 Randomised Controlled Trials | The researcher assigns the treatment at random | Ch 2 |
+| 2 | A13 Regression and Causality | Controls for the confounders that were measured | Ch 3 and 8 |
+| 3 | A14 Instrumental Variables | A variable that changes the treatment and has no other path to the outcome | Ch 4 |
+| 4 | A15 Difference-in-Differences and Panel Data | Changes over time in a treated group and in a control group | Ch 5 |
+| 5 | A16 Regression Discontinuity | A rule that assigns the treatment at a cutoff | Ch 6 |
+
+Each module is planned as one session of 180 minutes, so the track is a block of
+five sessions. A10 covers the same designs in one session and can replace the
+track when time is short. Modules A13 to A16 share one notation (*D* for the
+treatment, *Y* for the outcome, τ for the causal effect), and each opens with
+the same map of the track. Each one shows its method on published studies (the
+schooling regressions of MHE, the draft lottery and quarter of birth, the New
+Jersey minimum wage, the minimum legal drinking age, close elections and class
+size), on a simulation in which the true effect is known, and in Python. A16
+closes with a table that compares the five designs.
 
 ## Prerequisites, and a suggested reading order
 
@@ -46,15 +77,20 @@ Each module assumes the course chapters it extends:
 - **A10** — Ch 3 (regression, omitted variables), Ch 4 (logistic → propensity scores), Ch 5 (simulation), A1 (potential outcomes).
 - **A11** — Ch 3 (OLS on lagged copies), Ch 4 (`Weekly`), Ch 5 (evaluation, leakage).
 - **A12** — Ch 0 (intervals, tests), Ch 3–4 (the likelihood), Ch 6 (ridge, shrinkage).
+- **A13** — Ch 3 (multiple regression, standard errors, *t*-tests), A1 (potential outcomes, selection bias).
+- **A14** — Ch 3 (standard errors, confidence intervals), A1 (non-compliance, intention to treat), A13 (omitted-variable bias, controls).
+- **A15** — Ch 3 (dummy variables, interactions), A1 (potential outcomes), A13 (regression anatomy, clustered standard errors).
+- **A16** — Ch 2 (bias–variance trade-off), Ch 3 (interactions), A1 (potential outcomes), A13 (robust standard errors), A14 (for the fuzzy design only).
 
-The numbering is a grouping (A1–A4 and A10–A12 extend the course, A5–A9 are
+The numbering is a grouping (A1–A4 and A10–A16 extend the course, A5–A9 are
 lifted ISLP chapters), **not** a reading order. Three constraints and one
 priority determine a sensible sequence:
 
 1. **A7 and A9 first** — they are the exam-relevant pair (assigned as
    self-study after the Chapter 8 session), and they unlock A1 and A2.
-2. **A7 before A1**, **A9 before A2**, and **A1 before A10** — the only
-   inter-module dependencies.
+2. **A7 before A1**, **A9 before A2**, **A1 before A10**, and the econometrics
+   track in its order **A1, A13, A14, A15, A16** — the only inter-module
+   dependencies. Within the track, A15 needs only A1 and A13.
 3. Everything else — A3, A4, A5, A6, A8, A11, A12 — stands alone on the taught
    chapters and can be read in any order; folder order works.
 
@@ -89,6 +125,15 @@ and the Metropolis sampler are implemented from scratch on purpose (`shap`,
 as the production tools). A10–A12 do not have companion notebooks yet: their
 `make_figures.py` doubles as the lab and reproduces every number on the
 slides.
+
+The notebooks of the econometrics track (A13–A16) run on `numpy`, `pandas`,
+`scipy`, `matplotlib` and `statsmodels` alone. Two-stage least squares, the
+within transformation, the synthetic control weights and the local linear
+regression are written out in a few lines each. The packages that applied
+researchers use (`linearmodels`, `pyfixest`, `rdrobust`, `differences`) are
+named on an "In practice" slide and in one markdown cell. Where output is shown
+(`linearmodels`, `rdrobust`), it was produced with the package on the data of
+the module. These packages are not installed by `requirements.txt`.
 
 ## Rebuilding a deck
 

@@ -51,6 +51,29 @@ Chapter 8 session — the final mock exam is weighted toward both modules, and
 the hand-over of Short Exam E and the final mock lives in
 `runsheets/module_a7_multiple_testing.md`.
 
+## An optional block: the econometrics track
+
+Five advanced modules form a track on causal inference as it is taught in
+applied econometrics. The track follows Angrist and Pischke, *Mostly Harmless
+Econometrics* (MHE), chapter by chapter. Each module is planned like a course
+chapter: one session of 180 minutes with about 145 minutes of teaching, six
+short exercises and two extended ones, each followed by its solution. The track
+needs Chapter 3 and nothing later, so it can run as five additional sessions
+at the end of the semester or as a block seminar.
+
+| Session | Module | Deck | Slides | Exercises | Notes |
+|:--:|---|---|:--:|:--:|---|
+| **E1** | A1 Randomised Controlled Trials *(MHE Ch 2)* | `advanced_01_rcts` | 71 + 6 | 6 + 2 | Potential outcomes and selection bias. Every later module refers to them |
+| **E2** | A13 Regression and Causality *(MHE Ch 3, 8)* | `advanced_13_regression_causality` | 83 + 11 | 6 + 2 | Omitted-variable bias, bad controls, robust and clustered standard errors |
+| **E3** | A14 Instrumental Variables *(MHE Ch 4)* | `advanced_14_instrumental_variables` | 83 + 11 | 6 + 2 | Wald estimator, two-stage least squares, LATE, weak instruments |
+| **E4** | A15 Difference-in-Differences and Panel Data *(MHE Ch 5)* | `advanced_15_did_panel` | 83 + 13 | 6 + 2 | Parallel trends, event studies, fixed effects, staggered adoption |
+| **E5** | A16 Regression Discontinuity *(MHE Ch 6)* | `advanced_16_regression_discontinuity` | 78 + 13 | 6 + 2 | Sharp and fuzzy designs, bandwidth, validity checks. Closes with a comparison of the five designs |
+
+With one session only, teach module A10 (`advanced_10_causal_observational`,
+54 + 4 slides). It covers the same designs in overview. The per-section time
+budgets of the five decks are in [`slide_index.md`](./slide_index.md). There
+are no runsheets and no exam questions for the track yet.
+
 ## The three splits, and where to break them
 
 Three decks span two sessions. The split points are chosen so you can stop and

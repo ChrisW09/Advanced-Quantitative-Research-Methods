@@ -2,7 +2,7 @@
 
 <p align="center">
   A complete, ready-to-teach university course in statistical learning —<br>
-  ten slide decks, ten Jupyter notebooks, nine advanced modules, eight mock exams, and the course datasets.
+  ten slide decks, ten Jupyter notebooks, sixteen advanced modules, eight mock exams, and the course datasets.
 </p>
 
 <p align="center">
@@ -422,29 +422,49 @@ behind. They live in
 
 ## 🧭 Advanced modules
 
-Nine **optional, self-study** modules: four extend the course beyond ISLP and
+Sixteen **optional** modules: eleven extend the course beyond ISLP and
 five are ISLP chapters lifted out of the taught sequence — same
 house style as the chapter decks (every exercise followed by its worked
-solution, closing summary, optional appendix), each paired with a companion
-notebook whose numbers match the slides seed-for-seed:
+solution, closing summary, optional appendix). Thirteen are paired with a
+companion notebook whose numbers match the slides seed-for-seed:
 
 | Module | Title | Deck | Notebook | Open in Colab |
 |:--:|---|:--:|:--:|:--:|
-| A1 | Randomised Controlled Trials — potential outcomes, selection bias, power, peeking | 69 (+6) slides | [`advanced_01_rcts_lab.ipynb`](./Chapters/Advanced/advanced_01_rcts/advanced_01_rcts_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_01_rcts/advanced_01_rcts_lab.ipynb) |
-| A2 | Explainable AI with Shapley Values — axioms, exact and Monte-Carlo Shapley, pitfalls | 71 (+8) slides | [`advanced_02_shapley_lab.ipynb`](./Chapters/Advanced/advanced_02_shapley/advanced_02_shapley_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_02_shapley/advanced_02_shapley_lab.ipynb) |
-| A3 | Conformal Prediction — split conformal, CQR, prediction sets, the OLS stress test | 70 (+7) slides | [`advanced_03_conformal_lab.ipynb`](./Chapters/Advanced/advanced_03_conformal/advanced_03_conformal_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_03_conformal/advanced_03_conformal_lab.ipynb) |
-| A4 | GLMs and Splines — exponential family, overdispersion, penalized splines, a count GAM | 82 (+8) slides | [`advanced_04_glms_splines_lab.ipynb`](./Chapters/Advanced/advanced_04_glms_splines/advanced_04_glms_splines_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_04_glms_splines/advanced_04_glms_splines_lab.ipynb) |
+| A1 | Randomised Controlled Trials — potential outcomes, selection bias, power, peeking | 71 (+6) slides | [`advanced_01_rcts_lab.ipynb`](./Chapters/Advanced/advanced_01_rcts/advanced_01_rcts_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_01_rcts/advanced_01_rcts_lab.ipynb) |
+| A2 | Explainable AI with Shapley Values — axioms, exact and Monte-Carlo Shapley, pitfalls | 74 (+8) slides | [`advanced_02_shapley_lab.ipynb`](./Chapters/Advanced/advanced_02_shapley/advanced_02_shapley_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_02_shapley/advanced_02_shapley_lab.ipynb) |
+| A3 | Conformal Prediction — split conformal, CQR, prediction sets, the OLS stress test | 72 (+7) slides | [`advanced_03_conformal_lab.ipynb`](./Chapters/Advanced/advanced_03_conformal/advanced_03_conformal_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_03_conformal/advanced_03_conformal_lab.ipynb) |
+| A4 | GLMs and Splines — exponential family, overdispersion, penalized splines, a count GAM | 86 (+8) slides | [`advanced_04_glms_splines_lab.ipynb`](./Chapters/Advanced/advanced_04_glms_splines/advanced_04_glms_splines_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_04_glms_splines/advanced_04_glms_splines_lab.ipynb) |
 | A5 | Support Vector Machines *(ISLP Ch 9)* — margins, the soft margin and *C*, kernels, tuning by CV | 84 (+10) slides | [`advanced_05_svm_lab.ipynb`](./Chapters/Advanced/advanced_05_svm/advanced_05_svm_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_05_svm/advanced_05_svm_lab.ipynb) |
 | A6 | Survival Analysis *(ISLP Ch 11)* — censoring, Kaplan–Meier, the log-rank test, Cox regression | 86 (+10) slides | [`advanced_06_survival_lab.ipynb`](./Chapters/Advanced/advanced_06_survival/advanced_06_survival_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_06_survival/advanced_06_survival_lab.ipynb) |
-| A7 | Multiple Testing *(ISLP Ch 13)* — FWER, Bonferroni and Holm, FDR, Benjamini–Hochberg | 63 (+11) slides | [`advanced_07_multiple_testing_lab.ipynb`](./Chapters/Advanced/advanced_07_multiple_testing/advanced_07_multiple_testing_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_07_multiple_testing/advanced_07_multiple_testing_lab.ipynb) |
-| A8 | Unsupervised Learning *(ISLP Ch 12)* — PCA, scaling, *K*-means and its local optima, dendrograms and linkage | 91 (+10) slides | [`advanced_08_unsupervised_lab.ipynb`](./Chapters/Advanced/advanced_08_unsupervised/advanced_08_unsupervised_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_08_unsupervised/advanced_08_unsupervised_lab.ipynb) |
-| A9 | Deep Learning *(ISLP Ch 10)* — single-layer networks, MLPs and parameter counts, convolutions, loss and SGD, regularisation | 72 (+19) slides | [`advanced_09_deep_learning_lab.ipynb`](./Chapters/Advanced/advanced_09_deep_learning/advanced_09_deep_learning_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_09_deep_learning/advanced_09_deep_learning_lab.ipynb) |
+| A7 | Multiple Testing *(ISLP Ch 13)* — FWER, Bonferroni and Holm, FDR, Benjamini–Hochberg | 64 (+11) slides | [`advanced_07_multiple_testing_lab.ipynb`](./Chapters/Advanced/advanced_07_multiple_testing/advanced_07_multiple_testing_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_07_multiple_testing/advanced_07_multiple_testing_lab.ipynb) |
+| A8 | Unsupervised Learning *(ISLP Ch 12)* — PCA, scaling, *K*-means and its local optima, dendrograms and linkage | 92 (+10) slides | [`advanced_08_unsupervised_lab.ipynb`](./Chapters/Advanced/advanced_08_unsupervised/advanced_08_unsupervised_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_08_unsupervised/advanced_08_unsupervised_lab.ipynb) |
+| A9 | Deep Learning *(ISLP Ch 10)* — single-layer networks, MLPs and parameter counts, convolutions, loss and SGD, regularisation | 74 (+19) slides | [`advanced_09_deep_learning_lab.ipynb`](./Chapters/Advanced/advanced_09_deep_learning/advanced_09_deep_learning_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_09_deep_learning/advanced_09_deep_learning_lab.ipynb) |
+| A10 | Causal Inference from Observational Data — confounders, omitted-variable bias, matching, DiD and IV in one session | 54 (+4) slides | *(deck only)* | |
+| A11 | Time Series and Forecasting — stationarity, the ACF, AR models, rolling-origin backtesting | 51 (+4) slides | *(deck only)* | |
+| A12 | Bayesian Inference — Beta–binomial updating, credible intervals, shrinkage, Metropolis from scratch | 49 (+4) slides | *(deck only)* | |
+| A13 | Regression and Causality *(MHE Ch 3, 8)* — the CEF, omitted-variable bias, regression anatomy, bad controls, robust and clustered standard errors | 83 (+11) slides | [`advanced_13_regression_causality_lab.ipynb`](./Chapters/Advanced/advanced_13_regression_causality/advanced_13_regression_causality_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_13_regression_causality/advanced_13_regression_causality_lab.ipynb) |
+| A14 | Instrumental Variables *(MHE Ch 4)* — the Wald estimator, two-stage least squares, compliers and the LATE, weak instruments | 83 (+11) slides | [`advanced_14_instrumental_variables_lab.ipynb`](./Chapters/Advanced/advanced_14_instrumental_variables/advanced_14_instrumental_variables_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_14_instrumental_variables/advanced_14_instrumental_variables_lab.ipynb) |
+| A15 | Difference-in-Differences and Panel Data *(MHE Ch 5)* — parallel trends, event studies, fixed effects, staggered adoption, synthetic control | 83 (+13) slides | [`advanced_15_did_panel_lab.ipynb`](./Chapters/Advanced/advanced_15_did_panel/advanced_15_did_panel_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_15_did_panel/advanced_15_did_panel_lab.ipynb) |
+| A16 | Regression Discontinuity *(MHE Ch 6)* — sharp and fuzzy designs, local linear regression, the bandwidth, validity checks | 78 (+13) slides | [`advanced_16_regression_discontinuity_lab.ipynb`](./Chapters/Advanced/advanced_16_regression_discontinuity/advanced_16_regression_discontinuity_lab.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ChrisW09/Advanced-Quantitative-Research-Methods/blob/main/Chapters/Advanced/advanced_16_regression_discontinuity/advanced_16_regression_discontinuity_lab.ipynb) |
 
 Nothing in the taught plan depends on them — but the mock exams still carry a
 multiple-testing problem, which now draws on module A7, and any
 unsupervised-learning question now draws on module A8. See the
 [module guide](./Chapters/Advanced/README.md) for prerequisites and build instructions;
 `make advanced` rebuilds the decks.
+
+### The econometrics track
+
+Modules **A1, A13, A14, A15 and A16** form a track on causal inference as it is
+taught in applied econometrics. The track follows Angrist and Pischke,
+*Mostly Harmless Econometrics*, chapter by chapter: experiments, regression
+and causality, instrumental variables, difference-in-differences and panel
+data, regression discontinuity. Each module is planned as one session of 180
+minutes. Each one shows its method on published studies, on a simulation in
+which the true effect is known, and in Python with `statsmodels`. Module A10
+covers the same designs in one session. The
+[module guide](./Chapters/Advanced/README.md#the-econometrics-track) gives the
+order and the prerequisites.
 
 ---
 
@@ -478,7 +498,7 @@ formative — the module is graded by the written exam — and each folder carri
 | Path | Contents |
 |---|---|
 | [`Chapters/`](./Chapters/) | **One folder per chapter, holding its deck and its lab together**: `chapter_NN/` contains `chapter_NN.tex`, the compiled `.pdf`, `images/`, and `chapter_NN_lab.ipynb`. Ten decks and ten notebooks, one pair per chapter. See its [deck guide](./Chapters/README.md). |
-| [`Chapters/Advanced/`](./Chapters/Advanced/) | Nine optional self-study modules — RCTs, Shapley values, conformal prediction, GLMs & splines, SVMs, survival analysis, multiple testing, unsupervised learning — each a full deck plus companion notebook. See its [module guide](./Chapters/Advanced/README.md). |
+| [`Chapters/Advanced/`](./Chapters/Advanced/) | Sixteen optional modules — RCTs, Shapley values, conformal prediction, GLMs & splines, SVMs, survival analysis, multiple testing, unsupervised learning, deep learning, time series, Bayesian inference, and an econometrics track (regression and causality, instrumental variables, difference-in-differences, regression discontinuity) — each a full deck, most with a companion notebook. See its [module guide](./Chapters/Advanced/README.md). |
 | [`Projects/`](./Projects/) | Six short projects (3–5 h): a real decision on real data, with a fixed held-out set, a baseline to beat and a one-page memo as the deliverable. See its [project guide](./Projects/README.md). |
 | [`Python_Course/`](./Python_Course/) | A separate Python course for beginners: 21 notebooks, each in a teaching and a self-study version, based on an external MIT-licensed workshop. See its [guide](./Python_Course/README.md). |
 | [`Teaching_Guide/`](./Teaching_Guide/) | Instructor material: semester plan, runsheets, slide index, before-class checklist, printable handouts |

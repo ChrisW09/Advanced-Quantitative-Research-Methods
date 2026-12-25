@@ -1,0 +1,2280 @@
+% ============================================================
+% Beamer — ISLP Lecture Series — IMPROVED EDITION
+% Advanced Module A15: Difference-in-Differences and Panel Data
+% ============================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage[english]{babel}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{array}\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}\usepackage{hyperref}\usepackage{xcolor}
+\usepackage{verbatim}\usepackage{alltt}
+\usepackage{tikz}\usetikzlibrary{calc,arrows.meta,positioning,shapes,decorations.pathreplacing}
+\usepackage{tcolorbox}\tcbuselibrary{skins}
+
+\usetheme{Madrid}\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{headline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=2.2ex,dp=0.9ex]{section in head/foot}%
+      {\fontsize{4.6}{5.2}\selectfont%
+       \insertsectionnavigationhorizontal{\paperwidth}{}{\hskip0pt plus1filll}}%
+    \end{beamercolorbox}}%
+}
+\setbeamerfont{section in head/foot}{size=\tiny}
+\setbeamerfont{palette primary}{size=\tiny}
+\setbeamerfont{palette tertiary}{size=\tiny}
+\setbeamerfont{section in toc}{size=\footnotesize}
+
+\usepackage{listings}
+\definecolor{pyKw}{RGB}{0,0,180}\definecolor{pyStr}{RGB}{20,120,40}
+\definecolor{pyCom}{RGB}{120,120,120}\definecolor{accent}{RGB}{38,70,140}
+\lstdefinestyle{Pystyle}{language=Python,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{pyKw}\bfseries,commentstyle=\color{pyCom}\itshape,
+  stringstyle=\color{pyStr},showstringspaces=false,upquote=true,
+  columns=fullflexible,keepspaces=true,breaklines=true,literate={~}{{$\sim$}}1}
+\lstset{style=Pystyle}
+% Printed output of a listing: fixed columns so that tables stay aligned
+\lstdefinestyle{Out}{language={},basicstyle=\ttfamily\scriptsize\color{black!75},
+  columns=fixed,basewidth=0.52em,keepspaces=true,showstringspaces=false,
+  upquote=true,breaklines=false,literate={~}{{$\sim$}}1}
+
+% Tighter TOC spacing (place AFTER \lstset, BEFORE \AtBeginSection)
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\beamer@sectionintoc}{\vskip1.5em}{\vskip.6em}{\typeout{TOCPATCH-OK}}{\typeout{TOCPATCH-FAIL}}
+\makeatother
+
+\AtBeginSection[]{\begin{frame}{Outline}\footnotesize
+  \tableofcontents[currentsection,sectionstyle=show/shaded,subsectionstyle=show/show/hide]
+\end{frame}}
+
+\newcommand{\islpsource}[1]{%
+  \vfill\hfill{\tiny\itshape\color{gray}Source: #1 \textemdash{} ISLP, James et al.\ (2023).}\par
+}
+
+\newtcolorbox{takeaway}[1][Takeaway]{enhanced,colback=green!4,colframe=green!50!black,
+  boxrule=0pt,leftrule=2.5pt,arc=2pt,fonttitle=\bfseries,title=#1,
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+\newtcolorbox{numexample}[1][Worked example]{enhanced,colback=orange!4,colframe=orange!70!black,
+  boxrule=0pt,leftrule=2.5pt,arc=2pt,fonttitle=\bfseries,title=#1,
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+\newtcolorbox{readme}[1][How to read this]{enhanced,colback=blue!4,colframe=accent,
+  boxrule=0pt,leftrule=2.5pt,arc=2pt,fonttitle=\bfseries,title=#1,
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+
+\title{Advanced Quantitative Research Methods}
+\subtitle{Difference-in-Differences and Panel Data\\[2pt]{\small Advanced module A15 --- econometrics track}}
+\author{Prof.\ Dr.\ Christoph Weisser}
+\date{}\graphicspath{{images/}}
+% Course repository --- on the title page of every deck
+\usepackage{fontawesome5}
+\newcommand{\courserepo}{\href{https://github.com/ChrisW09/Advanced-Quantitative-Research-Methods}{\color{accent}\faGithub\ \texttt{github.com/ChrisW09/Advanced-Quantitative-Research-Methods}}}
+\titlegraphic{\small Slides, lab notebooks and data:\ \courserepo}
+
+\newtcolorbox{exercise}[1][Exercise]{enhanced, fontupper=\footnotesize, colback=purple!4, colframe=purple!55!black, boxrule=0pt, leftrule=2.5pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+\newtcolorbox{solutionbox}[1][Solution]{enhanced, fontupper=\footnotesize, colback=teal!5, colframe=teal!55!black, boxrule=0pt, leftrule=2.5pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+\newtcolorbox{longexercise}[1][Extended exercise (15 min)]{enhanced, fontupper=\footnotesize, colback=violet!6, colframe=violet!55!black, boxrule=0pt, leftrule=3pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+
+% Reclaim ~2pt of body height (custom nav headline makes full slides tip over by ~1.83pt)
+\addtobeamertemplate{frametitle}{}{\vspace{-2pt}}
+
+\newtcolorbox{labnote}[1][Run this live in the lab notebook]{enhanced, fontupper=\footnotesize, colback=cyan!7, colframe=cyan!45!black, boxrule=0pt, leftrule=3pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+
+% Common-mistake callout --- crimson, for the error to pre-empt
+\newtcolorbox{mistake}[1][Common mistake]{enhanced, fontupper=\footnotesize, colback=red!4, colframe=red!60!black, boxrule=0pt, leftrule=3pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+
+% Track map of the econometrics modules; #1 = number of the current module
+\newcommand{\trackmap}[1]{%
+  \begin{tikzpicture}[font=\scriptsize, node distance=2.6mm,
+      mod/.style={draw=accent!55, rounded corners=2pt, minimum height=10mm,
+                  text width=21.5mm, align=center, fill=accent!7, inner sep=1.5pt},
+      cur/.style={mod, fill=accent, text=white, draw=accent},
+      m1/.style={mod}, m13/.style={mod}, m14/.style={mod}, m15/.style={mod}, m16/.style={mod},
+      m#1/.style={cur}]
+    \node[m1]                (a1)  {\textbf{A1}\\Experiments};
+    \node[m13, right=of a1]  (a13) {\textbf{A13}\\Regression and causality};
+    \node[m14, right=of a13] (a14) {\textbf{A14}\\Instrumental variables};
+    \node[m15, right=of a14] (a15) {\textbf{A15}\\DiD and panel data};
+    \node[m16, right=of a15] (a16) {\textbf{A16}\\Regression discontinuity};
+    \foreach \a/\b in {a1/a13, a13/a14, a14/a15, a15/a16}
+      \draw[-{Latex[length=1.6mm]}, accent!70] (\a) -- (\b);
+    \foreach \n/\t in {a1/MHE Ch.\ 2, a13/MHE Ch.\ 3 and 8, a14/MHE Ch.\ 4, a15/MHE Ch.\ 5, a16/MHE Ch.\ 6}
+      \node[below=0.6mm of \n, font=\tiny, text=gray] {\t};
+  \end{tikzpicture}}
+
+% Shorthand for the two dummies of the regression DiD
+\newcommand{\Treat}{\mathit{Treat}}
+\newcommand{\Post}{\mathit{Post}}
+% Left-aligned paragraph column for tables with running text
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+\begin{frame}[plain]\titlepage\end{frame}
+
+\begin{frame}{Where this module fits}
+  \footnotesize
+  \begin{center}\trackmap{15}\end{center}
+  \vspace{-1mm}
+  \begin{takeaway}[The question of this module]
+    A policy starts in some places at a known date, and nobody randomised it. Can the
+    places without the policy show us what would have happened to the others?
+  \end{takeaway}
+  \begin{readme}[What you need from earlier modules]
+    \begin{itemize}
+      \item Potential outcomes and selection bias (module A1).
+      \item Regression with dummy variables and interactions (ISLP Chapter 3).
+      \item Clustered standard errors and regression anatomy (module A13).
+    \end{itemize}
+  \end{readme}
+  {\scriptsize The econometrics track follows Angrist and Pischke (2009), \emph{Mostly
+  Harmless Econometrics} (MHE). Module A10 gives a one-session overview of all designs.}
+\end{frame}
+
+\begin{frame}{Contents}\small\tableofcontents[hideallsubsections]
+  \vfill
+  {\tiny Optional and advanced material is collected in the \textbf{appendix} at the end of the deck.}
+\end{frame}
+
+\begin{frame}{Notation in this module}
+  \footnotesize
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Meaning} \\
+    \midrule
+    $i$, \; $t$ & unit (a state, a firm, a person) and time period \\
+    $Y_{it}$ & outcome of unit $i$ in period $t$ \\
+    $D_{it} \in \{0,1\}$ & treatment: 1 if unit $i$ is treated in period $t$ \\
+    $Y_{it}(1),\, Y_{it}(0)$ & potential outcomes with and without treatment (module A1) \\
+    $\Treat_i$, \; $\Post_t$ & 1 for units of the treated group, \; 1 for periods after the start \\
+    $\tau$ & the causal effect, and the coefficient of interest in every regression \\
+    $\alpha_i$ & unit effect: everything about unit $i$ that is constant over time \\
+    $\lambda_t$ & time effect: everything in period $t$ that is common to all units \\
+    $\varepsilon_{it}$ & error term \\
+    $k$ & event time: periods since the start of treatment ($k < 0$ before the start) \\
+    ATT & average treatment effect on the treated (modules A1 and A10) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Sources and references}
+  \footnotesize
+  \begin{block}{Primary textbook}
+    Angrist and Pischke (2009), \emph{Mostly Harmless Econometrics: An Empiricist's
+    Companion}, Princeton University Press, Chapter 5: ``Parallel Worlds: Fixed Effects,
+    Differences-in-Differences, and Panel Data''. Section 8.2 covers clustered standard
+    errors.
+  \end{block}
+  \begin{block}{Further reading}
+    \begin{itemize}
+      \item Angrist and Pischke (2015), \emph{Mastering 'Metrics}, Princeton University Press.
+      \item Cunningham (2021), \emph{Causal Inference: The Mixtape}, Yale University Press.
+      \item Huntington-Klein (2021), \emph{The Effect}, Chapman and Hall/CRC.
+      \item Card and Krueger (1994), \emph{American Economic Review} 84(4), 772--793.
+      \item Bertrand, Duflo and Mullainathan (2004), \emph{Quarterly Journal of Economics}
+            119(1), 249--275.
+      \item Abadie, Diamond and Hainmueller (2010), \emph{Journal of the American
+            Statistical Association} 105(490), 493--505.
+    \end{itemize}
+  \end{block}
+  The regression tools come from James et al.\ (2023), \emph{An Introduction to Statistical
+  Learning, with Applications in Python} (ISLP), Chapter 3.
+\end{frame}
+
+\begin{frame}{Learning objectives}
+  By the end of this module you will be able to:
+  \begin{itemize}
+    \item compute a difference-in-differences estimate from four group means and say
+          which two simple comparisons it improves on,
+    \item state the parallel-trends assumption and examine it with an event-study plot,
+    \item estimate the same effect with a regression, first with an interaction term and
+          then with unit and time fixed effects,
+    \item explain what the within transformation removes from the data and what it
+          leaves in,
+    \item choose the level at which standard errors are clustered and justify the choice,
+    \item recognise staggered adoption, explain why the standard regression can fail
+          there, and describe the synthetic control method.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Roadmap of this module}
+  \begin{takeaway}[Six steps from four numbers to a full panel analysis]
+    \begin{enumerate}
+      \item The idea: compare changes over time, with Card and Krueger (1994).
+      \item The same estimate from a regression with an interaction term.
+      \item Parallel trends: the assumption, and the event-study plot that examines it.
+      \item Fixed effects: many units, many periods, and the within transformation.
+      \item Standard errors in panels: why we cluster by state.
+      \item Two extensions: staggered adoption and the synthetic control method.
+    \end{enumerate}
+    A Python lab and a summary follow. Derivations and side topics are in the appendix.
+  \end{takeaway}
+\end{frame}
+
+% ============================================================
+\section{The Idea}
+% ============================================================
+
+\begin{frame}{Did a higher minimum wage cost jobs?}
+  \footnotesize
+  On 1 April 1992 New Jersey raised its minimum wage from \$4.25 to \$5.05 per hour. In
+  Pennsylvania, the neighbouring state, the minimum wage did not change. Card and Krueger
+  (1994) surveyed 410 fast-food restaurants in New Jersey and eastern Pennsylvania, once
+  before the rise and once after it.
+  \par\smallskip
+  \begin{columns}[T]
+    \begin{column}{0.485\textwidth}
+      \begin{block}{New Jersey, before and after}
+        Employment in New Jersey changed for several reasons in 1992. A recession or a
+        seasonal swing would be counted as an effect of the minimum wage.
+      \end{block}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{block}{Both states, after the rise}
+        The two states were different before the rise. A permanent difference between
+        them would be counted as an effect of the minimum wage.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \par\smallskip
+  \begin{takeaway}[The idea of this module]
+    Use both comparisons together. Measure the change over time in New Jersey and
+    subtract the change over time in Pennsylvania. The result is the
+    \textbf{difference-in-differences} estimate, DiD for short.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Four means are enough for the estimate}
+  \footnotesize
+  The outcome is full-time-equivalent (FTE) employment per restaurant. Each cell is the
+  mean over all restaurants of one state in one survey wave.
+  \begin{center}
+  \begin{tikzpicture}[font=\small, x=1mm, y=1mm,
+      cell/.style={draw=accent!55, fill=accent!7, minimum width=22mm, minimum height=7.5mm},
+      marg/.style={draw=orange!70!black, fill=orange!14, minimum width=22mm, minimum height=7.5mm},
+      res/.style={draw=green!45!black, fill=green!14, minimum width=22mm, minimum height=7.5mm,
+                  font=\small\bfseries},
+      lab/.style={anchor=east}]
+    \node at (0, 7.5)  {\textbf{before the rise}};
+    \node at (27, 7.5) {\textbf{after the rise}};
+    \node at (62, 7.5) {\textbf{change over time}};
+    \node[lab] at (-13, 0)    {New Jersey (treated)};
+    \node[cell] (nj0) at (0, 0)   {20.44};
+    \node[cell] (nj1) at (27, 0)  {21.03};
+    \node[marg] (njd) at (62, 0)  {$+0.59$};
+    \node[lab] at (-13, -9.5) {Pennsylvania (control)};
+    \node[cell] (pa0) at (0, -9.5)  {23.33};
+    \node[cell] (pa1) at (27, -9.5) {21.17};
+    \node[marg] (pad) at (62, -9.5) {$-2.16$};
+    \node[lab] at (-13, -20.5)  {\textbf{difference between the states}};
+    \node[marg] (d0) at (0, -20.5)  {$-2.89$};
+    \node[marg] (d1) at (27, -20.5) {$-0.14$};
+    \node[res]  (dd) at (62, -20.5) {$2.75$};
+    \draw[-{Latex}, accent!70] (nj1) -- (njd);
+    \draw[-{Latex}, accent!70] (pa1) -- (pad);
+    \draw[-{Latex}, accent!70] (pa0) -- (d0);
+    \draw[-{Latex}, accent!70] (pa1) -- (d1);
+    \draw[-{Latex}, orange!70!black] (pad) -- (dd)
+      node[midway, right, font=\scriptsize] {$0.59 - (-2.16)$};
+    \draw[-{Latex}, orange!70!black] (d1) -- (dd);
+    \node[font=\scriptsize, text=orange!70!black] at (44.5, -26.6)
+      {$-0.14 - (-2.89)$};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-3.5mm}
+  \begin{readme}[Reading the table]
+    The orange cells are differences of the blue cells. The green cell is the difference
+    of the two changes over time, and also of the two gaps between the states. Both
+    routes give $2.75$. Card and Krueger (1994, Table 3) report $2.76$, computed from
+    the unrounded means, with a standard error of $1.36$.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{The same four numbers as a picture}
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.52\textheight,keepaspectratio]{cha15_card_krueger.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    \footnotesize
+    Employment in Pennsylvania fell by $2.16$. If New Jersey had followed the same path,
+    it would have ended at $20.44 - 2.16 = 18.28$. It ended at $21.03$. The gap of $2.75$
+    jobs per restaurant is the estimated effect of the higher minimum wage.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{The difference-in-differences estimator}
+  \begin{block}{Rule}
+    \[
+      \boxed{\;\hat\tau_{\text{DiD}}
+        = \big(\bar Y_{\text{treated, after}} - \bar Y_{\text{treated, before}}\big)
+        - \big(\bar Y_{\text{control, after}} - \bar Y_{\text{control, before}}\big)\;}
+    \]
+  \end{block}
+  \begin{readme}[How to read the formula]
+    \footnotesize
+    The first bracket is the change in the treated group. It contains the effect of the
+    policy and everything else that changed over time. The second bracket is the change
+    in the control group. It contains only what changed over time, because the control
+    group was never treated. The subtraction leaves the effect.
+  \end{readme}
+  \begin{numexample}[Card and Krueger (1994)]
+    \footnotesize
+    $\hat\tau_{\text{DiD}} = (21.03 - 20.44) - (21.17 - 23.33) = 0.59 - (-2.16) = 2.75$
+    jobs per restaurant.
+  \end{numexample}
+\end{frame}
+
+\begin{frame}{Why the subtraction works}
+  \footnotesize
+  Suppose that the mean outcome without the policy is a group level plus a time effect.
+  The policy adds $\tau$ in the treated group after the start.
+  \begin{center}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    & \textbf{before} & \textbf{after} & \textbf{change over time} \\
+    \midrule
+    treated group & $\alpha_T + \lambda_0$ & $\alpha_T + \lambda_1 + \tau$ & $\lambda_1 - \lambda_0 + \tau$ \\
+    control group & $\alpha_C + \lambda_0$ & $\alpha_C + \lambda_1$ & $\lambda_1 - \lambda_0$ \\
+    \midrule
+    difference between the groups & $\alpha_T - \alpha_C$ & $\alpha_T - \alpha_C + \tau$ & $\tau$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{columns}[T]
+    \begin{column}{0.485\textwidth}
+      \begin{block}{What each simple comparison contains}
+        Before and after, treated group: $\tau + (\lambda_1 - \lambda_0)$. \\
+        Treated against control, after: $\tau + (\alpha_T - \alpha_C)$.
+      \end{block}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{takeaway}[What the DiD removes]
+        The permanent gap $\alpha_T - \alpha_C$ and the common change
+        $\lambda_1 - \lambda_0$ both cancel. Neither of them has to be measured.
+      \end{takeaway}
+    \end{column}
+  \end{columns}
+  \par\smallskip
+  The table assumes that both groups share the same time effect. This assumption is
+  called \textbf{parallel trends}. Section 3 examines it.
+\end{frame}
+
+\begin{frame}{A running example in which we know the truth}
+  \footnotesize
+  We simulate 40 states from 2010 to 2019. In 2015, 20 states start to subsidise
+  apprenticeships. The outcome is the youth employment rate in per cent. The subsidy
+  raises it by \textbf{2.0 points}. This true effect is built into the simulation.
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.47\textheight,keepaspectratio]{cha15_panel_means.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    The states with the subsidy start about $3.3$ points higher. Both groups share the
+    ups and downs of each year. From 2015 the gap widens to about $5.1$ points.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: four cell means and one subtraction}
+\begin{lstlisting}
+df = make_panel(np.random.default_rng(2024))   # 40 states x 10 years
+cells = df.groupby(["treat", "post"])["y"].mean().unstack()
+print(cells.round(2))
+
+did = ((cells.loc[1, 1] - cells.loc[1, 0])      # change, treated
+       - (cells.loc[0, 1] - cells.loc[0, 0]))   # change, control
+print(f"DiD = {did:.2f}")
+\end{lstlisting}
+\begin{lstlisting}[style=Out]
+post       0      1
+treat
+0      50.37  52.48
+1      53.71  57.56
+DiD = 1.74
+\end{lstlisting}
+  \begin{readme}[Reading the output]
+    \footnotesize
+    The column \texttt{treat} marks the 20 states with the subsidy, and \texttt{post}
+    marks the years from 2015. The function \texttt{make\_panel} builds the simulated
+    data with \texttt{numpy} and \texttt{pandas}. It is defined in the lab notebook.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Three comparisons and the true effect}
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.54\textheight,keepaspectratio]{cha15_three_estimators.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    \footnotesize
+    The before-and-after comparison gives $3.86$, because it includes the common rise of
+    $2.12$. The comparison of the two groups after 2015 gives $5.08$, because it includes
+    the permanent gap of $3.34$. The DiD estimate is $1.74$. It differs from the true
+    $2.0$ only by sampling error.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Exercise A15.1 --- Three estimates from one table [Math]}
+  \begin{exercise}
+    Use the means of Card and Krueger (1994, Table 3), in FTE jobs per restaurant.
+    \begin{center}
+    \vspace{-1mm}
+    \begin{tabular}{@{}lcc@{}}
+      \toprule
+      & \textbf{before the rise} & \textbf{after the rise} \\
+      \midrule
+      New Jersey (minimum wage rises) & $20.44$ & $21.03$ \\
+      Pennsylvania (no change) & $23.33$ & $21.17$ \\
+      \bottomrule
+    \end{tabular}
+    \end{center}
+    \begin{enumerate}
+      \item Compute the before-and-after estimate for New Jersey.
+      \item Compute the difference between the two states after the rise.
+      \item Compute the DiD estimate. Which level does it assume for New Jersey without
+            the rise?
+      \item The published estimate is $2.76$ with a standard error of $1.36$. Compute an
+            approximate 95\% confidence interval.
+      \item Theory predicts fewer jobs after the rise. What do your results say?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A15.1}
+  \begin{solutionbox}
+    \textbf{Part 1.} $21.03 - 20.44 = +0.59$ jobs per restaurant.
+    \par\smallskip
+    \textbf{Part 2.} $21.03 - 21.17 = -0.14$ jobs per restaurant.
+    \par\smallskip
+    \textbf{Part 3.} $0.59 - (21.17 - 23.33) = 0.59 + 2.16 = \mathbf{2.75}$. The estimate
+    assumes that New Jersey would have fallen by $2.16$ as Pennsylvania did, to
+    $20.44 - 2.16 = 18.28$.
+    \par\smallskip
+    \textbf{Part 4.} $2.76 \pm 1.96 \times 1.36 = 2.76 \pm 2.67$, which gives
+    $[0.09,\; 5.43]$.
+    \par\smallskip
+    \textbf{Part 5.} None of the three estimates shows a loss of jobs. The first is
+    small and positive, the second is close to zero, and the DiD is positive. The interval
+    is wide and its lower end is just above zero. The data are hard to reconcile with a
+    large fall in employment, and they leave the size of any gain uncertain.
+  \end{solutionbox}
+  \begin{mistake}
+    Reading $2.75$ as ``New Jersey gained $2.75$ jobs per restaurant''. New Jersey gained
+    $0.59$. The rest of the estimate comes from the fall in Pennsylvania, which the
+    design uses as the path that New Jersey would have taken.
+  \end{mistake}
+\end{frame}
+
+% ============================================================
+\section{DiD as a Regression}
+% ============================================================
+
+\begin{frame}{The same estimate from one regression}
+  \footnotesize
+  Use one row per state and year, with two dummy variables. $\Treat_i$ is 1 for states
+  of the treated group in every year. $\Post_t$ is 1 for every state in the years after
+  the start.
+  \begin{block}{Regression DiD}
+    \[
+      Y_{it} = \alpha + \beta\,\Treat_i + \gamma\,\Post_t
+               + \tau\,(\Treat_i \times \Post_t) + \varepsilon_{it}
+    \]
+  \end{block}
+  \begin{readme}[How to read the equation]
+    The product $\Treat_i \times \Post_t$ is 1 only for treated states after the start.
+    Its coefficient $\tau$ is the DiD estimate. With two groups and two periods the
+    regression returns exactly the number that the four means give.
+  \end{readme}
+  \begin{block}{What the regression adds to the subtraction}
+    \begin{itemize}
+      \item A standard error and a confidence interval for $\hat\tau$.
+      \item Room for covariates that change over time.
+      \item A form that extends to many groups and many periods (section 4).
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Each coefficient is a difference of cell means}
+  \footnotesize
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[x=10mm, y=8.2mm, font=\footnotesize]
+        \draw[gray!60] (0,0) -- (6.2,0);
+        \node[below] at (1,0) {before};
+        \node[below] at (5,0) {after};
+        % control group
+        \draw[gray, line width=1.2pt] (1,1.0) -- (5,2.0);
+        \fill[gray] (1,1.0) circle (2pt) (5,2.0) circle (2pt);
+        % treated group and its path without treatment
+        \draw[accent, line width=1.2pt] (1,2.6) -- (5,4.9);
+        \draw[accent!45, line width=1.2pt, dashed] (1,2.6) -- (5,3.6);
+        \fill[accent] (1,2.6) circle (2pt) (5,4.9) circle (2pt);
+        \fill[accent!45] (5,3.6) circle (2pt);
+        % reference line for gamma
+        \draw[gray, thin, dotted] (1,1.0) -- (5,1.0);
+        \node[left] at (0.95,1.0) {$\alpha$};
+        \draw[decorate, decoration={brace, mirror, amplitude=3pt}] (0.8,2.6) -- (0.8,1.15)
+          node[midway, left=3pt] {$\beta$};
+        \draw[decorate, decoration={brace, amplitude=3pt}] (5.2,2.0) -- (5.2,1.0)
+          node[midway, right=3pt] {$\gamma$};
+        \draw[decorate, decoration={brace, amplitude=3pt}, orange!80!black] (5.2,4.9) -- (5.2,3.6)
+          node[midway, right=3pt] {$\boldsymbol{\tau}$};
+        \node[gray, anchor=south east] at (2.5,1.42) {control};
+        \node[accent, anchor=south east] at (3.2,3.95) {treated};
+        \node[accent!70, anchor=north west, align=left, font=\scriptsize] at (2.9,3.02)
+          {treated group\\without the policy};
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{center}
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        & \textbf{before} & \textbf{after} \\
+        \midrule
+        control & $\alpha$ & $\alpha + \gamma$ \\
+        treated & $\alpha + \beta$ & $\alpha + \beta + \gamma + \tau$ \\
+        \bottomrule
+      \end{tabular}
+      \end{center}
+      \begin{numexample}[The running example]
+        $\hat\alpha = 50.37$: control states before 2015. \\
+        $\hat\beta = 3.34$: gap between the groups before. \\
+        $\hat\gamma = 2.12$: change in the control states. \\
+        $\hat\tau = 1.74$: the DiD estimate.
+      \end{numexample}
+    \end{column}
+  \end{columns}
+  \par\smallskip
+  \begin{takeaway}[What the figure shows]
+    The dashed line gives the treated group the change $\gamma$ of the control group.
+    The coefficient $\tau$ is the distance from this line to the observed mean.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: the regression with an interaction}
+\begin{lstlisting}
+import statsmodels.formula.api as smf
+cl = dict(cov_type="cluster", cov_kwds={"groups": df["state"]})
+
+m = smf.ols("y ~ treat * post", data=df).fit(**cl)
+print(pd.DataFrame({"coef": m.params, "se": m.bse}).round(3))
+print(m.conf_int().loc["treat:post"].round(2).tolist())
+\end{lstlisting}
+\begin{lstlisting}[style=Out]
+              coef     se
+Intercept   50.366  0.535
+treat        3.342  0.901
+post         2.118  0.217
+treat:post   1.738  0.334
+[1.08, 2.39]
+\end{lstlisting}
+  \begin{readme}[Reading the code]
+    \footnotesize
+    \texttt{treat * post} stands for \texttt{treat + post + treat:post}, and the row
+    \texttt{treat:post} is $\hat\tau$. The dictionary \texttt{cl} requests standard errors
+    clustered by state (module A13). Every later regression reuses it.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Reading the regression output}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \begin{center}
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        & \textbf{coefficient} & \textbf{std.\ error} \\
+        \midrule
+        intercept ($\hat\alpha$) & $50.37$ & $0.54$ \\
+        \texttt{treat} ($\hat\beta$) & $3.34$ & $0.90$ \\
+        \texttt{post} ($\hat\gamma$) & $2.12$ & $0.22$ \\
+        \texttt{treat:post} ($\hat\tau$) & $\mathbf{1.74}$ & $0.33$ \\
+        \bottomrule
+      \end{tabular}
+      \end{center}
+      \begin{readme}[Reading the table]
+        The subsidy raised the youth employment rate by an estimated $1.74$ points. The
+        95\% interval runs from $1.08$ to $2.39$. It contains the true effect of $2.0$.
+      \end{readme}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{What the other rows mean}
+        \begin{itemize}
+          \item \texttt{treat}: treated states were $3.34$ points higher before the
+                subsidy existed. This row describes the groups.
+          \item \texttt{post}: the control states gained $2.12$ points after 2015. This
+                row describes the period.
+        \end{itemize}
+      \end{block}
+      \begin{mistake}
+        Reporting the coefficient of \texttt{treat} or of \texttt{post} as the effect of
+        the policy. Only the interaction measures the effect.
+      \end{mistake}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Exercise A15.2 --- From a regression table back to four means [Math]}
+  \begin{exercise}
+    In 2022 some cities built protected bike lanes. A researcher counts cyclists per hour
+    at fixed stations in cities with new lanes ($\Treat = 1$) and in cities without, in
+    2021 and in 2023 ($\Post = 1$). The fitted regression is
+    \[
+      \hat Y = 42.0 - 1.5\,\Treat + 6.5\,\Post + 3.2\,(\Treat \times \Post),
+    \]
+    and the standard error of the interaction is $0.9$, clustered by city.
+    \begin{enumerate}
+      \item Rebuild the four cell means from the coefficients.
+      \item Compute the before-and-after change in the cities with new lanes. Compute the
+            gap between the two groups in 2023. Write each as a sum of coefficients.
+      \item Give the DiD estimate and an approximate 95\% confidence interval.
+      \item Suppose that every count in every city and year had been 5 higher. Which
+            coefficients would change?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A15.2}
+  \begin{solutionbox}
+    \textbf{Part 1.}
+    \begin{center}
+    \begin{tabular}{@{}lcc@{}}
+      \toprule
+      & \textbf{2021} & \textbf{2023} \\
+      \midrule
+      cities without new lanes & $42.0$ & $42.0 + 6.5 = 48.5$ \\
+      cities with new lanes & $42.0 - 1.5 = 40.5$ & $42.0 - 1.5 + 6.5 + 3.2 = 50.2$ \\
+      \bottomrule
+    \end{tabular}
+    \end{center}
+    \textbf{Part 2.} Before and after: $50.2 - 40.5 = 9.7 = \hat\gamma + \hat\tau$. Gap in
+    2023: $50.2 - 48.5 = 1.7 = \hat\beta + \hat\tau$. Each simple comparison adds one
+    unwanted coefficient to $\hat\tau$.
+    \par\smallskip
+    \textbf{Part 3.} $\hat\tau = 3.2$ cyclists per hour. Check with the means:
+    $(50.2 - 40.5) - (48.5 - 42.0) = 9.7 - 6.5 = 3.2$. Interval:
+    $3.2 \pm 1.96 \times 0.9 = [1.44,\; 4.96]$.
+    \par\smallskip
+    \textbf{Part 4.} Only the intercept changes, from $42.0$ to $47.0$. The other three
+    coefficients are differences of means, and a constant cancels in every difference.
+  \end{solutionbox}
+\end{frame}
+
+% ============================================================
+\section{Parallel Trends}
+% ============================================================
+
+\begin{frame}{The assumption behind every DiD estimate}
+  \footnotesize
+  \begin{block}{Parallel trends}
+    Without the policy, the mean outcome of the treated group would have changed by the
+    same amount as the mean outcome of the control group.
+    \[
+      E\big[\,Y_{i,\text{after}}(0) - Y_{i,\text{before}}(0) \mid \Treat_i = 1\,\big]
+      \;=\;
+      E\big[\,Y_{i,\text{after}}(0) - Y_{i,\text{before}}(0) \mid \Treat_i = 0\,\big]
+    \]
+  \end{block}
+  \begin{readme}[How to read the formula]
+    Both sides are changes in $Y(0)$, the outcome without treatment. The right side can
+    be estimated, because the control group is never treated. The left side contains
+    $Y_{i,\text{after}}(0)$ for treated units, and nobody observes that. Parallel trends
+    is therefore an assumption. Data can support it, but they cannot prove it.
+  \end{readme}
+  \begin{takeaway}[What the assumption buys]
+    Under parallel trends, the DiD estimate measures the average effect of the policy on
+    the treated units, the ATT. The appendix gives the derivation in four lines.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{What parallel trends allows and what it rules out}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.485\textwidth}
+      \begin{block}{Allowed}
+        \begin{itemize}
+          \item The two groups differ in their level. Treated states may be richer or
+                larger.
+          \item A shock hits both groups in the same way, for example a national
+                recession.
+          \item Units choose treatment because of characteristics that stay constant
+                over time.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{alertblock}{Ruled out}
+        \begin{itemize}
+          \item The two groups were already on different trends before the policy.
+          \item A shock hits only one group in the period in which the policy starts.
+          \item Units choose treatment because their outcome has just changed.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \par\medskip
+  \begin{readme}[Comparison with a randomised experiment]
+    Randomisation makes the two groups comparable in levels (module A1). DiD asks for
+    less. The groups may differ in levels, as long as their changes over time would have
+    been the same.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{The event study: one estimate for every year}
+  \footnotesize
+  The DiD estimate is one number for the whole period after the start. An
+  \textbf{event study} replaces it with one coefficient for every year. Let
+  $k = t - 2015$ count the years since the start.
+  \begin{block}{Event-study regression}
+    \[
+      Y_{it} = \alpha_i + \lambda_t
+        + \sum_{k \neq -1} \tau_k \,\big(\Treat_i \times \mathbf{1}\{t - 2015 = k\}\big)
+        + \varepsilon_{it}
+    \]
+  \end{block}
+  \begin{readme}[How to read the equation]
+    \begin{itemize}
+      \item $\alpha_i$ and $\lambda_t$ stand for one dummy per state and one dummy per
+            year. Section 4 explains them.
+      \item Each $\tau_k$ is the gap between treated and control states in year $k$,
+            measured against their gap in the reference year $k = -1$.
+      \item The coefficients for $k < 0$ are called \textbf{leads}. The policy does not
+            exist yet, so they should be close to zero if the groups moved in parallel.
+      \item The coefficients for $k \geq 0$ are called \textbf{lags}. They show how the
+            effect develops over time.
+    \end{itemize}
+  \end{readme}
+\end{frame}
+
+\begin{frame}{The event study for the running example}
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.54\textheight,keepaspectratio]{cha15_event_study.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    \footnotesize
+    The four leads lie between $-0.16$ and $0.55$, and every interval contains zero. In
+    2015 the estimates jump. The five lags lie between $1.27$ and $2.20$, and every
+    interval contains the true effect of $2.0$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: the event-study regression}
+\begin{lstlisting}
+names = []
+for k in range(-5, 5):
+    if k == -1:
+        continue                         # 2014 is the reference year
+    name = f"lead{-k}" if k < 0 else f"lag{k}"
+    df[name] = ((df.year - 2015 == k) & (df.treat == 1)).astype(int)
+    names.append(name)
+
+f = "y ~ " + " + ".join(names) + " + C(state) + C(year)"
+es = smf.ols(f, data=df).fit(**cl)       # clustered by state
+print(pd.DataFrame({"coef": es.params[names],
+                    "se": es.bse[names]}).round(2).T)
+\end{lstlisting}
+\begin{lstlisting}[style=Out]
+      lead5  lead4  lead3  lead2  lag0  lag1  lag2  lag3  lag4
+coef   0.12   0.55  -0.16   0.18  2.09  2.20  1.93  1.27  1.89
+se     0.51   0.45   0.48   0.29  0.33  0.36  0.44  0.51  0.53
+\end{lstlisting}
+  {\footnotesize The loop builds nine dummies, one for each year except 2014.
+  \texttt{C(state)} and \texttt{C(year)} add the state and year dummies. The plot on the
+  previous slide shows each coefficient $\pm\,1.96$ standard errors.\par}
+\end{frame}
+
+\begin{frame}{The same two plots when parallel trends fails}
+  \begin{center}
+    \includegraphics[width=0.92\textwidth,height=0.49\textheight,keepaspectratio]{cha15_pretrend_fail.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    \footnotesize
+    In this second simulation the subsidy has \textbf{no effect}. The treated states gain
+    $0.4$ points per year on the others throughout. We chose this trend so that the DiD
+    estimate is again $1.74$ (standard error $0.33$). The event study reveals the problem.
+    Its estimates rise steadily from $-1.48$ to $1.89$, with no break in 2015.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Four common threats to parallel trends}
+  \footnotesize
+  \begin{center}
+  \begin{tabular}{@{}L{3.2cm}L{5.7cm}L{4.6cm}@{}}
+    \toprule
+    \textbf{Threat} & \textbf{What happens} & \textbf{Where it shows} \\
+    \midrule
+    Dip before treatment (Ashenfelter 1978)
+      & Units enter a programme after a bad spell. Their outcome would have recovered
+        without the programme.
+      & The treated group falls shortly before the start. \\[2pt]
+    Anticipation
+      & Units react when the policy is announced, before it starts.
+      & The leads close to the start differ from zero. \\[2pt]
+    Another event at the same time
+      & A second policy or a local shock hits one group in the same period.
+      & In no plot. It takes knowledge of the setting. \\[2pt]
+    Changing composition
+      & The members of a group change, for example through migration or through firm
+        entry and exit.
+      & Group sizes or characteristics shift over time. \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{mistake}
+    Choosing the control group after looking at the outcome after the start. Fix the
+    control group with arguments about the setting and with data from before the start.
+  \end{mistake}
+\end{frame}
+
+\begin{frame}{What flat pre-trends can and cannot show}
+  \footnotesize
+  \begin{readme}[What the leads tell us]
+    Leads close to zero show that the two groups moved in parallel \emph{before} the
+    policy. Parallel trends is a statement about the period \emph{after} the start. Flat
+    leads make it more plausible. They do not prove it.
+  \end{readme}
+  \begin{columns}[T]
+    \begin{column}{0.485\textwidth}
+      \begin{block}{Three limits of the check}
+        \begin{itemize}
+          \item A test of the leads can miss a trend when the sample is small. Roth
+                (2022) shows how often this happens (appendix).
+          \item A shock that arrives together with the policy leaves no trace before
+                the start.
+          \item Trends that are parallel in levels are not parallel in logarithms
+                (appendix).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{block}{Good practice}
+        \begin{itemize}
+          \item Show the event-study plot with its intervals in every DiD analysis.
+          \item Explain in terms of the setting why the control group is a fair
+                comparison.
+          \item Repeat the analysis with another control group or another time window,
+                and report the result.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Exercise A15.3 --- Is parallel trends plausible? [Concept]}
+  \begin{exercise}
+    Three studies use DiD. For each one, say whether parallel trends is plausible. Name
+    the problem and, where you can, the direction of the bias.
+    \begin{enumerate}
+      \item \textbf{Training.} Workers enrol in a training programme after their earnings
+            have fallen. The study compares their earnings in the year before enrolment
+            and two years later with the earnings of workers who never enrolled.
+      \item \textbf{Sugar tax.} A region announces a tax on sugary drinks one year before
+            it starts. In the months before the start, shops run promotions and customers
+            stock up. The study uses the last quarter before the start as the ``before''
+            period and the first quarter after it as the ``after'' period.
+      \item \textbf{Teacher pay.} A state raises teacher pay in 2018. In the six years
+            before, its test scores moved in step with those of the neighbouring states,
+            and all leads of the event study are close to zero. In 2018 the state also
+            reduced class sizes.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A15.3}
+  \begin{solutionbox}
+    \textbf{Part 1. Not plausible.} This is the dip before treatment (Ashenfelter 1978).
+    Part of the fall in earnings is temporary, so earnings would have recovered without
+    training. The control group has no such recovery. DiD counts the recovery as an
+    effect, and the estimate is too large. An earlier base year reduces the problem.
+    \par\smallskip
+    \textbf{Part 2. Not plausible for this base period.} Customers react before the tax
+    starts. Purchases are unusually high in the last quarter before the start, and
+    unusually low in the first quarter after it, because households use up their stock.
+    DiD overstates the fall in consumption. It is better to date the treatment at the
+    announcement, or to leave out the quarters around the start.
+    \par\smallskip
+    \textbf{Part 3. The pre-trends are fine, and the design is still in doubt.} Six
+    parallel years support the assumption. The smaller classes arrive in the same year
+    and only in the treated state. DiD estimates the joint effect of both reforms.
+  \end{solutionbox}
+  \begin{mistake}
+    Treating a flat pre-trend plot as proof. It rules out different trends before the
+    start. It says nothing about a second event in the year of the policy.
+  \end{mistake}
+\end{frame}
+
+% ============================================================
+\section{Fixed Effects}
+% ============================================================
+
+\begin{frame}{Panel data: the same units, observed repeatedly}
+  \footnotesize
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[x=6.0mm, y=5.0mm, font=\scriptsize]
+        \foreach \u in {1,...,6} {
+          \foreach \t in {1,...,10} {
+            \pgfmathtruncatemacro{\on}{(\u<4 && \t>5) ? 1 : 0}
+            \ifnum\on=1
+              \fill[accent!65] (\t, -\u) rectangle ++(0.9, 0.82);
+            \else
+              \fill[gray!16] (\t, -\u) rectangle ++(0.9, 0.82);
+            \fi
+          }
+        }
+        \foreach \t/\y in {1/2010, 3/2012, 5/2014, 7/2016, 9/2018}
+          \node[above, inner sep=1.5pt] at (\t+0.45, -0.1) {\y};
+        \foreach \u/\l in {1/state 1, 2/state 2, 3/state 3, 4/state 21, 5/state 22, 6/state 23}
+          \node[left, inner sep=2pt] at (1, -\u+0.41) {\l};
+        \draw[decorate, decoration={brace, amplitude=3pt}] (11.1, -0.2) -- (11.1, -3.0)
+          node[midway, right=3pt, align=left] {treated\\states};
+        \draw[decorate, decoration={brace, amplitude=3pt}] (11.1, -3.2) -- (11.1, -6.0)
+          node[midway, right=3pt, align=left] {control\\states};
+        \draw[accent, thick] (5.95, 0.9) -- (5.95, -6.15);
+        \node[accent, above] at (5.95, 0.85) {the subsidy starts in 2015};
+        \fill[accent!65] (1, -7.5) rectangle ++(0.9, 0.82);
+        \node[right] at (2, -7.1) {$D_{it} = 1$};
+        \fill[gray!16] (5, -7.5) rectangle ++(0.9, 0.82);
+        \node[right] at (6, -7.1) {$D_{it} = 0$};
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Three terms}
+        \begin{itemize}
+          \item \textbf{Panel data}: the same units are observed in several periods.
+                One cell of the grid is one row of the data.
+          \item \textbf{Balanced panel}: every unit is observed in every period.
+          \item \textbf{Repeated cross-sections}: each period has a new sample from
+                each group. DiD with group means still works.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \par\smallskip
+  \begin{takeaway}[The running example as a grid]
+    40 states and 10 years give a balanced panel of 400 rows. The treatment $D_{it}$ is 1
+    in 100 of them: 20 states in the 5 years from 2015.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{The two-way fixed-effects model}
+  \footnotesize
+  \begin{block}{Two-way fixed effects (TWFE): unit effects and time effects}
+    \[
+      Y_{it} = \alpha_i + \lambda_t + \tau\,D_{it} + \varepsilon_{it}
+    \]
+  \end{block}
+  \begin{columns}[T]
+    \begin{column}{0.485\textwidth}
+      \begin{readme}[The unit effect $\alpha_i$]
+        One intercept for every unit. It absorbs everything about a state that stays
+        constant over time, for example its location and its industries. These
+        characteristics need not be measured.
+      \end{readme}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{readme}[The time effect $\lambda_t$]
+        One intercept for every period. It absorbs everything that hits all states in
+        the same year, for example the business cycle or a national reform.
+      \end{readme}
+    \end{column}
+  \end{columns}
+  \par\smallskip
+  \begin{takeaway}[The link to the regression DiD]
+    The unit effects replace the dummy $\Treat_i$, and the time effects replace the dummy
+    $\Post_t$. With two groups and one starting date, $D_{it} = \Treat_i \times \Post_t$,
+    and the coefficient $\hat\tau$ is exactly the DiD estimate. In the running example
+    both are $1.738$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Why unit effects matter: police and crime}
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.54\textheight,keepaspectratio]{cha15_fixed_effects.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    \footnotesize
+    In this simulation one more officer lowers crime by $1.2$ in every city. Cities with
+    much crime employ more police, so the line through all 80 points has a slope of
+    $+2.56$. The lines within the cities have a slope of $-1.31$. City effects remove the
+    permanent differences between the cities and recover the sign of the effect.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{The within transformation}
+  \footnotesize
+  \begin{center}
+  \begin{tikzpicture}[font=\footnotesize, node distance=6mm,
+      box/.style={draw, rounded corners=2pt, minimum height=11mm, text width=25mm, align=center}]
+    \node[box, fill=gray!12] (raw) {raw panel\\$Y_{it}$ and $D_{it}$};
+    \node[box, fill=accent!16, right=of raw] (unit) {subtract the mean of each unit};
+    \node[box, fill=accent!16, right=of unit] (time) {subtract the mean of each period};
+    \node[box, fill=green!14, right=of time] (ols) {regress $\tilde Y_{it}$ on $\tilde D_{it}$};
+    \draw[-{Latex}] (raw) -- (unit);
+    \draw[-{Latex}] (unit) -- (time);
+    \draw[-{Latex}] (time) -- (ols);
+    \node[below=1.2mm of unit, font=\scriptsize, text width=29mm, align=center]
+      {removes $\alpha_i$: permanent differences between units};
+    \node[below=1.2mm of time, font=\scriptsize, text width=29mm, align=center]
+      {removes $\lambda_t$: shocks common to all units};
+    \node[below=1.2mm of ols, font=\scriptsize, text width=29mm, align=center]
+      {the slope is $\hat\tau$};
+  \end{tikzpicture}
+  \end{center}
+  \begin{block}{The formula for a balanced panel}
+    \[
+      \tilde Y_{it} = Y_{it} - \bar Y_{i\cdot} - \bar Y_{\cdot t} + \bar Y_{\cdot\cdot},
+      \qquad
+      \hat\tau = \frac{\sum_{i,t} \tilde D_{it}\,\tilde Y_{it}}{\sum_{i,t} \tilde D_{it}^{\,2}}
+    \]
+    $\bar Y_{i\cdot}$ is the mean of unit $i$, $\bar Y_{\cdot t}$ the mean of period $t$,
+    $\bar Y_{\cdot\cdot}$ the overall mean. $\tilde D_{it}$ is built in the same way.
+  \end{block}
+  \begin{readme}[The link to module A13]
+    This is regression anatomy. Regress $Y$ and $D$ on all unit and period dummies, and
+    then regress residuals on residuals. In a balanced panel the residuals are the
+    demeaned values, so both routes give the same $\hat\tau$.
+  \end{readme}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: two-way fixed effects in two ways}
+\begin{lstlisting}
+f = "y ~ did + C(state) + C(year)"         # did = treat * post
+fe = smf.ols(f, data=df).fit(**cl)
+def within(s):                             # remove state and year means
+    return (s - s.groupby(df.state).transform("mean")
+              - s.groupby(df.year).transform("mean") + s.mean())
+
+y_w, d_w = within(df.y), within(df.did)
+tau = (d_w * y_w).sum() / (d_w ** 2).sum()
+print(f"dummies {fe.params['did']:.3f} | by hand {tau:.3f}")
+\end{lstlisting}
+\begin{lstlisting}[style=Out]
+dummies 1.738 | by hand 1.738
+\end{lstlisting}
+  \begin{readme}[Reading the code]
+    \footnotesize
+    The first fit estimates a dummy for every state and every year next to $\hat\tau$.
+    The second route needs no dummies. Both give $1.738$, the DiD estimate of section 1.
+    Programs for large panels use the second route, because it stays fast.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{What fixed effects do not fix}
+  \footnotesize
+  \begin{center}
+  \begin{tabular}{@{}L{4.3cm}L{9.3cm}@{}}
+    \toprule
+    \textbf{Problem} & \textbf{Why fixed effects do not help} \\
+    \midrule
+    Confounders that change over time
+      & A new mayor hires police and also reforms social policy. The unit effect removes
+        only what is constant within a city. \\[2pt]
+    Reverse causality
+      & Crime rises, and the city hires police in response. The timing of the change
+        within a city is then itself caused by the outcome. \\[2pt]
+    Variables that never change
+      & A coastal city is coastal in every year. After demeaning, such a variable is
+        zero everywhere, and its coefficient cannot be estimated. \\[2pt]
+    Measurement error
+      & Demeaning removes much of the true variation in a slowly changing variable, and
+        the noise stays. The estimate moves closer to zero. \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{takeaway}[What the unit effects do achieve]
+    Fixed effects remove every confounder that is constant within a unit, including the
+    ones that nobody measured. Everything that varies within a unit over time still needs
+    an argument.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Exercise A15.4 --- Fixed effects by hand [Math]}
+  \begin{exercise}
+    Two shops report their price $x$ in euros and their sales $y$ in units for three
+    months.
+    \begin{center}
+    \begin{tabular}{@{}lcccccc@{}}
+      \toprule
+      & \multicolumn{3}{c}{\textbf{shop A}} & \multicolumn{3}{c}{\textbf{shop B}} \\
+      \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+      month & 1 & 2 & 3 & 1 & 2 & 3 \\
+      \midrule
+      price $x$ & $10$ & $11$ & $12$ & $14$ & $15$ & $16$ \\
+      sales $y$ & $50$ & $46$ & $42$ & $70$ & $66$ & $62$ \\
+      \bottomrule
+    \end{tabular}
+    \end{center}
+    \begin{enumerate}
+      \item Compute the mean of $x$ and of $y$ for each shop.
+      \item Subtract the shop means from every observation.
+      \item Compute the within slope
+            $\hat\tau = \sum \tilde x\,\tilde y \,/ \sum \tilde x^{2}$ from the six demeaned
+            pairs.
+      \item A regression of $y$ on $x$ that pools all six rows has a slope of $+3.71$.
+            Explain why its sign differs from your answer in part 3.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A15.4}
+  \begin{solutionbox}
+    \textbf{Part 1.} Shop A: $\bar x = 11$, $\bar y = 46$. Shop B: $\bar x = 15$,
+    $\bar y = 66$.
+    \par\smallskip
+    \textbf{Part 2.} In both shops the demeaned prices are $-1,\, 0,\, 1$ and the demeaned
+    sales are $4,\, 0,\, -4$.
+    \par\smallskip
+    \textbf{Part 3.} $\sum \tilde x\,\tilde y = 2 \times \big[(-1)(4) + 0 + (1)(-4)\big] = -16$
+    and $\sum \tilde x^{2} = 2 \times (1 + 0 + 1) = 4$. The within slope is
+    $-16 / 4 = \mathbf{-4}$. Within a shop, one euro more goes with four units less.
+    \par\smallskip
+    \textbf{Part 4.} Shop B charges more and still sells more in every month. Something
+    permanent, for example a better location, raises both its price and its sales. The
+    pooled regression compares the two shops with each other and reads this permanent
+    difference as an effect of the price. Check: the overall means are $\bar x = 13$ and
+    $\bar y = 56$, so $\sum (x - 13)(y - 56) = 104$ and $\sum (x - 13)^2 = 28$, and
+    $104 / 28 = 3.71$.
+  \end{solutionbox}
+  \begin{mistake}
+    Concluding that the within slope is the causal effect of the price. Shop effects
+    remove the location. A promotion in month 1 that changed both price and sales would
+    still bias the within slope.
+  \end{mistake}
+\end{frame}
+
+% ============================================================
+\section[Standard Errors]{Standard Errors in Panels}
+% ============================================================
+
+\begin{frame}{Why 400 rows are not 400 independent observations}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.485\textwidth}
+      \begin{block}{Two facts about a state panel}
+        \begin{itemize}
+          \item The errors of one state are correlated over time. A state that is above
+                its usual level this year tends to stay above it.
+          \item The treatment is persistent. Once the policy is on in a state, it stays
+                on.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{alertblock}{The consequence}
+        The conventional formula for standard errors treats all 400 errors as
+        independent. It counts more information than the data contain. The standard
+        errors are too small, and too many results look significant.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \begin{readme}[Reminder from module A13]
+    Take a regressor that is constant within groups of size $n$, and errors with
+    correlation $\rho$ within a group. The conventional standard error must then be
+    multiplied by $\sqrt{1 + (n - 1)\rho}$. MHE calls this square root the Moulton factor.
+  \end{readme}
+  \begin{numexample}[A calculation with assumed values]
+    With $n = 10$ and $\rho = 0.5$ the factor is $\sqrt{1 + 9 \times 0.5} = \sqrt{5.5}
+    = 2.35$. A $t$ statistic of $4.0$ becomes $4.0 / 2.35 = 1.70$.
+  \end{numexample}
+\end{frame}
+
+\begin{frame}{Placebo laws show how large the problem is}
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.49\textheight,keepaspectratio]{cha15_placebo_laws.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    \footnotesize
+    Every panel has 40 states, 10 years and a ``law'' without any effect in 20 random
+    states. A correct test rejects in 5\% of the panels. With a year-to-year correlation of
+    $0.8$, conventional standard errors reject in 31\% and clustered ones in 6\%. On wage
+    data of US states, Bertrand, Duflo and Mullainathan (2004) found ``significant''
+    effects for up to 45\% of placebo laws.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}[fragile]{The rule, and how to apply it in Python}
+  \begin{block}{Rule}
+    \footnotesize
+    Cluster the standard errors at the level at which the treatment is assigned. The
+    subsidy is assigned to states, so we cluster by state.
+  \end{block}
+\begin{lstlisting}
+f = "y ~ did + C(state) + C(year)"
+conv = smf.ols(f, data=df).fit()            # conventional
+clus = smf.ols(f, data=df).fit(**cl)       # clustered by state
+for name, m in [("conventional", conv), ("clustered", clus)]:
+    print(f"{name:<13} se {m.bse['did']:.3f}  t {m.tvalues['did']:.1f}")
+\end{lstlisting}
+\begin{lstlisting}[style=Out]
+conventional  se 0.197  t 8.8
+clustered     se 0.355  t 4.9
+\end{lstlisting}
+  \begin{takeaway}[Reading the output]
+    \footnotesize
+    Both fits give the estimate $1.738$. The clustered standard error is
+    $0.355 / 0.197 = 1.8$ times as large as the conventional one.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Three questions before you cluster}
+  \footnotesize
+  \begin{block}{1. At which level was the treatment assigned?}
+    A state law is assigned to states, and a school programme to schools. Cluster at
+    that level, also when the rows of the data are persons or firms.
+  \end{block}
+  \begin{block}{2. How many clusters are there?}
+    Clustered standard errors are reliable when there are many clusters. MHE devotes
+    section 8.2.3, ``Fewer than 42 Clusters'', to the case with few. In the running
+    example 40 states are enough, as the placebo test of the previous slide shows. With
+    10 clusters or fewer, use the wild cluster bootstrap (appendix).
+  \end{block}
+  \begin{block}{3. The effect is less significant after clustering. Is that a problem?}
+    No. The clustered standard error describes the uncertainty correctly. An analyst who
+    picks the standard error that gives the smaller $p$-value has the problem of module
+    A7.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Exercise A15.5 --- At which level do we cluster? [Concept]}
+  \begin{exercise}
+    A new mathematics curriculum is introduced in 30 of 60 schools. A researcher has test
+    scores of $12{,}000$ pupils, from the year before and the year after the start. She
+    runs a DiD regression on the pupil data and finds $\hat\tau = 2.4$ points with a
+    conventional standard error of $0.40$.
+    \begin{enumerate}
+      \item At which level should she cluster the standard errors? Give the reason.
+      \item With the correct clustering the standard error is $1.10$. Compute the $t$
+            statistic and the approximate 95\% interval for both standard errors.
+      \item A colleague says: ``The pupil is the unit of observation, so cluster by
+            pupil.'' What is wrong with this argument?
+      \item Suppose that only 6 schools had introduced the curriculum, with 6 schools as
+            controls. What would change in your advice?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A15.5}
+  \begin{solutionbox}
+    \textbf{Part 1.} By school. The curriculum was assigned to schools. Pupils of one
+    school share teachers, classmates and local shocks, so their errors are correlated,
+    and all of them have the same treatment status.
+    \par\smallskip
+    \textbf{Part 2.} Conventional: $t = 2.4 / 0.40 = 6.0$, interval
+    $2.4 \pm 1.96 \times 0.40 = [1.62,\; 3.18]$. Clustered: $t = 2.4 / 1.10 = 2.18$,
+    interval $2.4 \pm 1.96 \times 1.10 = [0.24,\; 4.56]$. The effect is still different
+    from zero at the 5\% level, and it is far less precise than the first interval
+    suggests.
+    \par\smallskip
+    \textbf{Part 3.} The level of the data does not decide. The level of the assignment
+    does. Clustering by pupil only allows for correlation between the two scores of one
+    pupil. It still treats pupils of the same school as independent.
+    \par\smallskip
+    \textbf{Part 4.} With 12 clusters the clustered standard error is itself unreliable
+    and usually too small. She should use the wild cluster bootstrap, or average the
+    scores by school and year and state clearly how few schools carry the result.
+  \end{solutionbox}
+\end{frame}
+
+% ============================================================
+\section[Staggered Adoption]{Staggered Adoption and Synthetic Control}
+% ============================================================
+
+\begin{frame}{Staggered adoption: units start at different times}
+  \footnotesize
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[x=6.0mm, y=5.0mm, font=\scriptsize]
+        \foreach \u/\g in {1/3, 2/3, 3/8, 4/8, 5/99, 6/99} {
+          \foreach \t in {1,...,10} {
+            \pgfmathtruncatemacro{\on}{(\t>=\g) ? 1 : 0}
+            \ifnum\on=1
+              \fill[accent!65] (\t, -\u) rectangle ++(0.9, 0.82);
+            \else
+              \fill[gray!16] (\t, -\u) rectangle ++(0.9, 0.82);
+            \fi
+          }
+        }
+        \foreach \t in {1,...,10}
+          \node[above, inner sep=1.5pt] at (\t+0.45, -0.1) {\t};
+        \node[above] at (5.95, 0.75) {period};
+        \foreach \u in {1,...,6}
+          \node[left, inner sep=2pt] at (1, -\u+0.41) {unit \u};
+        \draw[decorate, decoration={brace, amplitude=3pt}] (11.1, -0.2) -- (11.1, -2.0)
+          node[midway, right=3pt, align=left] {early\\(from 3)};
+        \draw[decorate, decoration={brace, amplitude=3pt}] (11.1, -2.2) -- (11.1, -4.0)
+          node[midway, right=3pt, align=left] {late\\(from 8)};
+        \draw[decorate, decoration={brace, amplitude=3pt}] (11.1, -4.2) -- (11.1, -6.0)
+          node[midway, right=3pt, align=left] {never\\treated};
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{block}{Two terms}
+        \begin{itemize}
+          \item \textbf{Staggered adoption}: units start the treatment in different
+                periods and then stay treated.
+          \item \textbf{Cohort}: all units that start in the same period.
+        \end{itemize}
+      \end{block}
+      States pass a law in different years. A firm introduces a tool store by store.
+    \end{column}
+  \end{columns}
+  \par\smallskip
+  \begin{readme}[What the two-way fixed-effects regression does here]
+    The regression still returns one coefficient $\hat\tau$. Goodman-Bacon (2021) showed
+    that this coefficient is a weighted average of all comparisons between two groups in
+    the data. Some of these comparisons use units that are already treated as controls.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{One of these comparisons uses the wrong control group}
+  \footnotesize
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[x=7.6mm, y=3.3mm, font=\scriptsize]
+        \fill[gray!13] (2.5,0) rectangle (7.5,11.6);
+        \fill[orange!14] (7.5,0) rectangle (10.5,11.6);
+        \node[anchor=north] at (5,11.5) {``before''};
+        \node[anchor=north] at (9,11.5) {``after''};
+        \draw[gray] (0.5,0) -- (10.5,0);
+        \foreach \t in {1,...,10} \node[below, inner sep=2pt] at (\t,0) {\t};
+        \node[below] at (5.5,-1.5) {period};
+        \draw[accent, line width=1.2pt] (1,2) -- (2,2) -- (10,10);
+        \draw[orange!85!black, line width=1.2pt] (1,0.8) -- (7,0.8) -- (10,3.8);
+        \node[accent, anchor=south east, align=right] at (5.6,5.9)
+          {early adopters,\\used as controls};
+        \node[orange!85!black, anchor=south west] at (2.6,1.0)
+          {late adopters, treated here};
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{numexample}[The arithmetic of the sketch]
+        The effect grows by 1 in every treated period. \\[2pt]
+        \emph{Late adopters:} effects 1, 2, 3 in periods 8 to 10. Mean change $+2$. \\[2pt]
+        \emph{Early adopters:} mean effect 3 in periods 3 to 7, and 7 in periods 8 to 10.
+        Mean change $+4$. \\[2pt]
+        DiD: $2 - 4 = \mathbf{-2}$.
+      \end{numexample}
+    \end{column}
+  \end{columns}
+  \par\smallskip
+  \begin{takeaway}[What the sketch shows]
+    The true effect on the late adopters is $+2$. The comparison returns $-2$, because
+    the ``control'' group is still rising under its own treatment. In the simulation on
+    the next slide this comparison gives $-2.28$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{A simulation with growing effects}
+  \begin{center}
+    \includegraphics[width=0.92\textwidth,height=0.52\textheight,keepaspectratio]{cha15_staggered.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    \footnotesize
+    20 units start in period 3, 20 start in period 8, and 20 never start. Every treated
+    period adds 1 to the effect. The true average effect over all treated observations is
+    $3.82$. Two-way fixed effects give $1.82$, less than half of it. A DiD that uses only
+    units not yet treated as controls gives $3.73$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{What to do under staggered adoption}
+  \footnotesize
+  \begin{block}{The principle}
+    Estimate one DiD for every cohort and every period after its start, against units
+    that are not treated in that period. Then average these estimates.
+  \end{block}
+  \par\smallskip
+  {\centering
+  \begin{tabular}{@{}L{4.6cm}L{9.0cm}@{}}
+    \toprule
+    \textbf{Method} & \textbf{What it does} \\
+    \midrule
+    Goodman-Bacon (2021)
+      & Diagnosis: lists the comparisons inside the estimate (appendix). \\
+    Callaway and Sant'Anna (2021)
+      & One effect per cohort and period, with untreated controls. \\
+    Sun and Abraham (2021)
+      & An event study with separate coefficients for every cohort. \\
+    de Chaisemartin and D'Haultf\oe uille (2020)
+      & The negative weights in two-way fixed effects, and an estimator without them. \\
+    \bottomrule
+  \end{tabular}\par}
+  \smallskip
+  \begin{takeaway}[When the simple regression is still fine]
+    Two-way fixed effects are safe when all treated units start in the same period, as in
+    the running example, or when the effect is the same for every cohort and constant
+    over time.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Synthetic control: a control unit built from several donors}
+  \footnotesize
+  Sometimes only one unit is treated, for example one state or one country. No single
+  untreated unit resembles it closely enough to serve as the control.
+  \begin{block}{The method (Abadie and Gardeazabal 2003; Abadie, Diamond and Hainmueller 2010)}
+    \begin{itemize}
+      \item The untreated units form the \textbf{donor pool}.
+      \item Give every donor a weight. The weights are not negative and sum to one.
+      \item Choose the weights so that the weighted average of the donors follows the
+            treated unit as closely as possible \emph{before} the treatment.
+      \item After the start, the gap between the treated unit and this
+            \textbf{synthetic control} is the estimated effect.
+    \end{itemize}
+  \end{block}
+  \begin{numexample}[California's tobacco control programme]
+    Proposition 99 took effect in January 1989. Abadie, Diamond and Hainmueller (2010)
+    use a donor pool of 38 states. Their synthetic California is Utah ($0.334$), Nevada
+    ($0.234$), Montana ($0.199$), Colorado ($0.164$) and Connecticut ($0.069$). All other
+    states have weight zero. By 2000, annual cigarette sales per person in California
+    were about 26 packs lower than in synthetic California.
+  \end{numexample}
+\end{frame}
+
+\begin{frame}{Synthetic control on simulated data}
+  \begin{center}
+    \includegraphics[width=0.92\textwidth,height=0.52\textheight,keepaspectratio]{cha15_synth.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    \footnotesize
+    One region taxes sugary drinks after year 12. Before the tax, the plain average of
+    the 20 donors misses the treated region by $2.64$ litres (root mean squared error).
+    The synthetic region, built from 5 donors, misses it by $0.64$. In year 20 the gap is
+    $-8.1$ litres per person. The true effect in that year is $-8.0$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: weights by constrained least squares}
+\begin{lstlisting}
+from scipy.optimize import minimize
+
+def sc_weights(y1, Y0):              # y1: treated, Y0: donors in rows
+    J = Y0.shape[0]
+    loss = lambda w: ((y1 - w @ Y0) ** 2).sum()
+    cons = {"type": "eq", "fun": lambda w: w.sum() - 1}
+    res = minimize(loss, np.full(J, 1 / J), method="SLSQP",
+                   bounds=[(0, 1)] * J, constraints=cons)
+    return res.x
+
+w = sc_weights(y[0, :12], y[1:, :12])    # fit on the 12 years before
+gap = y[0] - w @ y[1:]                   # treated minus synthetic
+print((w > 0.01).sum(), "donors | gap in year 20:", round(gap[-1], 2))
+\end{lstlisting}
+\begin{lstlisting}[style=Out]
+5 donors | gap in year 20: -8.1
+\end{lstlisting}
+  {\footnotesize The array \texttt{y} has one row per region and one column per year, and
+  row 0 is the treated region. The function minimises the squared distance before the
+  tax. The bounds keep every weight between 0 and 1, and the constraint makes the weights
+  sum to one.\par}
+\end{frame}
+
+\begin{frame}{Extended Exercise A15.1 --- Evaluate a staggered roll-out [Integrative]}
+  \begin{longexercise}
+    A retail chain has 120 stores. It introduces new scheduling software in 40 stores in
+    March 2023 and in 40 more stores in September 2023. The last 40 stores will follow in
+    2025. Management picked the first 40 stores because their productivity had been
+    falling. You have monthly sales per labour hour for every store from January 2022 to
+    December 2024. Management asks whether the software raised productivity.
+    \begin{enumerate}
+      \item Describe the treatment pattern. Which stores can serve as controls, and in
+            which months?
+      \item Which estimator do you use? Explain why one two-way fixed-effects coefficient
+            is risky here.
+      \item State the identifying assumption in the terms of this case. Name two threats
+            to it.
+      \item Which plot do you show, and what in it would worry you?
+      \item How do you compute the standard errors?
+      \item What do you recommend for the roll-out to the last 40 stores?
+    \end{enumerate}
+  \end{longexercise}
+\end{frame}
+
+\begin{frame}{Solution --- Extended Exercise A15.1 (1/2)}
+  \begin{solutionbox}[Solution --- design]
+    \textbf{Part 1.} There are three cohorts: March 2023, September 2023, and not yet
+    treated. The last 40 stores are valid controls in every month up to December 2024.
+    The September stores are valid controls for the March cohort from March to August
+    2023. A store that already uses the software is never a valid control.
+    \par\smallskip
+    \textbf{Part 2.} Estimate one DiD for each cohort and each month since its start,
+    with stores not yet treated as controls, and then average (Callaway and Sant'Anna
+    2021). Staff need time to learn the software, so the effect probably grows over the
+    months. A single two-way fixed-effects coefficient would then also compare the
+    September cohort with the March cohort, whose productivity is still changing because
+    of the software. In our simulation this gave $1.82$ for a true $3.82$.
+    \par\smallskip
+    \textbf{Part 3.} Assumption: without the software, productivity in the treated
+    stores would have changed as it did in the stores not yet treated. Threat 1: the
+    first cohort was selected on falling productivity. A temporary dip would have
+    recovered without the software, and DiD would count the recovery as an effect.
+    Threat 2: other changes arrive with the software, for example training or more
+    attention from head office. Staff who move between stores are a third threat,
+    because they carry the effect into control stores.
+  \end{solutionbox}
+\end{frame}
+
+\begin{frame}{Solution --- Extended Exercise A15.1 (2/2)}
+  \begin{solutionbox}[Solution --- evidence and advice]
+    \textbf{Part 4.} An event-study plot for each cohort, with the months before the
+    start as leads. For the March cohort, January 2022 is 14 months before the start, so
+    there are enough leads. Leads that fall towards the start would confirm the dip in
+    the first cohort. Leads on a steady slope would point to different trends.
+    \par\smallskip
+    \textbf{Part 5.} Cluster by store. The software is assigned to stores, and the
+    monthly errors of one store are correlated. With 120 stores the number of clusters is
+    large enough. If head office had decided by region, we would cluster by region.
+    \par\smallskip
+    \textbf{Part 6.} Randomise the order. Draw 20 of the last 40 stores at random to
+    start first, and let the other 20 start six months later. For these six months the
+    comparison is a randomised experiment (module A1), and no assumption about trends is
+    needed.
+  \end{solutionbox}
+  \begin{mistake}
+    Reporting the estimate for the first cohort as ``the effect of the software''. This
+    cohort was selected on its past outcome. The September cohort gives the more credible
+    estimate, if its stores were not selected in the same way.
+  \end{mistake}
+\end{frame}
+
+% ============================================================
+\section{Python Lab}
+% ============================================================
+
+\begin{frame}{Python lab --- run it live}
+  \begin{labnote}[{{The lab notebook: \texttt{advanced\_15\_did\_panel\_lab.ipynb}}}]
+    The notebook runs in the course environment and reproduces the simulation numbers of
+    these slides.
+    \begin{enumerate}
+      \item The simulated policy: four cell means and the DiD estimate of $1.74$.
+      \item DiD as a regression with an interaction term.
+      \item The event study and its plot.
+      \item The same analysis when parallel trends fails.
+      \item Two-way fixed effects, with dummies and by demeaning.
+      \item Conventional and clustered standard errors, and a placebo test.
+      \item Staggered adoption: two-way fixed effects against clean comparisons.
+      \item Synthetic control with \texttt{scipy.optimize}.
+    \end{enumerate}
+    Worked solutions to the two Python exercises and four further exercises follow.
+  \end{labnote}
+\end{frame}
+
+\begin{frame}[fragile]{The complete workflow in one listing}
+\begin{lstlisting}
+df = make_panel(np.random.default_rng(2024))
+cl = dict(cov_type="cluster", cov_kwds={"groups": df["state"]})
+# 1. four cell means and the DiD by subtraction
+c = df.groupby(["treat", "post"])["y"].mean().unstack()
+did = (c.loc[1, 1] - c.loc[1, 0]) - (c.loc[0, 1] - c.loc[0, 0])
+# 2. the same number from a regression, clustered by state
+reg = smf.ols("y ~ treat * post", data=df).fit(**cl)
+# 3. two-way fixed effects, the form for many periods and groups
+fe = smf.ols("y ~ did + C(state) + C(year)", data=df).fit(**cl)
+print(f"by hand {did:.3f} | regression "
+      f"{reg.params['treat:post']:.3f} | fixed effects "
+      f"{fe.params['did']:.3f} (SE {fe.bse['did']:.3f})")
+\end{lstlisting}
+\begin{lstlisting}[style=Out]
+by hand 1.738 | regression 1.738 | fixed effects 1.738 (SE 0.355)
+\end{lstlisting}
+  {\footnotesize Three routes give the same estimate, $1.738$, for a true effect of
+  $2.0$. The event study of section 3 is the fourth step of every analysis.\par}
+\end{frame}
+
+\begin{frame}[fragile]{In practice: packages for panel models}
+  \footnotesize
+  The package \texttt{linearmodels} removes the fixed effects by demeaning. It is not
+  part of the course environment.
+\begin{lstlisting}
+from linearmodels.panel import PanelOLS
+p = df.set_index(["state", "year"])      # unit and time as the index
+res = PanelOLS.from_formula(
+    "y ~ did + EntityEffects + TimeEffects", data=p
+).fit(cov_type="clustered", cluster_entity=True)
+print(round(res.params["did"], 3), round(res.std_errors["did"], 3))
+\end{lstlisting}
+\begin{lstlisting}[style=Out]
+1.738 0.351
+\end{lstlisting}
+  The estimate equals ours. The standard error is $0.351$ instead of $0.355$, because the
+  packages use different small-sample corrections (\texttt{linearmodels} 6.1).
+  \begin{block}{Other tools, named without output}
+    \begin{itemize}
+      \item Fast fixed-effects regressions: \texttt{pyfixest} (Python), \texttt{fixest} (R).
+      \item Callaway and Sant'Anna (2021): \texttt{differences}, \texttt{csdid} (Python),
+            \texttt{did} (R).
+      \item Synthetic control: \texttt{pysyncon} (Python), \texttt{Synth} (R).
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Exercise A15.6 --- DiD and event study in statsmodels [Python]}
+  \begin{exercise}
+    Draw a new sample of the running example in which the true effect is $1.0$:
+    \begin{center}
+      \texttt{df = make\_panel(np.random.default\_rng(15), effect=1.0)}
+    \end{center}
+    The function \texttt{make\_panel} is defined in the lab notebook.
+    \begin{enumerate}
+      \item Compute the four cell means and the DiD estimate by subtraction.
+      \item Estimate the regression \texttt{y $\sim$ treat * post} with standard
+            errors clustered by state. Report $\hat\tau$, its standard error and the 95\%
+            confidence interval. Does the interval contain the true effect?
+      \item Estimate the event study with 2014 as the reference year. What do the four
+            leads say about parallel trends?
+      \item Estimate the two-way fixed-effects regression with conventional and with
+            clustered standard errors. How does the $t$ statistic change?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}[fragile]{Solution --- Exercise A15.6 (1/2)}
+  \begin{solutionbox}[Solution --- code]
+\begin{lstlisting}
+df = make_panel(np.random.default_rng(15), effect=1.0)
+cl = dict(cov_type="cluster", cov_kwds={"groups": df["state"]})
+c = df.groupby(["treat", "post"])["y"].mean().unstack()      # part 1
+did = (c.loc[1, 1] - c.loc[1, 0]) - (c.loc[0, 1] - c.loc[0, 0])
+print(c.round(2))
+m = smf.ols("y ~ treat * post", data=df).fit(**cl)           # part 2
+lo, hi = m.conf_int().loc["treat:post"]
+print(f"DiD {did:.3f} | regression {m.params['treat:post']:.3f} "
+      f"(SE {m.bse['treat:post']:.3f}), 95% CI [{lo:.2f}, {hi:.2f}]")
+# part 3: the loop and the regression of the event-study slide
+f = "y ~ did + C(state) + C(year)"                           # part 4
+for fit in [smf.ols(f, data=df).fit(), smf.ols(f, data=df).fit(**cl)]:
+    print(f"SE {fit.bse['did']:.3f}, t {fit.tvalues['did']:.1f}")
+\end{lstlisting}
+  \end{solutionbox}
+\end{frame}
+
+\begin{frame}[fragile]{Solution --- Exercise A15.6 (2/2)}
+  \begin{solutionbox}[Solution --- output and reading]
+\begin{lstlisting}[style=Out]
+post       0      1
+treat
+0      49.94  51.98
+1      54.24  57.04
+DiD 0.771 | regression 0.771 (SE 0.370), 95% CI [0.05, 1.50]
+      lead5  lead4  lead3  lead2  lag0  lag1  lag2  lag3  lag4
+coef   0.13   0.02   0.22  -0.07  1.02  0.69  0.73  0.62  1.08
+se     0.53   0.51   0.45   0.37  0.32  0.41  0.49  0.57  0.66
+SE 0.204, t 3.8
+SE 0.394, t 2.0
+\end{lstlisting}
+    \textbf{Parts 1 and 2.} Both routes give $0.77$. The interval from $0.05$ to $1.50$
+    contains the true effect of $1.0$.
+    \par\smallskip
+    \textbf{Part 3.} The leads lie between $-0.07$ and $0.22$, and each is smaller than
+    its standard error. They give no sign of different trends before 2015.
+    \par\smallskip
+    \textbf{Part 4.} The estimate stays at $0.771$. With clustered standard errors the
+    $t$ statistic falls from $3.8$ to $2.0$.
+  \end{solutionbox}
+\end{frame}
+
+\begin{frame}{Extended Exercise A15.2 --- Find the hidden problem [Python]}
+  \begin{longexercise}
+    A second sample of the running example has a true effect of $1.0$ and one problem
+    that you have to find:
+    \begin{center}
+      \texttt{df = make\_panel(np.random.default\_rng(15), effect=1.0, trend\_gap=0.3)}
+    \end{center}
+    \begin{enumerate}
+      \item Estimate the two-way fixed-effects regression with standard errors clustered
+            by state. Compare $\hat\tau$ with the true effect.
+      \item Estimate the event study with 2014 as the reference year. What do the leads
+            show?
+      \item Add a separate linear trend for the treated states and estimate the
+            regression of part 1 again. What happens to $\hat\tau$ and to its standard
+            error?
+            \begin{center}
+              \texttt{df["trend\_t"] = df.treat * (df.year - 2010)}
+            \end{center}
+      \item Which assumption replaces parallel trends in part 3? Name one risk of this
+            repair.
+    \end{enumerate}
+  \end{longexercise}
+\end{frame}
+
+\begin{frame}[fragile]{Solution --- Extended Exercise A15.2 (1/3)}
+  \begin{solutionbox}[Solution --- code]
+\begin{lstlisting}
+df = make_panel(np.random.default_rng(15), effect=1.0, trend_gap=0.3)
+cl = dict(cov_type="cluster", cov_kwds={"groups": df["state"]})
+f = "y ~ did + C(state) + C(year)"
+fe = smf.ols(f, data=df).fit(**cl)                           # part 1
+print(f"TWFE {fe.params['did']:.3f} (SE {fe.bse['did']:.3f})")
+# part 2: build the lead and lag dummies as on the event-study slide
+es = smf.ols(f2, data=df).fit(**cl)      # f2: the event-study formula
+print(es.params[names].round(2).to_frame("coef").T)
+df["trend_t"] = df.treat * (df.year - 2010)                  # part 3
+tr = smf.ols(f + " + trend_t", data=df).fit(**cl)
+lo, hi = tr.conf_int().loc["did"]
+print(f"with trend {tr.params['did']:.3f} (SE {tr.bse['did']:.3f}), "
+      f"95% CI [{lo:.2f}, {hi:.2f}] | trend {tr.params['trend_t']:.3f}")
+\end{lstlisting}
+  \end{solutionbox}
+\end{frame}
+
+\begin{frame}[fragile]{Solution --- Extended Exercise A15.2 (2/3)}
+  \begin{solutionbox}[Solution --- output and parts 1 and 2]
+\begin{lstlisting}[style=Out]
+TWFE 2.271 (SE 0.394)
+      lead5  lead4  lead3  lead2  lag0  lag1  lag2  lag3  lag4
+coef  -1.07  -0.88  -0.38  -0.37  1.32  1.29  1.63  1.82  2.58
+with trend 0.845 (SE 0.409), 95% CI [0.04, 1.65] | trend 0.285
+\end{lstlisting}
+    \textbf{Part 1.} The estimate is $2.27$ with a standard error of $0.39$. It is more
+    than twice the true effect of $1.0$, and it looks precise.
+    \par\smallskip
+    \textbf{Part 2.} The leads rise from $-1.07$ to $-0.37$, and the lags continue on a
+    similar slope up to $2.58$. The treated states were gaining on the control states
+    before 2015. Parallel trends fails, and the estimate of part 1 mixes the effect with
+    the trend.
+  \end{solutionbox}
+  \begin{readme}[A check with the numbers of the simulation]
+    \footnotesize
+    The trend gap is $0.3$ points per year, and the two periods are five years apart on
+    average. The bias is $0.3 \times 5 = 1.5$. The estimate of $2.27$ is the effect of
+    $1.0$ plus this bias, minus sampling error.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Solution --- Extended Exercise A15.2 (3/3)}
+  \begin{solutionbox}[Solution --- parts 3 and 4]
+    \textbf{Part 3.} The estimate falls to $0.85$, close to the true $1.0$. The estimated
+    trend gap is $0.285$ per year, and the simulation uses $0.3$. The standard error
+    rises from $0.394$ to $0.409$. The interval from $0.04$ to $1.65$ is wide.
+    \par\smallskip
+    \textbf{Part 4.} The new assumption is that the gap between the groups would have
+    kept growing along the same straight line without the policy. The trend is estimated
+    from only five years before the start and then extended over five more. If the true
+    path is curved, or if the effect itself grows over time, the trend term absorbs a
+    part of the effect or adds a new bias.
+  \end{solutionbox}
+  \begin{mistake}
+    Adding a group trend only because it gives the result you hoped for. Decide on the
+    specification before you look at $\hat\tau$, and report both versions.
+  \end{mistake}
+\end{frame}
+
+% ============================================================
+\section{Summary}
+% ============================================================
+
+\begin{frame}{Module A15 in one slide}
+  \begin{block}{What we covered}
+    How to estimate the effect of a policy from changes over time, and what has to hold
+    for the estimate to be credible.
+  \end{block}
+  \footnotesize
+  \begin{itemize}
+    \item DiD subtracts the change in a control group from the change in the treated
+          group. Card and Krueger (1994): $0.59 - (-2.16) = 2.75$.
+    \item A regression with $\Treat \times \Post$ gives the same number with a standard
+          error. Running example: $1.74$ (standard error $0.33$), true effect $2.0$.
+    \item The estimate rests on parallel trends. A second simulation with no effect and
+          a trend gap also gives $1.74$. The event study tells the two apart.
+    \item Unit and time fixed effects extend DiD to full panels. Police and crime: slope
+          $+2.56$ across cities, $-1.31$ within cities.
+    \item Standard errors are clustered at the level of assignment. Running example:
+          $0.197$ conventional, $0.355$ clustered.
+    \item With staggered adoption, two-way fixed effects gave $1.82$ for a true $3.82$.
+          Comparisons with units not yet treated gave $3.73$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Key formulas at a glance}
+  \footnotesize
+  \begin{description}
+    \item[DiD estimator]
+      $\hat\tau = (\bar Y_{T,\text{after}} - \bar Y_{T,\text{before}})
+       - (\bar Y_{C,\text{after}} - \bar Y_{C,\text{before}})$
+    \item[Regression DiD]
+      $Y_{it} = \alpha + \beta\,\Treat_i + \gamma\,\Post_t + \tau\,(\Treat_i \times \Post_t)
+       + \varepsilon_{it}$
+    \item[Parallel trends]
+      $E[\,Y_{\text{after}}(0) - Y_{\text{before}}(0) \mid \Treat = 1\,]
+       = E[\,Y_{\text{after}}(0) - Y_{\text{before}}(0) \mid \Treat = 0\,]$
+    \item[Event study]
+      $Y_{it} = \alpha_i + \lambda_t + \sum_{k \neq -1} \tau_k\,(\Treat_i \times
+       \mathbf{1}\{t - t_0 = k\}) + \varepsilon_{it}$, with start period $t_0$
+    \item[Two-way fixed effects]
+      $Y_{it} = \alpha_i + \lambda_t + \tau\,D_{it} + \varepsilon_{it}$
+    \item[Within transformation]
+      $\tilde Y_{it} = Y_{it} - \bar Y_{i\cdot} - \bar Y_{\cdot t} + \bar Y_{\cdot\cdot}$
+      \; (balanced panel)
+    \item[Moulton factor]
+      $\sqrt{1 + (n - 1)\rho}$, for a regressor that is constant within groups of size $n$
+    \item[Synthetic control]
+      $\min_{w} \sum_{t \leq T_0} \big(Y_{1t} - \sum_{j} w_j Y_{jt}\big)^2$ \; subject to
+      $w_j \geq 0$ and $\sum_j w_j = 1$
+  \end{description}
+\end{frame}
+
+\begin{frame}{Vocabulary checklist}
+  \footnotesize
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Term} & \textbf{Meaning} \\
+    \midrule
+    difference-in-differences & change in the treated group minus change in the control group \\
+    parallel trends & without treatment, both groups would have changed by the same amount \\
+    event study & one coefficient per period relative to the start of treatment \\
+    leads and lags & event-study coefficients before and after the start \\
+    anticipation & units react before the treatment officially starts \\
+    panel data & the same units observed in several periods \\
+    unit and time fixed effects & one intercept per unit and one per period \\
+    within transformation & subtracting unit and period means before the regression \\
+    clustered standard errors & allow correlated errors within a cluster, for example a state \\
+    placebo law & a made-up treatment with no effect, used to test the standard errors \\
+    staggered adoption & units start the treatment in different periods \\
+    cohort & all units that start the treatment in the same period \\
+    synthetic control & weighted average of untreated units that tracks the treated unit \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Decision rules of thumb}
+  \footnotesize
+  \begin{itemize}
+    \item A policy with a clear starting date and an untreated group: consider DiD. Write
+          down why the control group is a fair comparison before you estimate anything.
+    \item Show the group means over time and the event-study plot in every DiD analysis.
+    \item Leads that slope towards the start, or a dip just before it: do not report the
+          DiD estimate as an effect.
+    \item More than two periods or groups: use unit and time fixed effects.
+    \item Cluster the standard errors at the level at which the treatment was assigned.
+          With fewer than about ten clusters, use the wild cluster bootstrap.
+    \item Units that start at different times: compare each cohort with units that are
+          not treated yet. Do not rely on one two-way fixed-effects coefficient.
+    \item One treated unit and many candidate controls: consider synthetic control, and
+          check how well it fits before the treatment.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Common pitfalls}
+  \begin{alertblock}{Avoid}
+    \footnotesize
+    \begin{enumerate}
+      \item Reporting a before-and-after change, or a gap between groups after the start,
+            as the effect of a policy.
+      \item Reading the coefficient of \texttt{treat} or of \texttt{post} as the effect.
+            Only the interaction measures it.
+      \item Treating flat leads as proof of parallel trends.
+      \item Using the period just before the start as the base when units could
+            anticipate the policy or entered after a dip.
+      \item Believing that fixed effects remove confounders that change over time.
+      \item Reporting conventional standard errors for panel data.
+      \item Using already-treated units as controls when the effect grows over time.
+      \item Choosing the control group, the time window or the trend term after seeing
+            the estimate.
+    \end{enumerate}
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \scriptsize
+  \begin{readme}[{{Quick self-assessment}}]
+    \begin{enumerate}
+      \item New Jersey goes from $20.44$ to $21.03$ and Pennsylvania from $23.33$ to
+            $21.17$. What is the DiD estimate?
+      \item In $Y = \alpha + \beta\,\Treat + \gamma\,\Post + \tau\,(\Treat \times \Post)
+            + \varepsilon$, which coefficient is the gap between the groups before the
+            policy?
+      \item All leads of an event study are close to zero. What does this show, and what
+            does it leave open?
+      \item Across cities the slope of crime on police is $+2.56$, within cities it is
+            $-1.31$. Which estimate removes permanent differences between cities?
+      \item A two-way fixed-effects estimate is $1.738$. The conventional standard error
+            is $0.197$ and the clustered one is $0.355$. Which $t$ statistic do you
+            report?
+      \item Why can two-way fixed effects return $1.82$ when the true average effect is
+            $3.82$?
+    \end{enumerate}
+  \end{readme}
+  \begin{takeaway}[{{Answers}}]
+    (1) $0.59 - (-2.16) = 2.75$. (2) $\beta$. (3) The groups moved in parallel before the
+    start. A shock in the year of the policy, or different trends after it, remain
+    possible. (4) The within estimate, $-1.31$. (5) $1.738 / 0.355 = 4.9$, the clustered
+    one. (6) Units that are already treated serve as controls while their own effect is
+    still growing.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Five things to remember}
+  \begin{takeaway}[Module A15 in five lines]
+    \begin{enumerate}
+      \item DiD compares changes over time. Permanent differences between the groups and
+            shocks common to both cancel.
+      \item The estimate is causal only under parallel trends. Show the event study, and
+            argue from the setting why the control group is a fair comparison.
+      \item Unit and time fixed effects are the regression form of DiD. They remove what
+            is constant within a unit and what is common within a period.
+      \item In a panel, cluster the standard errors at the level of assignment. In the
+            running example this raised the standard error from $0.197$ to $0.355$.
+      \item When units start at different times, use only units not yet treated as
+            controls.
+    \end{enumerate}
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{What's next}
+  \begin{itemize}
+    \item \textbf{Module A16, Regression Discontinuity}, completes the econometrics
+          track. The treatment there is assigned by a cutoff in a running variable, and
+          units just below the cutoff serve as controls for units just above it.
+    \item \textbf{Module A13, Regression and Causality}, derives the clustered standard
+          errors and the regression anatomy that this module uses.
+    \item \textbf{Module A1, Randomised Controlled Trials}, remains the benchmark. When
+          you can influence a roll-out, randomise its order, as in Extended Exercise
+          A15.1.
+    \item \textbf{Module A10} places DiD next to matching and instrumental variables in
+          one session.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\appendix
+\AtBeginSection[]{}
+\section[Appendix]{Appendix: optional and advanced material}
+% ============================================================
+
+\begin{frame}{Appendix --- what is in here, and why}
+  \footnotesize
+  The main part of the module does not depend on the appendix. Each slide gives a
+  derivation or a side topic that the main part mentions and does not develop.
+  \begin{block}{Contents of the appendix}
+    \begin{itemize}
+      \item \textbf{What DiD identifies.} The derivation of the ATT under parallel
+            trends.
+      \item \textbf{Levels or logs.} Parallel trends depends on the scale of the outcome.
+      \item \textbf{Covariates} and \textbf{triple differences.} Two ways to make
+            parallel trends more plausible.
+      \item \textbf{Fixed effects or a lagged outcome.} Two models that answer different
+            selection stories.
+      \item \textbf{The Goodman-Bacon decomposition} of the staggered example, and the
+            \textbf{newer estimators}.
+      \item \textbf{Synthetic control.} How the weights are chosen, and inference with
+            placebo regions.
+      \item \textbf{Few clusters} and \textbf{the limits of pre-trend tests.}
+      \item \textbf{References} for all papers cited in this module.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{What DiD identifies: the ATT under parallel trends}
+  \footnotesize
+  Write $T$ for the treated group and $C$ for the control group, and $Y_1$, $Y_0$ for the
+  outcome after and before. The treated group is observed with treatment after the start
+  and without treatment before it. The control group is always observed without.
+  \begin{align*}
+    \text{DiD}
+      &= E[\,Y_1 - Y_0 \mid T\,] - E[\,Y_1 - Y_0 \mid C\,] \\
+      &= E[\,Y_1(1) - Y_0(0) \mid T\,] - E[\,Y_1(0) - Y_0(0) \mid C\,] \\
+      &= \underbrace{E[\,Y_1(1) - Y_1(0) \mid T\,]}_{\text{ATT}}
+         + \underbrace{E[\,Y_1(0) - Y_0(0) \mid T\,] - E[\,Y_1(0) - Y_0(0) \mid C\,]}_{\text{difference in trends without treatment}}
+  \end{align*}
+  \begin{readme}[How to read the derivation]
+    The third line adds and subtracts $E[\,Y_1(0) \mid T\,]$, the outcome that the treated
+    group would have had without treatment. Under parallel trends the second term is
+    zero, and DiD equals the ATT.
+  \end{readme}
+  \begin{block}{Two remarks}
+    \begin{itemize}
+      \item The second line assumes that the treated group is not affected before the
+            start. Anticipation violates this.
+      \item DiD identifies the effect on the treated units. It says nothing about the
+            effect that the policy would have in the control group.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Levels or logs: parallel trends depends on the scale}
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.47\textheight,keepaspectratio]{cha15_levels_logs.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    \footnotesize
+    The control group goes from 100 to 110 and the treated group from 200 to 210. In
+    levels both gain 10, and the DiD is $0$. In logs the control group gains 10\% and the
+    treated group 5\%, and the DiD is $\ln(210/200) - \ln(110/100) = -0.047$. Parallel
+    trends can hold on one scale only. Decide with an argument: do common shocks add the
+    same amount to both groups, or the same percentage?
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Covariates and conditional parallel trends}
+  \footnotesize
+  Sometimes parallel trends is plausible only among units with similar characteristics
+  $X$.
+  \begin{block}{Regression with covariates}
+    \[
+      Y_{it} = \alpha_i + \lambda_t + \tau\,D_{it} + X_{it}'\beta + \varepsilon_{it}
+    \]
+  \end{block}
+  \begin{columns}[T]
+    \begin{column}{0.485\textwidth}
+      \begin{block}{Which covariates are allowed}
+        \begin{itemize}
+          \item Variables that change over time and are not affected by the treatment.
+          \item Characteristics from before the start, interacted with time. The unit
+                effect absorbs them otherwise.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{mistake}[What to avoid]
+        A covariate that the treatment itself changes is a bad control (module A13). It
+        removes a part of the effect.
+      \end{mistake}
+    \end{column}
+  \end{columns}
+  \par\smallskip
+  \begin{readme}[An alternative]
+    Weight the control units so that they resemble the treated units before the start,
+    and then apply DiD. Callaway and Sant'Anna (2021) offer this option.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Triple differences}
+  \footnotesize
+  A state introduces a policy for workers under 25. A shock in that state in the same
+  year would bias the DiD between states. Workers over 25 in the same state feel the
+  shock, and the policy does not cover them. They offer a second comparison.
+  \begin{block}{The triple-difference estimator}
+    \[
+      \hat\tau_{\text{DDD}} = \text{DiD}_{\text{under 25}} - \text{DiD}_{\text{over 25}}
+    \]
+    Each DiD compares the treated state with the control states, before and after.
+  \end{block}
+  \begin{numexample}[A calculation with assumed values]
+    The DiD for workers under 25 is $3.1$ points. The DiD for workers over 25 is $0.9$
+    points, although the policy does not apply to them. The triple difference is
+    $3.1 - 0.9 = 2.2$ points.
+  \end{numexample}
+  \begin{readme}[What the third difference buys and what it costs]
+    It removes shocks that hit all age groups of the treated state. It assumes that such
+    shocks hit both age groups equally, and that the policy has no effect on the older
+    workers.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Fixed effects or a lagged outcome?}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.485\textwidth}
+      \begin{block}{Fixed effects}
+        $Y_{it} = \alpha_i + \lambda_t + \tau D_{it} + \varepsilon_{it}$ \\[2pt]
+        Units select into treatment because of a permanent characteristic $\alpha_i$.
+      \end{block}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{block}{Lagged outcome}
+        $Y_{it} = \alpha + \theta\,Y_{i,t-1} + \lambda_t + \tau D_{it} + \varepsilon_{it}$ \\[2pt]
+        Units select into treatment because of their recent outcome, as in the dip
+        before training.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \par\smallskip
+  \begin{readme}[What MHE says about the choice (section 5.3)]
+    Take the training example. People with low past earnings enrol. If the lagged-outcome model is right and we use fixed effects, a
+    positive effect tends to be overstated. If the fixed-effects model is right and we
+    use the lagged outcome, it tends to be understated. The two estimates can then be
+    read as bounds on the effect.
+  \end{readme}
+  \begin{block}{Two further remarks}
+    \begin{itemize}
+      \item With two periods, fixed effects and first differences give the same
+            estimate.
+      \item OLS is not consistent in a short panel with both unit effects and a lagged
+            outcome.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{The Goodman-Bacon decomposition of the staggered example}
+  \footnotesize
+  The simulation of section 6 has three groups. The two-way fixed-effects estimate of
+  $1.82$ is a weighted average of four comparisons between two groups.
+  \begin{center}
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    \textbf{Treated group} & \textbf{Control group} & \textbf{Estimate} & \textbf{Weight}
+      & \textbf{True effect} \\
+    \midrule
+    early adopters & never treated & $4.49$ & $0.258$ & $4.5$ \\
+    late adopters & never treated & $2.15$ & $0.339$ & $2.0$ \\
+    early adopters, periods 1 to 7 & late adopters, not yet treated & $3.02$ & $0.161$ & $3.0$ \\
+    late adopters, periods 3 to 10 & early adopters, already treated & $\mathbf{-2.28}$ & $0.242$ & $2.0$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \[
+    4.49 \times 0.258 + 2.15 \times 0.339 + 3.02 \times 0.161 - 2.28 \times 0.242 = 1.82
+  \]
+  \begin{readme}[Reading the table]
+    Three comparisons are close to the true average effect of their treated group. The
+    fourth has the wrong sign, and it carries almost a quarter of the weight. The weights
+    depend on the group sizes and on the timing. They are larger for groups that are
+    treated for about half of the periods of a comparison.
+  \end{readme}
+  {\scriptsize Goodman-Bacon (2021). All numbers are computed in \texttt{make\_figures.py}.}
+\end{frame}
+
+\begin{frame}{Newer estimators for staggered adoption}
+  \footnotesize
+  \begin{center}
+  \begin{tabular}{@{}L{3.9cm}L{6.6cm}L{3.2cm}@{}}
+    \toprule
+    \textbf{Paper} & \textbf{Idea} & \textbf{Software} \\
+    \midrule
+    Callaway and Sant'Anna (2021)
+      & One ATT for every cohort and period, against never-treated or not-yet-treated
+        units. Averages by cohort, by period or by time since the start.
+      & \texttt{did} (R), \texttt{differences}, \texttt{csdid} (Python) \\
+    Sun and Abraham (2021)
+      & An event-study regression with coefficients for each cohort, averaged with
+        cohort shares.
+      & \texttt{fixest} (R) \\
+    de Chaisemartin and D'Haultf\oe uille (2020)
+      & The weights that two-way fixed effects put on each treated cell, and an
+        estimate of the effect in the period in which units switch.
+      & \texttt{DIDmultiplegt} (R) \\
+    Goodman-Bacon (2021)
+      & The two-way fixed-effects estimate split into two-group comparisons.
+      & \texttt{bacondecomp} (R) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeaway}[What the estimators share]
+    All of them avoid comparisons in which already-treated units serve as controls.
+    Section 7 of the lab notebook builds such an estimate by hand ($3.73$ for a true
+    $3.82$). The packages are not part of the course environment, so no output is shown.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Synthetic control: how the weights are chosen}
+  \footnotesize
+  Unit 1 is treated after period $T_0$. Units $j = 2, \dots, J+1$ are the donors.
+  \begin{block}{The optimisation problem}
+    \[
+      \hat w = \arg\min_{w} \sum_{t \leq T_0} \Big(Y_{1t} - \sum_{j=2}^{J+1} w_j\,Y_{jt}\Big)^2
+      \quad \text{subject to} \quad w_j \geq 0, \;\; \sum_{j} w_j = 1,
+      \qquad
+      \hat\tau_t = Y_{1t} - \sum_{j} \hat w_j\,Y_{jt} \;\; (t > T_0)
+    \]
+  \end{block}
+  \begin{columns}[T]
+    \begin{column}{0.485\textwidth}
+      \begin{block}{Why the weights are restricted}
+        Weights between 0 and 1 keep the synthetic unit inside the range of the donors.
+        The method does not extrapolate. Most weights become exactly zero, so the
+        comparison is easy to describe.
+      \end{block}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{block}{What a credible application needs}
+        \begin{itemize}
+          \item A close fit over many periods before the treatment.
+          \item Donors that the treatment does not affect.
+          \item No other shock to the treated unit at the start.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \par\smallskip
+  Abadie, Diamond and Hainmueller (2010) also match on covariates such as income and
+  prices, each with an importance weight. The listing in section 6 matches on the outcome
+  path only.
+\end{frame}
+
+\begin{frame}{Synthetic control: inference with placebo regions}
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.50\textheight,keepaspectratio]{cha15_synth_placebo.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    \footnotesize
+    Each grey line treats one donor as if it had introduced the tax and builds its
+    synthetic control from the other donors. After year 12 the gap of the treated region
+    is $7.9$ times its gap before. The largest ratio among the 20 placebo regions is
+    $3.3$. The treated region ranks first of 21, which gives a $p$-value of
+    $1/21 = 0.048$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Few clusters}
+  \footnotesize
+  \begin{alertblock}{The problem}
+    The clustered standard error is itself an estimate, and it needs many clusters. With
+    few clusters it is too small on average, and tests reject too often (MHE, section
+    8.2.3, ``Fewer than 42 Clusters'').
+  \end{alertblock}
+  \begin{block}{What to do}
+    \begin{itemize}
+      \item \textbf{Wild cluster bootstrap} (Cameron, Gelbach and Miller 2008). Flip the
+            sign of all residuals of a cluster at random and estimate again. Many such
+            draws give the distribution of the $t$ statistic.
+      \item \textbf{Aggregate.} Average the data by cluster and period before the
+            regression.
+      \item \textbf{Use the $t$ distribution} with (clusters $-$ 1) degrees of freedom
+            (\texttt{use\_t=True} in \texttt{statsmodels}).
+      \item \textbf{One treated cluster.} Use synthetic control with placebo units.
+    \end{itemize}
+  \end{block}
+  \begin{numexample}[The running example]
+    With 40 states the placebo test gave 5 to 6\% false positives. The critical value of
+    the $t$ distribution with 39 degrees of freedom is $2.02$ instead of $1.96$.
+  \end{numexample}
+\end{frame}
+
+\begin{frame}{The limits of pre-trend tests}
+  \begin{center}
+    \includegraphics[width=0.84\textwidth,height=0.46\textheight,keepaspectratio]{cha15_pretest_power.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    \footnotesize
+    We simulate the design of the running example without any effect and with a trend
+    gap. A gap of $0.2$ points per year biases the DiD estimate by $1.0$ point. A joint
+    5\% test of the four leads detects it in only 23\% of 2000 panels. Roth (2022)
+    documents this low power for published studies. He also shows that the bias can be
+    larger in the samples that pass the test than on average.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{References for this module}
+  \scriptsize
+  \begin{itemize}
+    \item Abadie and Gardeazabal (2003), \emph{American Economic Review} 93(1), 113--132.
+    \item Abadie, Diamond and Hainmueller (2010), \emph{Journal of the American Statistical
+          Association} 105(490), 493--505.
+    \item Angrist and Pischke (2009), \emph{Mostly Harmless Econometrics}, Princeton
+          University Press, Chapters 5 and 8.
+    \item Ashenfelter (1978), \emph{Review of Economics and Statistics} 60(1), 47--57.
+    \item Bertrand, Duflo and Mullainathan (2004), \emph{Quarterly Journal of Economics}
+          119(1), 249--275.
+    \item Callaway and Sant'Anna (2021), \emph{Journal of Econometrics} 225(2), 200--230.
+    \item Cameron, Gelbach and Miller (2008), \emph{Review of Economics and Statistics}
+          90(3), 414--427.
+    \item Card and Krueger (1994), \emph{American Economic Review} 84(4), 772--793.
+    \item de Chaisemartin and D'Haultf\oe uille (2020), \emph{American Economic Review}
+          110(9), 2964--2996.
+    \item Goodman-Bacon (2021), \emph{Journal of Econometrics} 225(2), 254--277.
+    \item Roth (2022), \emph{American Economic Review: Insights} 4(3), 305--322.
+    \item Sun and Abraham (2021), \emph{Journal of Econometrics} 225(2), 175--199.
+  \end{itemize}
+\end{frame}
+
+\end{document}

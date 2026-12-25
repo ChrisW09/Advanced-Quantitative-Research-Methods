@@ -1,0 +1,2050 @@
+% ============================================================
+% Beamer — ISLP Lecture Series — IMPROVED EDITION
+% Advanced Module A14: Instrumental Variables (econometrics track)
+% ============================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage[english]{babel}
+\usepackage{graphicx}\usepackage{booktabs}\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}\usepackage{hyperref}\usepackage{xcolor}
+\usepackage{verbatim}\usepackage{alltt}
+\usepackage{tikz}\usetikzlibrary{calc,arrows.meta,positioning,shapes}
+\usepackage{tcolorbox}\tcbuselibrary{skins}
+
+\usetheme{Madrid}\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{headline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=2.2ex,dp=0.9ex]{section in head/foot}%
+      {\fontsize{4.6}{5.2}\selectfont%
+       \insertsectionnavigationhorizontal{\paperwidth}{}{\hskip0pt plus1filll}}%
+    \end{beamercolorbox}}%
+}
+\setbeamerfont{section in head/foot}{size=\tiny}
+\setbeamerfont{palette primary}{size=\tiny}
+\setbeamerfont{palette tertiary}{size=\tiny}
+\setbeamerfont{section in toc}{size=\footnotesize}
+
+\usepackage{listings}
+\definecolor{pyKw}{RGB}{0,0,180}\definecolor{pyStr}{RGB}{20,120,40}
+\definecolor{pyCom}{RGB}{120,120,120}\definecolor{accent}{RGB}{38,70,140}
+\lstdefinestyle{Pystyle}{language=Python,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{pyKw}\bfseries,commentstyle=\color{pyCom}\itshape,
+  stringstyle=\color{pyStr},showstringspaces=false,upquote=true,
+  columns=fullflexible,breaklines=true,literate={~}{{$\sim$}}1}
+\lstset{style=Pystyle}
+
+% Tighter TOC spacing (place AFTER \lstset, BEFORE \AtBeginSection)
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\beamer@sectionintoc}{\vskip1.5em}{\vskip.6em}{\typeout{TOCPATCH-OK}}{\typeout{TOCPATCH-FAIL}}
+\makeatother
+
+\AtBeginSection[]{\begin{frame}{Outline}\footnotesize
+  \tableofcontents[currentsection,sectionstyle=show/shaded,subsectionstyle=show/show/hide]
+\end{frame}}
+
+\newcommand{\islpsource}[1]{%
+  \vfill\hfill{\tiny\itshape\color{gray}Source: #1 \textemdash{} ISLP, James et al.\ (2023).}\par
+}
+
+\newtcolorbox{takeaway}[1][Takeaway]{enhanced,colback=green!4,colframe=green!50!black,
+  boxrule=0pt,leftrule=2.5pt,arc=2pt,fonttitle=\bfseries,title=#1,
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+\newtcolorbox{numexample}[1][Worked example]{enhanced,colback=orange!4,colframe=orange!70!black,
+  boxrule=0pt,leftrule=2.5pt,arc=2pt,fonttitle=\bfseries,title=#1,
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+\newtcolorbox{readme}[1][How to read this]{enhanced,colback=blue!4,colframe=accent,
+  boxrule=0pt,leftrule=2.5pt,arc=2pt,fonttitle=\bfseries,title=#1,
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+
+\title{Advanced Quantitative Research Methods}
+\subtitle{Instrumental Variables\\[2pt]{\small Advanced module A14 --- econometrics track}}
+\author{Prof.\ Dr.\ Christoph Weisser}
+\date{}\graphicspath{{images/}}
+% Course repository --- on the title page of every deck
+\usepackage{fontawesome5}
+\newcommand{\courserepo}{\href{https://github.com/ChrisW09/Advanced-Quantitative-Research-Methods}{\color{accent}\faGithub\ \texttt{github.com/ChrisW09/Advanced-Quantitative-Research-Methods}}}
+\titlegraphic{\small Slides, lab notebooks and data:\ \courserepo}
+
+\newtcolorbox{exercise}[1][Exercise]{enhanced, fontupper=\footnotesize, colback=purple!4, colframe=purple!55!black, boxrule=0pt, leftrule=2.5pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+\newtcolorbox{solutionbox}[1][Solution]{enhanced, fontupper=\footnotesize, colback=teal!5, colframe=teal!55!black, boxrule=0pt, leftrule=2.5pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+\newtcolorbox{longexercise}[1][Extended exercise (15 min)]{enhanced, fontupper=\footnotesize, colback=violet!6, colframe=violet!55!black, boxrule=0pt, leftrule=3pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+
+% Reclaim ~2pt of body height (custom nav headline makes full slides tip over by ~1.83pt)
+\addtobeamertemplate{frametitle}{}{\vspace{-2pt}}
+
+\newtcolorbox{labnote}[1][Run this live in the lab notebook]{enhanced, fontupper=\footnotesize, colback=cyan!7, colframe=cyan!45!black, boxrule=0pt, leftrule=3pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+
+% Common-mistake callout --- crimson, for the error to pre-empt
+\newtcolorbox{mistake}[1][Common mistake]{enhanced, fontupper=\footnotesize, colback=red!4, colframe=red!60!black, boxrule=0pt, leftrule=3pt, arc=2pt, fonttitle=\bfseries, title=#1, left=2mm, right=2mm, top=1mm, bottom=1mm}
+
+% Track map of the econometrics modules; #1 = number of the current module
+\newcommand{\trackmap}[1]{%
+  \begin{tikzpicture}[font=\scriptsize, node distance=2.6mm,
+      mod/.style={draw=accent!55, rounded corners=2pt, minimum height=10mm,
+                  text width=21.5mm, align=center, fill=accent!7, inner sep=1.5pt},
+      cur/.style={mod, fill=accent, text=white, draw=accent},
+      m1/.style={mod}, m13/.style={mod}, m14/.style={mod}, m15/.style={mod}, m16/.style={mod},
+      m#1/.style={cur}]
+    \node[m1]                (a1)  {\textbf{A1}\\Experiments};
+    \node[m13, right=of a1]  (a13) {\textbf{A13}\\Regression and causality};
+    \node[m14, right=of a13] (a14) {\textbf{A14}\\Instrumental variables};
+    \node[m15, right=of a14] (a15) {\textbf{A15}\\DiD and panel data};
+    \node[m16, right=of a15] (a16) {\textbf{A16}\\Regression discontinuity};
+    \foreach \a/\b in {a1/a13, a13/a14, a14/a15, a15/a16}
+      \draw[-{Latex[length=1.6mm]}, accent!70] (\a) -- (\b);
+    \foreach \n/\t in {a1/MHE Ch.\ 2, a13/MHE Ch.\ 3 and 8, a14/MHE Ch.\ 4, a15/MHE Ch.\ 5, a16/MHE Ch.\ 6}
+      \node[below=0.6mm of \n, font=\tiny, text=gray] {\t};
+  \end{tikzpicture}}
+
+\begin{document}
+\begin{frame}[plain]\titlepage\end{frame}
+
+\begin{frame}{Where this module fits}
+  \footnotesize
+  \begin{center}\trackmap{14}\end{center}
+  \vspace{-1mm}
+  \begin{takeaway}[The question of this module]
+    People with more schooling earn more. They also differ in ability, which no dataset
+    records. How can we estimate a causal effect when an important confounder is not
+    observed?
+  \end{takeaway}
+  \begin{readme}[What you need from earlier modules]
+    Potential outcomes, non-compliance and the intention-to-treat effect (A1).
+    Omitted-variable bias and regression with controls (A13). Standard errors and
+    confidence intervals (Ch.\ 3).
+  \end{readme}
+  {\scriptsize The econometrics track follows Angrist and Pischke (2009),
+  \emph{Mostly Harmless Econometrics} (MHE). Module A10 gives a one-session overview
+  of all designs.}
+\end{frame}
+
+\begin{frame}{Contents}\small\tableofcontents[hideallsubsections]
+  \vfill
+  {\tiny Optional and advanced material is collected in the \textbf{appendix} at the end of the deck.}
+\end{frame}
+
+\begin{frame}{Notation in this module}
+  \footnotesize
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Meaning} \\
+    \midrule
+    $Y$ & outcome (log hourly wage in the running example) \\
+    $D$ & treatment: years of schooling, or a 0/1 indicator such as coaching \\
+    $Z$ & instrument (born after a school reform, a randomised offer) \\
+    $\tau$ & causal effect of $D$ on $Y$, the coefficient of interest \\
+    $A$ & ability, a confounder that is not observed \\
+    $X$ & observed covariates (parents' education) \\
+    $\varepsilon$ & error term: all other causes of $Y$ \\
+    $\pi$ & first stage: effect of $Z$ on $D$ \\
+    $\rho$ & reduced form: effect of $Z$ on $Y$ \\
+    $D(1),\ D(0)$ & treatment that a person takes with and without the instrument \\
+    $Y(1),\ Y(0)$ & potential outcomes with and without treatment (module A1) \\
+    LATE & local average treatment effect: the average effect for compliers \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Sources and references}
+  \footnotesize
+  \begin{block}{Primary textbook}
+    Angrist and Pischke (2009), \emph{Mostly Harmless Econometrics: An Empiricist's
+    Companion}, Princeton University Press, Chapter 4 (``Instrumental Variables in
+    Action'').
+  \end{block}
+  \begin{block}{Further reading}
+    Angrist and Pischke (2015), \emph{Mastering 'Metrics}, Princeton University Press,
+    Chapter 3. Cunningham (2021), \emph{Causal Inference: The Mixtape}, Yale University
+    Press. Huntington-Klein (2021), \emph{The Effect}, Chapman and Hall/CRC.
+    \par\smallskip
+    Original papers: Angrist (1990), \emph{American Economic Review} 80(3), 313--336.
+    Angrist and Krueger (1991), \emph{Quarterly Journal of Economics} 106(4), 979--1014.
+    Imbens and Angrist (1994), \emph{Econometrica} 62(2), 467--475.
+    Staiger and Stock (1997), \emph{Econometrica} 65(3), 557--586.
+  \end{block}
+  The regression tools come from James, Witten, Hastie, Tibshirani and Taylor (2023),
+  \emph{An Introduction to Statistical Learning, with Applications in Python} (ISLP),
+  Springer, Chapter 3.
+\end{frame}
+
+\begin{frame}{Learning objectives}
+  By the end of this module you will be able to:
+  \begin{itemize}
+    \item \textbf{Explain} why OLS is biased when the treatment is correlated with the
+          error term, and name three sources of this problem.
+    \item \textbf{State} the three conditions for a valid instrument and say which of
+          them data can check.
+    \item \textbf{Compute} the Wald estimator from group means and two-stage least
+          squares in Python.
+    \item \textbf{Interpret} an IV estimate as the average effect for compliers.
+    \item \textbf{Diagnose} a weak instrument with the first-stage $F$ statistic.
+    \item \textbf{Judge} whether a proposed instrument is credible in a given study.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Roadmap of this module}
+  \begin{takeaway}[Six steps from the problem to practice]
+    \begin{enumerate}
+      \item The problem: a confounder that we cannot observe.
+      \item The IV idea: an instrument, three conditions and the Wald estimator.
+      \item Two-stage least squares: controls and correct standard errors.
+      \item LATE: the group of people whose effect the estimate describes.
+      \item Weak instruments: what a small first stage does to the estimate.
+      \item Practice: how to find and defend an instrument. Then the Python lab and
+            the summary.
+    \end{enumerate}
+  \end{takeaway}
+\end{frame}
+
+% ============================================================
+\section{The Problem}
+% ============================================================
+
+\begin{frame}{How much does one more year of schooling raise earnings?}
+  \footnotesize
+  The running example is a simulated sample of $10{,}000$ workers. One more year of
+  schooling raises the log hourly wage by $\tau = 0.08$, about $8$ per cent. Ability
+  raises both schooling and wages, and it is not in the data.
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.51\textheight,keepaspectratio]{cha14_confounded.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{takeaway}[What the figure shows]
+    The OLS line has a slope of $\mathbf{0.137}$. The effect built into the simulation is
+    $0.080$. Workers with above-average ability (blue) have more schooling and higher
+    wages, so the OLS line is too steep.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{The treatment is correlated with the error term}
+  \footnotesize
+  The causal model for the wage is $Y_i = \alpha + \tau D_i + \varepsilon_i$. Here $D_i$
+  is years of schooling. The error term $\varepsilon_i$ collects all other causes of the
+  wage, and ability is one of them.
+  \begin{block}{Definition}
+    The treatment $D$ is \textbf{endogenous} if $\mathrm{Cov}(D, \varepsilon) \neq 0$. It is
+    \textbf{exogenous} if $\mathrm{Cov}(D, \varepsilon) = 0$.
+  \end{block}
+  With an endogenous treatment, the OLS slope converges to
+  $\tau + \mathrm{Cov}(D,\varepsilon) / \mathrm{Var}(D)$, which differs from $\tau$.
+  \begin{numexample}[The size of the bias in the simulation]
+    The model behind the simulation has $\mathrm{Cov}(D,\varepsilon) = 0.305$ and
+    $\mathrm{Var}(D) = 5.39$. The bias is $0.305 / 5.39 = 0.057$, so OLS converges to
+    $0.080 + 0.057 = \mathbf{0.137}$.
+  \end{numexample}
+  \begin{readme}[Link to module A13]
+    This is the omitted-variable formula, short $=$ long $+\ \gamma\delta$. Parents'
+    education is observed. Adding it as a control lowers the slope to $0.127$ only.
+    Ability is not observed, so we cannot add it.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Three sources of endogeneity}
+  \footnotesize
+  \begin{center}
+  \begin{tikzpicture}[font=\small, >={Latex},
+      box/.style={draw, rounded corners=2pt, minimum width=8mm, minimum height=6mm}]
+    % omitted variable
+    \node[box, fill=orange!14, dashed] (A1) at (0, 1.15) {$A$};
+    \node[box, fill=accent!16] (D1) at (-1.15, 0) {$D$};
+    \node[box, fill=green!14]  (Y1) at (1.15, 0) {$Y$};
+    \draw[->] (D1) -- (Y1); \draw[->] (A1) -- (D1); \draw[->] (A1) -- (Y1);
+    \node[font=\footnotesize\bfseries] at (0, -0.75) {Omitted variable};
+    % measurement error
+    \node[box, fill=accent!16] (Ds) at (3.75, 1.15) {$D^{*}$};
+    \node[box, fill=gray!12]   (D2) at (3.75, 0) {$D$};
+    \node[box, fill=orange!14, dashed] (M2) at (5.0, 0) {$m$};
+    \node[box, fill=green!14]  (Y2) at (6.05, 1.15) {$Y$};
+    \draw[->] (Ds) -- (Y2); \draw[->] (Ds) -- (D2); \draw[->] (M2) -- (D2);
+    \node[font=\footnotesize\bfseries] at (4.9, -0.75) {Measurement error};
+    % reverse causality
+    \node[box, fill=accent!16] (D3) at (8.65, 0.55) {$D$};
+    \node[box, fill=green!14]  (Y3) at (10.95, 0.55) {$Y$};
+    \draw[->] (D3) to[bend left=22] (Y3);
+    \draw[->] (Y3) to[bend left=22] (D3);
+    \node[font=\footnotesize\bfseries] at (9.8, -0.75) {Reverse causality};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-4mm}
+  \begin{center}
+  \begin{tabular}{@{}p{4.3cm}p{4.3cm}p{4.3cm}@{}}
+    A cause of $Y$ that is related to $D$ is missing from the regression.
+    & We observe $D = D^{*} + m$, the true value plus an error $m$.
+    & $D$ affects $Y$, and $Y$ also affects $D$. \\[3pt]
+    \emph{Example:} ability in a regression of wages on schooling.
+    & \emph{Example:} schooling as reported in a survey.
+    & \emph{Example:} a city with more crime hires more police. \\
+  \end{tabular}
+  \end{center}
+  \begin{takeaway}[What the three cases share]
+    In each case $\mathrm{Cov}(D, \varepsilon) \neq 0$, and OLS does not estimate $\tau$.
+    An instrument can help in all three cases. The appendix treats measurement error and
+    reverse causality.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{More data do not remove the bias}
+  \footnotesize
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.56\textheight,keepaspectratio]{cha14_ols_n.png}
+  \end{center}
+  \begin{takeaway}[What the figure shows]
+    With $100$ observations the OLS slope is $0.123$ and its interval is wide. With
+    $200{,}000$ observations the slope is $0.137$ and the interval is very narrow. A
+    larger sample makes the estimate more precise, and the estimate still converges to
+    $0.137$ instead of $0.080$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Exercise A14.1 --- Why is the treatment endogenous? [Concept]}
+  \begin{exercise}[Exercise A14.1 (5 min)]
+    For each study, name the source of endogeneity. Then say whether OLS is likely to
+    be above or below the true effect.
+    \begin{enumerate}
+      \item[(a)] \textbf{Class size.} A researcher regresses test scores on class size
+            across schools. Head teachers place weak pupils in small classes.
+      \item[(b)] \textbf{Advertising.} A firm regresses monthly sales on its monthly
+            advertising budget. The firm raises the budget in months in which sales
+            are expected to be low.
+      \item[(c)] \textbf{Income.} A survey asks households for their income and their
+            spending. A regression of spending on income uses the reported income, and
+            many households report it with random error.
+    \end{enumerate}
+    Hint for (a): use short $=$ long $+\ \gamma\delta$ with pupil ability as the omitted
+    variable.
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A14.1}
+  \begin{solutionbox}[Solution]
+    \textbf{(a) Omitted variable.} Pupil ability raises test scores, so $\gamma > 0$.
+    Large classes have abler pupils, so $\delta > 0$. The bias $\gamma\delta$ is positive.
+    If larger classes lower scores, the true effect is negative, and OLS is above it.
+    OLS can even show a positive coefficient.
+    \par\smallskip
+    \textbf{(b) Reverse causality.} Expected sales affect the budget. Months with low
+    expected sales have high budgets. This creates a negative relation between budget
+    and sales that advertising did not cause. OLS is below the true effect.
+    \par\smallskip
+    \textbf{(c) Measurement error.} Random error in the regressor pulls the OLS slope
+    towards zero. The true slope is positive, so OLS is below it. The appendix shows
+    the formula.
+  \end{solutionbox}
+  \begin{mistake}
+    Assuming that endogeneity always makes OLS too large. The direction depends on the
+    signs of $\gamma$ and $\delta$, and on the source of the problem.
+  \end{mistake}
+\end{frame}
+
+% ============================================================
+\section{The IV Idea}
+% ============================================================
+
+\begin{frame}{An instrument changes the treatment for reasons unrelated to ability}
+  \footnotesize
+  Schooling varies for many reasons. Some of them are related to ability. If one
+  reason is unrelated to ability and to all other causes of the wage, we can use the
+  variation that comes from this reason alone.
+  \begin{block}{Definition}
+    An \textbf{instrumental variable} (an \textbf{instrument}) $Z$ is a variable that
+    changes the treatment $D$ and that is related to the outcome $Y$ only through $D$.
+  \end{block}
+  \begin{numexample}[The instrument in the running example]
+    A school reform raised the minimum school-leaving age by one year. Everyone born
+    after a cutoff date had to stay one year longer. $Z_i = 1$ if person $i$ was born
+    after the cutoff, and $Z_i = 0$ otherwise. Half of the simulated sample has
+    $Z_i = 1$. The date of birth is unrelated to ability.
+  \end{numexample}
+  \begin{readme}[What we will do with it]
+    People born after the cutoff have more schooling for a reason that is unrelated to
+    their ability. We compare their wages with the wages of people born before the
+    cutoff.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{The causal graph of an instrument}
+  \footnotesize
+  \begin{center}
+  \begin{tikzpicture}[font=\small, >={Latex},
+      box/.style={draw, rounded corners=2pt, minimum width=27mm, minimum height=9mm,
+                  align=center, inner sep=2pt}]
+    \node[box, fill=gray!12]   (Z) at (0, 0)   {$Z$\\[-2pt]{\scriptsize born after the reform}};
+    \node[box, fill=accent!16] (D) at (4.9, 0) {$D$\\[-2pt]{\scriptsize years of schooling}};
+    \node[box, fill=green!14]  (Y) at (9.8, 0) {$Y$\\[-2pt]{\scriptsize log wage}};
+    \node[box, fill=orange!14, dashed] (A) at (7.35, 2.1) {$A$\\[-2pt]{\scriptsize ability, not observed}};
+    \draw[->, thick] (Z) -- node[above, font=\scriptsize] {relevance} (D);
+    \draw[->, thick] (D) -- node[above, font=\scriptsize] {effect $\tau$} (Y);
+    \draw[->] (A) -- (D);
+    \draw[->] (A) -- (Y);
+    \draw[->, dashed, gray] (Z) to[bend right=24]
+      node[pos=0.5, fill=white, inner sep=1.5pt, font=\scriptsize, text=black]
+      {$\boldsymbol{\times}$\ \ exclusion: no direct path from $Z$ to $Y$} (Y);
+    \draw[dashed, gray] (Z) to[bend left=28]
+      node[pos=0.45, fill=white, inner sep=1.5pt, font=\scriptsize, text=black]
+      {$\boldsymbol{\times}$\ \ independence: no link between $Z$ and $A$} (A);
+  \end{tikzpicture}
+  \end{center}
+  \begin{takeaway}[Reading the graph]
+    The reform changes schooling. It has no other path to the wage, and it is unrelated
+    to ability. Then any difference in wages between the two birth groups comes from
+    their difference in schooling.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Three conditions, and what the data can show}
+  \footnotesize
+  \begin{center}
+  \begin{tabular}{@{}p{2.3cm}p{4.3cm}p{3.6cm}p{3.1cm}@{}}
+    \toprule
+    \textbf{Condition} & \textbf{Meaning} & \textbf{Running example} & \textbf{Can data check it?} \\
+    \midrule
+    \textbf{Relevance} & $Z$ changes $D$: $\mathrm{Cov}(Z, D) \neq 0$.
+      & The reform raises schooling. & Yes, with the first stage. \\[3pt]
+    \textbf{Independence} & $Z$ is as good as randomly assigned: it is unrelated to
+      all other causes of $Y$.
+      & The date of birth is unrelated to ability. & In part, with a comparison of
+      covariates. \\[3pt]
+    \textbf{Exclusion} & $Z$ affects $Y$ only through $D$.
+      & The reform changes wages only because it changes schooling.
+      & No. It must be argued. \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{mistake}
+    Reading a strong first stage as proof that the instrument is valid. The first stage
+    checks relevance. It says nothing about independence and exclusion.
+  \end{mistake}
+  {\scriptsize A caution for real reforms: people born before and after a cutoff differ
+  in age. Real studies control for age or use a narrow window of birth dates.}
+\end{frame}
+
+\begin{frame}{The reduced form equals the first stage times the effect}
+  \footnotesize
+  \begin{center}
+  \begin{tikzpicture}[font=\small, >={Latex},
+      box/.style={draw, rounded corners=2pt, minimum width=14mm, minimum height=8mm}]
+    \node[box, fill=gray!12]   (Z) at (0, 0)   {$Z$};
+    \node[box, fill=accent!16] (D) at (4.6, 0) {$D$};
+    \node[box, fill=green!14]  (Y) at (9.2, 0) {$Y$};
+    \draw[->, thick] (Z) -- node[above] {first stage $\pi$}
+                           node[below, font=\scriptsize] {$+1.0$ year} (D);
+    \draw[->, thick] (D) -- node[above] {effect $\tau$}
+                           node[below, font=\scriptsize] {$+0.08$ per year} (Y);
+    \draw[->, thick, orange!75!black] (Z) to[bend right=26]
+      node[below] {reduced form $\rho = \pi \times \tau = 1.0 \times 0.08 = 0.08$} (Y);
+  \end{tikzpicture}
+  \end{center}
+  \begin{block}{Two regressions on the instrument}
+    The \textbf{first stage} is the effect of $Z$ on $D$. The \textbf{reduced form} is the
+    effect of $Z$ on $Y$. The instrument is as good as randomly assigned, so OLS
+    estimates both effects without bias.
+  \end{block}
+  The reform raises schooling by $\pi$ years. Each year raises the log wage by $\tau$.
+  The reform therefore raises the log wage by $\rho = \pi\tau$. We can estimate $\rho$
+  and $\pi$, and solve for the effect:
+  \[ \tau = \frac{\rho}{\pi} = \frac{\text{reduced form}}{\text{first stage}} . \]
+\end{frame}
+
+\begin{frame}{The Wald estimator divides two differences in means}
+  \footnotesize
+  With a binary instrument, both effects are differences in group means:
+  $\ \hat\tau_{\text{Wald}} =
+  \dfrac{\bar Y_{Z=1} - \bar Y_{Z=0}}{\bar D_{Z=1} - \bar D_{Z=0}}$.
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.47\textheight,keepaspectratio]{cha14_wald.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{takeaway}[What the figure shows]
+    The reform raises mean schooling from $10.99$ to $12.01$ years, so the first stage
+    is $1.02$ years. The mean log wage rises from $2.375$ to $2.461$, so the reduced form
+    is $0.086$. The Wald estimate is $0.0864 / 1.019 = \mathbf{0.085}$. The true effect is
+    $0.080$, and OLS gave $0.137$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: the Wald estimator from group means}
+\begin{lstlisting}[keepspaces=true]
+# df is the simulated sample (the lab section shows how to draw it).
+# The Wald estimator needs four group means and nothing else.
+m = df.groupby("reform")[["school", "lwage"]].mean()
+first = m.loc[1, "school"] - m.loc[0, "school"]
+reduced = m.loc[1, "lwage"] - m.loc[0, "lwage"]
+print(m.round(3))
+print(f"first stage  {first:.3f}")
+print(f"reduced form {reduced:.4f}")
+print(f"Wald         {reduced / first:.3f}")
+#         school  lwage
+# reform
+# 0       10.992  2.375
+# 1       12.011  2.461
+# first stage  1.019
+# reduced form 0.0864
+# Wald         0.085
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{Real case: the Vietnam draft lottery}
+  \footnotesize
+  \textbf{Question.} Does military service change later civilian earnings? Men who
+  serve differ from men who do not, so a simple comparison is confounded.
+  \par\smallskip
+  \textbf{Instrument.} In the United States, a lottery over dates of birth decided who
+  could be drafted. Men born in 1950 with a lottery number up to $195$ were
+  draft-eligible. $Z = 1$ for eligible men.
+  \begin{center}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    White men born in 1950 & \textbf{Estimate} & \textbf{Standard error} \\
+    \midrule
+    First stage: effect of eligibility on veteran status & $0.159$ & $0.040$ \\
+    Reduced form: effect of eligibility on 1981 earnings (dollars) & $-435.8$ & $210.5$ \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip
+  {\scriptsize Source: Angrist (1990), as reported in MHE, Table 4.1.3.}
+  \end{center}
+  \begin{readme}[The three conditions in this case]
+    \textbf{Relevance:} eligible men were $15.9$ percentage points more likely to serve.
+    \textbf{Independence:} the lottery numbers were drawn at random.
+    \textbf{Exclusion:} eligibility must affect earnings only through service. One
+    threat is that some men with low numbers stayed in college to avoid the draft.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Real case: quarter of birth and schooling}
+  \footnotesize
+  Children born early in the year are older when they start school. They reach the
+  legal school-leaving age after less time at school. Angrist and Krueger (1991) use
+  the quarter of birth as an instrument for schooling.
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.45\textheight,keepaspectratio]{cha14_qob.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{takeaway}[What the figure shows]
+    Men born in the first quarter have $0.109$ fewer years of education, and their log
+    weekly wage is $0.0111$ lower. The Wald estimate is $0.0111 / 0.1088 =
+    \mathbf{0.102}$ (standard error $0.024$). OLS in the same data gives $0.071$.
+    {\scriptsize Source: Angrist and Krueger (1991), Table III. Men born 1930--39,
+    1980 Census, $N = 327{,}509$.}
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Exercise A14.2 --- Wald estimator by hand [Math]}
+  \begin{exercise}[Exercise A14.2 (5 min)]
+    Use the two published numbers for the draft lottery. The first stage is $0.159$
+    (standard error $0.040$). The reduced form is $-435.8$ dollars (standard error
+    $210.5$).
+    \begin{enumerate}
+      \item[(a)] Compute the Wald estimate of the effect of military service on
+            earnings in 1981.
+      \item[(b)] Say in one sentence each what the reduced form and the Wald estimate
+            measure.
+      \item[(c)] A quick approximation of the standard error of the Wald estimate
+            divides the standard error of the reduced form by the first stage. Compute
+            it, and a $95\%$ confidence interval.
+      \item[(d)] Compute the $t$ statistic of the first stage and its square.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A14.2}
+  \begin{solutionbox}[Solution]
+    \textbf{(a)} $\hat\tau_{\text{Wald}} = -435.8 / 0.159 = \mathbf{-2{,}741}$ dollars.
+    \par\smallskip
+    \textbf{(b)} The reduced form compares all eligible men with all other men:
+    eligible men earned $436$ dollars less in 1981, whether or not they served. The Wald
+    estimate is the effect of service itself: service lowered earnings in 1981 by about
+    $2{,}741$ dollars for men who served because of the lottery.
+    \par\smallskip
+    \textbf{(c)} $210.5 / 0.159 = 1{,}324$ dollars. MHE, Table 4.1.3, reports the same
+    standard error. The interval is $-2{,}741 \pm 1.96 \times 1{,}324$, which is
+    $[-5{,}336,\ -146]$.
+    \par\smallskip
+    \textbf{(d)} $t = 0.159 / 0.040 = 3.98$ and $t^2 = 15.8$. Section 5 uses this number,
+    the first-stage $F$ statistic, to judge the strength of an instrument.
+  \end{solutionbox}
+  \begin{readme}[Why the Wald estimate is six times the reduced form]
+    \footnotesize
+    Eligibility changed the service status of only $15.9\%$ of the men. The other
+    $84.1\%$ contribute nothing to the reduced form. Dividing by $0.159$ scales the
+    reduced form up to the men whose service status changed.
+  \end{readme}
+\end{frame}
+
+% ============================================================
+\section{2SLS}
+% ============================================================
+
+\begin{frame}{Why we need a regression version of the Wald estimator}
+  \footnotesize
+  The Wald estimator needs one binary instrument and no control variables. Most
+  studies need more than that.
+  \begin{center}
+  \begin{tabular}{@{}p{5.4cm}p{7.8cm}@{}}
+    \toprule
+    \textbf{What a study needs} & \textbf{Example} \\
+    \midrule
+    An instrument with many values & the distance to the nearest college \\
+    Control variables & age, region, parents' education \\
+    Several instruments for one treatment & three dummies for the quarter of birth \\
+    Standard errors and confidence intervals & every study \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{block}{Definition}
+    \textbf{Two-stage least squares (2SLS)} estimates $\tau$ with two regressions. The
+    first regression predicts the treatment from the instruments. The second regression
+    explains the outcome with the predicted treatment.
+  \end{block}
+  \begin{takeaway}[How 2SLS relates to the Wald estimator]
+    With one binary instrument and no controls, 2SLS and the Wald estimator give the
+    same number.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Two-stage least squares in two steps}
+  \footnotesize
+  \begin{center}
+  \begin{tikzpicture}[font=\footnotesize, >={Latex},
+      box/.style={draw, rounded corners=2pt, align=center, minimum height=14mm,
+                  inner sep=3pt}]
+    \node[box, fill=gray!12, text width=20mm]   (data) at (0, 0)
+      {\textbf{Data}\\ $Y,\ D,\ Z,\ X$};
+    \node[box, fill=accent!16, text width=36mm] (s1) at (3.7, 0)
+      {\textbf{Stage 1}\\ regress $D$ on $Z$ and $X$,\\ keep the fitted values $\hat D$};
+    \node[box, fill=green!14, text width=36mm]  (s2) at (8.2, 0)
+      {\textbf{Stage 2}\\ regress $Y$ on $\hat D$ and $X$,\\ read the coefficient on $\hat D$};
+    \node[box, fill=orange!14, text width=23mm] (se) at (11.85, 0)
+      {\textbf{Standard errors}\\ from residuals with the observed $D$};
+    \draw[->, thick] (data) -- (s1);
+    \draw[->, thick] (s1) -- (s2);
+    \draw[->, thick] (s2) -- (se);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-2mm}
+  \begin{align*}
+    \text{First stage:}\quad  & D_i = \pi_0 + \pi_1 Z_i + \pi_2 X_i + v_i,
+       \qquad \hat D_i = \hat\pi_0 + \hat\pi_1 Z_i + \hat\pi_2 X_i \\
+    \text{Second stage:}\quad & Y_i = \alpha + \tau \hat D_i + \beta X_i + \text{error}_i
+  \end{align*}
+  \vspace{-5mm}
+  \begin{readme}[Why the second stage estimates $\tau$]
+    The fitted value $\hat D$ contains only the variation in schooling that comes from
+    the instrument and the controls. Ability is not part of it. So $\hat D$ is unrelated
+    to the error term, and OLS on $\hat D$ estimates $\tau$.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{The IV line connects the two group means}
+  \footnotesize
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{cha14_iv_line.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{takeaway}[What the figure shows]
+    With a binary instrument and no controls, $\hat D$ takes two values: $10.99$ years
+    for people born before the reform and $12.01$ years for people born after it. The
+    second stage fits a line through the two group means. Its slope is $\mathbf{0.085}$.
+    The OLS line uses all the variation in schooling, and its slope is $0.137$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Controls belong in both stages}
+  \footnotesize
+  \begin{block}{The rule}
+    Every control variable $X$ enters the first stage and the second stage. Only the
+    instruments are left out of the second stage.
+  \end{block}
+  \textbf{Two reasons to add controls}
+  \begin{itemize}
+    \item The instrument may be as good as random only among comparable people.
+          \emph{Example:} a reform that started in different years in different
+          regions. Region and year of birth are then controls.
+    \item Controls that explain the outcome reduce the residual variance. The estimate
+          becomes more precise.
+  \end{itemize}
+  \begin{readme}[What a control must not be]
+    A control must be fixed before the instrument takes its value. A variable that the
+    treatment changes is a bad control (module A13). Occupation is an example in the
+    schooling study.
+  \end{readme}
+  \begin{mistake}
+    Using a control in one stage only. The two stages must contain the same controls.
+    Otherwise the estimate of $\tau$ is biased, even in large samples.
+  \end{mistake}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: two stages by hand}
+\begin{lstlisting}[keepspaces=true]
+import statsmodels.formula.api as smf
+
+stage1 = smf.ols("school ~ reform", df).fit()
+df["school_hat"] = stage1.fittedvalues           # fitted schooling
+stage2 = smf.ols("lwage ~ school_hat", df).fit()
+
+print(f"first stage     {stage1.params['reform']:.3f}")
+print(f"2SLS            {stage2.params['school_hat']:.3f}")
+print(f"second-stage SE {stage2.bse['school_hat']:.4f}")
+# first stage     1.019
+# 2SLS            0.085
+# second-stage SE 0.0103
+\end{lstlisting}
+  \begin{takeaway}[What the output shows]
+    \footnotesize
+    The coefficient $0.085$ equals the Wald estimate. The standard error $0.0103$ is
+    not correct, as the next slide explains.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{The standard error of a manual second stage is wrong}
+  \footnotesize
+  The second stage is an OLS regression of $Y$ on $\hat D$. Its coefficient is the 2SLS
+  estimate. Its standard error is computed from the wrong residuals.
+  \begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+     & \textbf{Residual} & \textbf{Standard error in the example} \\
+    \midrule
+    Manual second stage & $Y_i - \hat\alpha - \hat\tau \hat D_i$ & $0.0103$ \\
+    Correct 2SLS        & $Y_i - \hat\alpha - \hat\tau D_i$      & $0.0086$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{readme}[Why the two residuals differ]
+    The error term of the causal model is $\varepsilon_i = Y_i - \alpha - \tau D_i$. It
+    uses the observed schooling $D_i$. The manual second stage replaces $D_i$ by
+    $\hat D_i$. Its residual then contains the extra term $\hat\tau (D_i - \hat D_i)$, and
+    its variance differs from the variance of $\varepsilon$.
+  \end{readme}
+  \begin{takeaway}[What to do]
+    Take the coefficient from the second stage and compute the residuals with the
+    observed $D$. Every 2SLS routine does this. In the example the manual standard
+    error is $20\%$ too large. In other data it can be too small.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: 2SLS with correct standard errors}
+\begin{lstlisting}[keepspaces=true]
+def tsls(y, X, Z):
+    """2SLS. X: regressors, Z: instruments, both with a constant."""
+    Xhat = Z @ np.linalg.solve(Z.T @ Z, Z.T @ X)   # first stage
+    b = np.linalg.solve(Xhat.T @ X, Xhat.T @ y)    # second stage
+    e = y - X @ b               # residuals use the observed X
+    s2 = e @ e / (len(y) - X.shape[1])
+    se = np.sqrt(s2 * np.diag(np.linalg.inv(Xhat.T @ Xhat)))
+    return b, se
+
+one = np.ones(len(df))
+X = np.column_stack([one, df["school"]])    # constant, treatment
+Z = np.column_stack([one, df["reform"]])    # constant, instrument
+b, se = tsls(df["lwage"].values, X, Z)
+print(f"2SLS {b[1]:.3f}, SE {se[1]:.4f}")
+# 2SLS 0.085, SE 0.0086
+# A control is one more column in X and in Z.
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{What to report in an IV study}
+  \footnotesize
+  Four regressions belong in every IV study. The table shows them for the simulated
+  sample (true effect $0.080$).
+  \begin{center}
+  \begin{tabular}{@{}llrrl@{}}
+    \toprule
+    \textbf{Estimate} & \textbf{Regression} & \textbf{Coefficient} & \textbf{Std.\ error}
+      & \textbf{What it tells us} \\
+    \midrule
+    OLS          & wage on schooling   & $0.137$ & $0.0018$ & the benchmark \\
+    First stage  & schooling on reform & $1.019$ & $0.045$  & relevance: $F = 504$ \\
+    Reduced form & wage on reform      & $0.086$ & $0.0105$ & effect of $Z$ on $Y$: $t = 8.2$ \\
+    2SLS         & wage on schooling, $Z =$ reform
+                 & $\mathbf{0.085}$ & $0.0086$ & interval $[0.068,\ 0.102]$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{takeaway}[Reading the table]
+    The first stage and the reduced form are OLS regressions on the instrument. With one
+    instrument, the 2SLS estimate is the ratio of the two coefficients. If the reduced
+    form is close to zero, the 2SLS estimate cannot be told apart from zero either.
+  \end{takeaway}
+  \begin{readme}[OLS and 2SLS side by side]
+    The gap between $0.137$ and $0.085$ shows how much the unobserved confounder
+    matters. The standard error of 2SLS is about five times as large as that of OLS.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Exercise A14.3 --- 2SLS with a control variable [Python]}
+  \begin{exercise}[Exercise A14.3 (5 min)]
+    Use the simulated sample \texttt{df} and the function \texttt{tsls} from two slides
+    back. Add parents' education (\texttt{parent}) as a control.
+    \begin{enumerate}
+      \item[(a)] Estimate the first stage and the reduced form with the control. Report
+            the two coefficients on \texttt{reform}.
+      \item[(b)] Estimate 2SLS with the control in both stages. Give the estimate and a
+            $95\%$ interval.
+      \item[(c)] Divide the reduced form by the first stage and compare with (b).
+      \item[(d)] Without the control, 2SLS gave $0.085$ (standard error $0.0086$). Why
+            does the control change the estimate so little?
+    \end{enumerate}
+  \end{exercise}
+  \begin{labnote}
+    The worked solution sits in \texttt{advanced\_14\_instrumental\_variables\_lab.ipynb}
+    under \emph{Lecture exercises --- worked Python solutions}: the cell headed
+    \emph{Exercise A14.3}.
+  \end{labnote}
+\end{frame}
+
+\begin{frame}[fragile]{Solution --- Exercise A14.3}
+  \begin{solutionbox}[Solution]
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,keepspaces=true]
+fs = smf.ols("school ~ reform + parent", df).fit()
+rf = smf.ols("lwage ~ reform + parent", df).fit()
+X = np.column_stack([one, df["school"], df["parent"]])
+Z = np.column_stack([one, df["reform"], df["parent"]])
+b, se = tsls(df["lwage"].values, X, Z)
+pi, rho = fs.params["reform"], rf.params["reform"]
+print(f"first stage {pi:.3f}, reduced form {rho:.4f}")
+print(f"2SLS {b[1]:.4f}, SE {se[1]:.4f}, ratio {rho / pi:.4f}")
+# first stage 1.032, reduced form 0.0892
+# 2SLS 0.0864, SE 0.0083, ratio 0.0864
+\end{lstlisting}
+    \textbf{(b)} The interval is $0.0864 \pm 1.96 \times 0.0083$, which is
+    $[0.070,\ 0.103]$.
+    \textbf{(c)} The ratio equals the 2SLS estimate. With one instrument, 2SLS is the
+    reduced form divided by the first stage, with or without controls.
+    \par\smallskip
+    \textbf{(d)} The reform is unrelated to parents' education, so the control is not
+    needed to remove bias. It explains part of the wage, so the standard error falls
+    from $0.0086$ to $0.0083$. In OLS the same control moved the slope from $0.137$ to
+    $0.127$, because schooling is related to parents' education.
+  \end{solutionbox}
+\end{frame}
+
+% ============================================================
+\section{LATE}
+% ============================================================
+
+\begin{frame}{A second example: an offer of coaching that not everyone follows}
+  \footnotesize
+  So far the effect $\tau$ was the same for everyone. In most applications the effect
+  differs between people. The second example allows this.
+  \begin{numexample}[A randomised offer of coaching (simulated)]
+    A job centre has $20{,}000$ job seekers. A lottery offers coaching to half of them:
+    $Z_i = 1$ with the offer. $D_i = 1$ if person $i$ takes part in the coaching. $Y_i$ is
+    monthly earnings one year later, in units of $100$ euros.
+  \end{numexample}
+  Not everyone follows the lottery. Some people decline the offer. Others pay for
+  coaching elsewhere when they get no offer.
+  \begin{block}{Potential treatments}
+    $D_i(1)$ is the coaching status of person $i$ with the offer. $D_i(0)$ is the status
+    without the offer. We observe only one of the two.
+  \end{block}
+  \begin{readme}[Link to module A1]
+    This is an experiment with non-compliance. Module A1 compared people by the offer
+    and called the result the intention-to-treat effect (ITT). The ITT is the reduced
+    form of this module.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Four types of people}
+  \footnotesize
+  \begin{center}
+  \begin{tikzpicture}[font=\footnotesize,
+      cell/.style={draw=white, line width=1.5pt, minimum width=50mm, minimum height=12mm,
+                   align=center},
+      head/.style={font=\footnotesize, align=center}]
+    \node[cell, fill=gray!12]   (nt) at (0, 0)      {\textbf{Never-taker}\\ never coached};
+    \node[cell, fill=accent!16] (co) at (5.1, 0)    {\textbf{Complier}\\ coached only with the offer};
+    \node[cell, fill=orange!14] (de) at (0, -1.3)   {\textbf{Defier}\\ coached only without the offer};
+    \node[cell, fill=green!14]  (at) at (5.1, -1.3) {\textbf{Always-taker}\\ always coached};
+    \node[head] at (0, 1.05)   {$D(1) = 0$\\ not coached with the offer};
+    \node[head] at (5.1, 1.05) {$D(1) = 1$\\ coached with the offer};
+    \node[head, anchor=east] at (-2.7, 0)    {$D(0) = 0$\\ not coached without the offer};
+    \node[head, anchor=east] at (-2.7, -1.3) {$D(0) = 1$\\ coached without the offer};
+  \end{tikzpicture}
+  \end{center}
+  \begin{readme}[Why the type of a person is not observed]
+    We see $D(1)$ for people with the offer and $D(0)$ for people without it, never
+    both. A coached person with the offer can be a complier or an always-taker.
+  \end{readme}
+  \begin{takeaway}[Which type the instrument can move]
+    The offer changes the coaching status of compliers and defiers only. Always-takers
+    and never-takers behave the same with and without the offer.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Monotonicity: the offer moves nobody away from coaching}
+  \footnotesize
+  \textbf{Monotonicity} means that $D_i(1) \geq D_i(0)$ for every person: there are no
+  defiers. Under this assumption the two take-up rates reveal the shares of the three
+  remaining types.
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.45\textheight,keepaspectratio]{cha14_types.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{takeaway}[What the figure shows]
+    Without the offer, $31\%$ are coached. These people are always-takers. With the
+    offer, $70\%$ are coached: always-takers and compliers. The difference of
+    $\mathbf{39}$ percentage points is the share of compliers. The remaining $30\%$ are
+    never-takers.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{IV estimates the average effect for compliers}
+  \footnotesize
+  \begin{block}{The LATE result (Imbens and Angrist 1994)}
+    Assume relevance, independence, exclusion and monotonicity. Then
+    \[ \frac{E[Y \mid Z=1] - E[Y \mid Z=0]}{E[D \mid Z=1] - E[D \mid Z=0]}
+       \;=\; E[\,Y(1) - Y(0) \mid \text{complier}\,] . \]
+    The right-hand side is the \textbf{local average treatment effect (LATE)}.
+  \end{block}
+  \textbf{Why only compliers count}
+  \begin{itemize}
+    \item The offer does not change the coaching status of always-takers and
+          never-takers. By exclusion, it does not change their earnings either.
+    \item The whole reduced form therefore comes from the compliers. It equals their
+          share times their average effect. The first stage is their share.
+  \end{itemize}
+  \begin{takeaway}[The relation between the ITT and the LATE]
+    $\text{ITT} = \text{share of compliers} \times \text{LATE}$. The appendix gives the
+    proof.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{The lottery recovers the effect for compliers}
+  \footnotesize
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.48\textheight,keepaspectratio]{cha14_late.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{takeaway}[What the figure shows]
+    The bars show the effect of coaching for each type, in units of $100$ euros per
+    month. The reduced form is $0.72$ and the first stage is $0.39$, so the IV estimate is
+    $0.72 / 0.39 = \mathbf{1.85}$ (standard error $0.12$). This is close to the compliers'
+    effect of $2.0$ and below the average effect of $0.3 \times 5 + 0.4 \times 2 + 0.3
+    \times 1 = 2.6$. Coached people earn $5.61$ more than uncoached people, because
+    always-takers earn more even without coaching.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: the shares of the types and the LATE}
+\begin{lstlisting}[keepspaces=true]
+# lot: the simulated lottery with columns earn, coached, offer
+take = lot.groupby("offer")["coached"].mean()    # take-up rates
+pay = lot.groupby("offer")["earn"].mean()        # mean earnings
+compliers = take[1] - take[0]                    # first stage
+itt = pay[1] - pay[0]                            # reduced form
+print(f"always-takers {take[0]:.2f}, "
+      f"never-takers {1 - take[1]:.2f}, "
+      f"compliers {compliers:.2f}")
+print(f"ITT {itt:.2f}, LATE {itt / compliers:.2f}")
+# always-takers 0.31, never-takers 0.30, compliers 0.39
+# ITT 0.72, LATE 1.85
+\end{lstlisting}
+  \begin{takeaway}[What the output shows]
+    \footnotesize
+    Two take-up rates give the shares of the three types. The function \texttt{tsls}
+    returns the same estimate with its standard error: $1.85$ and $0.12$. The $95\%$
+    interval is $[1.62,\ 2.08]$ and contains the compliers' effect of $2.0$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{What the LATE tells us, and what it leaves open}
+  \footnotesize
+  \begin{itemize}
+    \item The LATE is the average effect for the people whose treatment the instrument
+          changes. It says nothing about always-takers and never-takers, so in general
+          it differs from the average effect for everyone (ATE).
+    \item Another instrument has other compliers. Two valid instruments for the same
+          treatment can therefore give two different estimates.
+    \item The LATE answers a policy question when the policy would move the same kind
+          of people. \emph{Example:} offering coaching to more job seekers.
+  \end{itemize}
+  \begin{center}
+  \begin{tabular}{@{}p{8.6cm}p{4.6cm}@{}}
+    \toprule
+    \textbf{Special case} & \textbf{What IV estimates} \\
+    \midrule
+    The effect is the same for everyone & LATE $=$ ATE \\
+    Nobody gets the treatment without the offer (no always-takers)
+      & LATE $=$ effect on the treated \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{readme}[Links to module A1 and to the draft lottery]
+    With no always-takers, the LATE is the complier average causal effect of module A1:
+    the ITT divided by the take-up rate. In the draft lottery, $-2{,}741$ dollars is the
+    effect for men who served because of their lottery number.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Exercise A14.4 --- Shares of the types and the LATE [Math]}
+  \begin{exercise}[Exercise A14.4 (5 min)]
+    A training programme is offered at random to half of the unemployed people in a
+    region. With the offer, $70\%$ take part. Without the offer, $20\%$ take part, because
+    they find a place by other means. Mean monthly earnings one year later are $21.5$
+    with the offer and $20.5$ without it (in units of $100$ euros). Assume monotonicity.
+    \begin{enumerate}
+      \item[(a)] Compute the shares of always-takers, never-takers and compliers.
+      \item[(b)] Compute the ITT and the LATE.
+      \item[(c)] Can you compute the average effect for all unemployed people from
+            these numbers? Give a reason.
+      \item[(d)] Suppose that nobody can take part without the offer, and that the
+            other numbers stay the same. Compute the LATE again. For which group is it
+            the average effect?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A14.4}
+  \begin{solutionbox}[Solution]
+    \textbf{(a)} Always-takers take part without the offer: $0.20$. Never-takers do not
+    take part with the offer: $1 - 0.70 = 0.30$. Compliers are the rest:
+    $0.70 - 0.20 = \mathbf{0.50}$.
+    \par\smallskip
+    \textbf{(b)} $\text{ITT} = 21.5 - 20.5 = 1.0$. $\text{LATE} = 1.0 / 0.50 = \mathbf{2.0}$,
+    which is $200$ euros per month for compliers.
+    \par\smallskip
+    \textbf{(c)} No. The average effect is $0.20\,\tau_{\text{always}} + 0.50 \times 2.0 +
+    0.30\,\tau_{\text{never}}$. The offer never changes the treatment of always-takers
+    and never-takers, so the data contain no information about their effects.
+    \par\smallskip
+    \textbf{(d)} The first stage is now $0.70 - 0 = 0.70$, and
+    $\text{LATE} = 1.0 / 0.70 = \mathbf{1.43}$. Without always-takers, every participant
+    is a complier. The LATE is then the average effect for the participants (ATT).
+  \end{solutionbox}
+  \begin{mistake}
+    Dividing the ITT by the take-up rate with the offer ($0.70$) when some people take
+    part without the offer. The denominator is the difference of the two take-up rates.
+  \end{mistake}
+\end{frame}
+
+% ============================================================
+\section{Weak Instruments}
+% ============================================================
+
+\begin{frame}{IV is less precise than OLS}
+  \footnotesize
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.56\textheight,keepaspectratio]{cha14_sampling.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{takeaway}[What the figure shows]
+    In $2{,}000$ simulated samples of $10{,}000$ workers, the OLS estimates lie close
+    together around $0.137$ (standard deviation $0.0018$). The IV estimates are centred
+    on the true $0.080$, and their standard deviation of $0.0088$ is about five times as
+    large. IV uses only the $4.8\%$ of the variation in schooling that the reform explains.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{A weak instrument: dividing by a number close to zero}
+  \footnotesize
+  The IV estimate is a ratio of two estimates, the reduced form and the first stage.
+  Both contain sampling noise.
+  \begin{block}{Definition}
+    An instrument is \textbf{weak} if its effect on the treatment is small compared with
+    the sampling noise of the first stage.
+  \end{block}
+  \begin{numexample}[A reform with a small effect on schooling]
+    Suppose that the reform raises schooling by $0.15$ years and that the sample has
+    $1{,}000$ workers. The standard error of the first stage is then $0.143$ years. In
+    $95\%$ of samples the estimated first stage lies between
+    $0.15 - 1.96 \times 0.143 = -0.13$ and $0.15 + 1.96 \times 0.143 = 0.43$.
+  \end{numexample}
+  \textbf{What follows for the ratio}
+  \begin{itemize}
+    \item An estimated first stage close to zero gives a very large estimate, positive
+          or negative.
+    \item An estimated first stage with the wrong sign reverses the sign of the
+          estimate.
+    \item Across samples, the estimates are pulled towards the OLS value. The next
+          slide shows all three points.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{A weak instrument gives estimates far from the true effect}
+  \footnotesize
+  \begin{center}
+    \includegraphics[width=0.96\textwidth,height=0.50\textheight,keepaspectratio]{cha14_weak.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{takeaway}[What the figure shows]
+    Each panel shows $5{,}000$ samples of $1{,}000$ workers. With the weak instrument
+    (first stage $0.15$ years), $90\%$ of the estimates lie between $-0.76$ and $0.76$, and
+    the bars at the edges collect the $15\%$ outside the plotted range. The median of
+    $0.096$ lies between the true $0.080$ and the OLS value of $0.139$. With the strong
+    instrument (first stage $1.5$ years), $90\%$ lie between $0.05$ and $0.11$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{The first-stage F statistic measures the strength of the instrument}
+  \footnotesize
+  \begin{block}{Definition}
+    The \textbf{first-stage $F$ statistic} tests the hypothesis that all instruments have
+    a coefficient of zero in the first stage. With one instrument, $F = t^2$.
+  \end{block}
+  \begin{center}
+  \begin{tabular}{@{}p{4.9cm}p{8.3cm}@{}}
+    \toprule
+    \textbf{Source} & \textbf{Rule} \\
+    \midrule
+    Staiger and Stock (1997) & Rule of thumb: the first-stage $F$ should exceed $10$. \\
+    Lee, McCrary, Moreira and Porter (2022) & With one instrument, the usual critical
+      value of $1.96$ gives a true $5\%$ test only if $F$ exceeds $104.7$. \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{numexample}[The examples of this module]
+    Running example: $t = 22.4$ and $F = 504$. Draft lottery: $F = 15.8$. Weak reform of
+    the previous slide: mean $F$ of $2.1$.
+  \end{numexample}
+  \begin{readme}[How to use the two rules]
+    An $F$ below $10$ is a clear warning. Between $10$ and $100$, prefer the
+    Anderson--Rubin interval (appendix).
+  \end{readme}
+\end{frame}
+
+\begin{frame}[fragile]{In Python: the first-stage F statistic}
+\begin{lstlisting}[keepspaces=true]
+s1 = smf.ols("school ~ reform", df).fit()
+t = s1.tvalues["reform"]
+print(f"first stage {s1.params['reform']:.3f}, "
+      f"t = {t:.1f}, F = {t**2:.0f}")
+# first stage 1.019, t = 22.4, F = 504
+
+# With controls or several instruments: test the instruments only
+s1c = smf.ols("school ~ reform + parent", df).fit()
+F = s1c.f_test("reform = 0").fvalue
+print(f"F with the control: {F:.0f}")
+# F with the control: 589
+\end{lstlisting}
+  \begin{readme}[Two practical points]
+    \footnotesize
+    The $F$ statistic at the bottom of a regression table tests all regressors, controls
+    included. Use \texttt{f\_test} on the instruments alone. For robust standard errors,
+    fit the first stage with \texttt{cov\_type="HC1"} and run the same test.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{A weak first stage magnifies a violation of exclusion}
+  \footnotesize
+  Suppose that the reform has a small direct effect $\kappa$ on wages. The reduced form
+  is then $\pi\tau + \kappa$, and the IV estimate converges to $\tau + \kappa / \pi$.
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.45\textheight,keepaspectratio]{cha14_exclusion.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{takeaway}[What the figure shows]
+    A direct effect of $0.01$ moves the IV estimate from $0.080$ to $0.090$ when the first
+    stage is $1.0$ year. With a first stage of $0.2$ years, the same direct effect moves
+    it to $0.130$. The lines show the formula. The dots are estimates from simulated
+    samples of $2$ million workers.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{What to do when the instrument is weak}
+  \footnotesize
+  \begin{itemize}
+    \item Report the first-stage coefficient, its $F$ statistic and the reduced form.
+          The reduced form is an OLS estimate. It is unbiased even when the instrument
+          is weak.
+    \item Use a confidence interval that stays valid with a weak instrument. The
+          Anderson--Rubin interval is the standard choice (appendix).
+    \item Do not add many weak instruments to improve the fit of the first stage. The
+          bias towards OLS grows with the number of instruments (appendix).
+    \item Do not search over instruments or specifications until $F$ exceeds $10$.
+          Samples that pass the threshold by chance give biased estimates (Extended
+          Exercise A14.1).
+    \item Prefer one strong instrument with a clear argument for exclusion.
+  \end{itemize}
+  \begin{mistake}
+    Treating $F > 10$ as proof of a valid instrument. The $F$ statistic measures
+    relevance. A strong instrument that violates exclusion gives a precise estimate of
+    the wrong number.
+  \end{mistake}
+\end{frame}
+
+\begin{frame}{Exercise A14.5 --- A weak first stage and a direct effect [Math]}
+  \begin{exercise}[Exercise A14.5 (5 min)]
+    A study uses a tuition subsidy as an instrument for years of schooling. The first
+    stage is $0.50$ years with a standard error of $0.20$. The 2SLS estimate of the
+    return to one year of schooling is $0.12$.
+    \begin{enumerate}
+      \item[(a)] Compute the first-stage $F$ statistic. Is the instrument strong by the
+            rule of thumb?
+      \item[(b)] Suppose that the subsidy also raises the log wage directly by
+            $\kappa = 0.02$, because students with a subsidy work less beside their
+            studies and get better grades. The true return is $0.08$. To which value
+            does the IV estimate converge?
+      \item[(c)] How large would the first stage have to be for the same $\kappa$ to
+            cause a bias of $0.01$?
+      \item[(d)] Which of the two problems, the one in (a) or the one in (b), does a
+            larger sample solve?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A14.5}
+  \begin{solutionbox}[Solution]
+    \textbf{(a)} $t = 0.50 / 0.20 = 2.5$ and $F = 2.5^2 = \mathbf{6.25}$. This is below $10$,
+    so the instrument is weak by the rule of thumb.
+    \par\smallskip
+    \textbf{(b)} The estimate converges to $\tau + \kappa/\pi = 0.08 + 0.02 / 0.50 =
+    \mathbf{0.12}$. A direct effect of two per cent is enough to explain the whole gap
+    between the estimate of $0.12$ and a true return of $0.08$.
+    \par\smallskip
+    \textbf{(c)} $\kappa / \pi = 0.01$ gives $\pi = 0.02 / 0.01 = \mathbf{2.0}$ years, four
+    times the actual first stage.
+    \par\smallskip
+    \textbf{(d)} The problem in (a). The standard error of the first stage falls with the
+    sample size, so $F$ grows. The bias $\kappa / \pi$ in (b) does not depend on the
+    sample size.
+  \end{solutionbox}
+  \begin{readme}[What the two parts have in common]
+    \footnotesize
+    The first stage $\pi$ is the denominator in both problems. A small $\pi$ makes the
+    estimate noisy, and it multiplies every violation of exclusion.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{Extended Exercise A14.1 --- Instruments of different strength [Python]}
+  \begin{longexercise}[Extended Exercise A14.1 (15 min)]
+    The function \texttt{one\_sample(rng, pi)} in the notebook draws $1{,}000$ workers from
+    the running example with a first stage of \texttt{pi} years. It returns the Wald
+    estimate and the first-stage $F$ statistic. The true effect is $0.08$.
+    \begin{enumerate}\setlength{\itemsep}{1pt}
+      \item Draw $5{,}000$ samples for each first stage in $\{0.15,\ 0.45,\ 1.5\}$, each time
+            from a fresh \texttt{np.random.default\_rng(2024)}.
+      \item Report the mean $F$, the median estimate, the central $90\%$ range and the
+            share of samples with $F > 10$.
+      \item For the first stage of $0.45$, compute the median estimate for the samples
+            with $F > 10$ and for those with $F \leq 10$.
+      \item Explain part 3. What follows for a researcher who reports IV estimates only
+            when $F$ exceeds $10$?
+    \end{enumerate}
+  \end{longexercise}
+  \begin{labnote}
+    The worked solution sits in the lab notebook under \emph{Lecture exercises ---
+    worked Python solutions}: the cell headed \emph{Extended Exercise A14.1}.
+  \end{labnote}
+\end{frame}
+
+\begin{frame}[fragile]{Solution --- Extended Exercise A14.1 (1/2)}
+  \begin{solutionbox}[Solution: code and output]
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,keepspaces=true]
+for pi in [0.15, 0.45, 1.5]:
+    rng = np.random.default_rng(2024)
+    res = np.array([one_sample(rng, pi) for _ in range(5000)])
+    est, F = res[:, 0], res[:, 1]
+    lo, med, hi = np.percentile(est, [5, 50, 95])
+    print(f"pi {pi:4.2f}: mean F {F.mean():5.1f}, median {med:.3f}, "
+          f"90% in [{lo:5.2f}, {hi:4.2f}], F>10: {(F > 10).mean():.2f}")
+    if pi == 0.45:                                  # part 3
+        print(f"   F > 10: {np.median(est[F > 10]):.3f}, "
+              f"F <= 10: {np.median(est[F <= 10]):.3f}")
+# pi 0.15: mean F   2.1, median 0.096, 90% in [-0.76, 0.76], F>10: 0.02
+# pi 0.45: mean F  10.9, median 0.078, 90% in [-0.07, 0.18], F>10: 0.50
+#    F > 10: 0.092, F <= 10: 0.054
+# pi 1.50: mean F 110.6, median 0.079, 90% in [ 0.05, 0.11], F>10: 1.00
+\end{lstlisting}
+  \end{solutionbox}
+\end{frame}
+
+\begin{frame}{Solution --- Extended Exercise A14.1 (2/2)}
+  \begin{solutionbox}[Solution: reading the output]
+    \textbf{Part 2.} The mean $F$ rises from $2.1$ to $10.9$ and $110.6$. With the weakest
+    instrument, the central range is $0.76 - (-0.76) = 1.52$ wide. With the strongest it
+    is $0.11 - 0.05 = 0.06$ wide, about $25$ times narrower. The weak median of $0.096$
+    lies between the true $0.080$ and the OLS value of $0.139$.
+    \par\smallskip
+    \textbf{Part 3.} Over all samples with a first stage of $0.45$, the median is $0.078$.
+    In the samples with $F > 10$ it is $\mathbf{0.092}$. In the samples with $F \leq 10$ it
+    is $0.054$.
+    \par\smallskip
+    \textbf{Part 4.} $F$ is large in samples in which the estimated first stage is large
+    by chance. In these samples the people born after the reform happen to have higher
+    ability. Ability also raises wages directly, so the reduced form rises by more than
+    the first stage explains. The ratio is then above the true effect.
+  \end{solutionbox}
+  \begin{takeaway}[What follows for practice]
+    \footnotesize
+    A researcher who reports IV estimates only when $F$ exceeds $10$ reports estimates
+    that are biased towards OLS. Choose the instrument before looking at the first
+    stage, and report the result whatever the value of $F$ is.
+  \end{takeaway}
+\end{frame}
+
+% ============================================================
+\section{Practice}
+% ============================================================
+
+\begin{frame}{Where instruments come from}
+  \footnotesize
+  \begin{center}
+  \begin{tabular}{@{}p{2.9cm}p{4.0cm}p{2.6cm}p{4.0cm}@{}}
+    \toprule
+    \textbf{Source} & \textbf{Instrument} & \textbf{Treatment} & \textbf{Question for exclusion} \\
+    \midrule
+    A lottery & a draft lottery number, a randomised offer of coaching
+      & military service, coaching & Does the lottery outcome change behaviour in
+      other ways? \\[3pt]
+    A rule or a reform & the school-leaving age, the quarter of birth
+      & years of schooling & Did anything else change for the affected group? \\[3pt]
+    Random assignment to a decision maker & a judge who is stricter than other judges
+      & a prison sentence & Does the judge affect the outcome in other ways? \\[3pt]
+    Geography & the distance to the nearest college (Card 1995)
+      & years of schooling & Do families near a college differ in other ways? \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{takeaway}[What the sources have in common]
+    In each case, something outside the control of the person changes the treatment. A
+    good instrument usually comes from detailed knowledge of a rule, a lottery or an
+    administrative procedure. A variable that only correlates with the treatment is
+    not enough.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Arguing for exclusion: list every path from the instrument to the outcome}
+  \footnotesize
+  \begin{center}
+  \begin{tikzpicture}[font=\small, >={Latex},
+      box/.style={draw, rounded corners=2pt, minimum width=14mm, minimum height=7mm}]
+    \node[box, fill=gray!12]   (Z) at (0, 0)   {$Z$};
+    \node[box, fill=accent!16] (D) at (4.2, 0) {$D$};
+    \node[box, fill=green!14]  (Y) at (8.4, 0) {$Y$};
+    \node[box, fill=orange!14, dashed] (W) at (4.2, -1.25) {$W$};
+    \draw[->, thick] (Z) -- node[above, font=\scriptsize] {first stage $\pi$} (D);
+    \draw[->, thick] (D) -- node[above, font=\scriptsize] {effect $\tau$} (Y);
+    \draw[->, dashed, orange!75!black] (Z) -- (W);
+    \draw[->, dashed, orange!75!black] (W) --
+      node[below right, font=\scriptsize, text=black] {a second path: exclusion fails} (Y);
+  \end{tikzpicture}
+  \end{center}
+  \textbf{Method.} Write down every way in which the instrument could change the
+  outcome. Each path that does not run through $D$ must be ruled out by an argument or
+  by evidence. A remaining path with effect $\kappa$ adds $\kappa / \pi$ to the estimate.
+  \begin{center}
+  \begin{tabular}{@{}p{3.2cm}p{10.2cm}@{}}
+    \toprule
+    \textbf{Instrument} & \textbf{A second path that critics have named} \\
+    \midrule
+    Quarter of birth & The season of birth may be related to family background. The age
+      at school entry may affect learning directly. \\
+    Draft lottery & Men with low numbers stayed in college to avoid the draft. The
+      lottery then changed their schooling as well. \\
+    School reform & People born later enter a different labour market. \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Checks that the data allow}
+  \footnotesize
+  \begin{center}
+  \begin{tabular}{@{}p{2.5cm}p{6.2cm}p{4.7cm}@{}}
+    \toprule
+    \textbf{Check} & \textbf{What to compute} & \textbf{What it can show} \\
+    \midrule
+    First stage & the coefficient on $Z$ and its $F$ statistic & relevance \\
+    Balance & a regression on $Z$ of each covariate that was fixed before $Z$
+      & doubts about independence if the groups differ \\
+    Placebo sample & the reduced form in a group in which $Z$ cannot change $D$
+      & a second path, if the reduced form differs from zero \\
+    Placebo outcome & the reduced form for an outcome that $D$ cannot change
+      & the same \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{numexample}[Balance in the running example]
+    A regression of parents' education on the reform gives $-0.017$ (standard error
+    $0.020$). The two birth groups do not differ in this covariate.
+  \end{numexample}
+  \begin{mistake}
+    Presenting these checks as proof of exclusion. They can reject an instrument. They
+    cannot confirm it, because a second path may run through an unmeasured variable.
+  \end{mistake}
+\end{frame}
+
+\begin{frame}{Exercise A14.6 --- Is this a valid instrument? [Concept]}
+  \begin{exercise}[Exercise A14.6 (5 min)]
+    For each proposal, go through relevance, independence and exclusion. Say which
+    condition is most in doubt.
+    \begin{enumerate}
+      \item[(a)] \textbf{Treatment:} a prison sentence. \textbf{Outcome:} employment five
+            years later. \textbf{Instrument:} the strictness of the judge. The court
+            assigns cases to judges at random.
+      \item[(b)] \textbf{Treatment:} the number of police officers in a city.
+            \textbf{Outcome:} the crime rate. \textbf{Instrument:} the number of police
+            officers in the same city five years earlier.
+      \item[(c)] \textbf{Treatment:} private health insurance. \textbf{Outcome:} health.
+            \textbf{Instrument:} household income.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}{Solution --- Exercise A14.6}
+  \begin{solutionbox}[Solution]
+    \textbf{(a) A credible design, with one open question.} Relevance can be tested:
+    strict judges send more defendants to prison. Independence holds because cases are
+    assigned at random. Exclusion is most in doubt. A strict judge may also impose
+    higher fines or longer probation, and these can affect employment. Monotonicity
+    requires that a strict judge is at least as strict for every defendant.
+    \par\smallskip
+    \textbf{(b) Not valid.} Relevance holds, because police numbers change slowly.
+    Independence fails. The city chose the earlier number in response to crime at that
+    time, and crime persists over the years. A lagged value of an endogenous variable
+    has the same problem as the variable itself.
+    \par\smallskip
+    \textbf{(c) Not valid.} Relevance holds. Exclusion fails, because income affects
+    health through food, housing and working conditions. Independence fails as well:
+    income is related to education and to other causes of health.
+  \end{solutionbox}
+  \begin{mistake}
+    Choosing an instrument because it predicts the treatment well. Relevance is the
+    only condition that data can confirm.
+  \end{mistake}
+\end{frame}
+
+\begin{frame}{Extended Exercise A14.2 --- Does tutoring raise exam scores? [Integrative]}
+  \begin{longexercise}[Extended Exercise A14.2 (15 min)]
+    A university invites $1{,}000$ of its $2{,}000$ first-year students, chosen at random,
+    to a tutoring programme. Students decide themselves whether they attend.
+    \par\vspace{2pt}
+    \centering
+    \begin{tabular}{@{}lrr@{}}
+      \toprule
+       & \textbf{Invited} & \textbf{Not invited} \\
+      \midrule
+      Share who attend tutoring & $0.45$ & $0.05$ \\
+      Mean exam score in points & $62.4$ & $61.0$ \\
+      \bottomrule
+    \end{tabular}
+    \par\vspace{1pt}
+    \raggedright
+    The score has a standard deviation of $12$ points in both groups. Students who
+    attend score $65.8$ on average, the others $60.3$.
+    \begin{enumerate}\setlength{\itemsep}{1pt}
+      \item Why is $65.8 - 60.3$ a poor estimate of the effect of tutoring?
+      \item Compute the first stage, its standard error and its $F$ statistic.
+      \item Compute the reduced form, the Wald estimate and an approximate $95\%$ interval.
+      \item Give the shares of the three types. Whose effect does the estimate measure?
+      \item Suppose that the invitation itself raises scores by $0.4$ points. What is
+            the effect of tutoring then?
+    \end{enumerate}
+  \end{longexercise}
+\end{frame}
+
+\begin{frame}{Solution --- Extended Exercise A14.2 (1/2)}
+  \begin{solutionbox}[Solution: parts 1 to 3]
+    \textbf{Part 1.} Students choose whether to attend. Those who attend may be more
+    motivated, or they may be weaker students who seek help. The gap of
+    $65.8 - 60.3 = 5.5$ points mixes the effect of tutoring with these differences.
+    \par\smallskip
+    \textbf{Part 2.} The first stage is $0.45 - 0.05 = \mathbf{0.40}$. Its standard error is
+    \[ \sqrt{\frac{0.45 \times 0.55}{1000} + \frac{0.05 \times 0.95}{1000}}
+       = \sqrt{0.000295} = 0.0172 . \]
+    The $t$ statistic is $0.40 / 0.0172 = 23.3$, so $F$ is about $540$. The instrument is
+    strong.
+    \par\smallskip
+    \textbf{Part 3.} The reduced form is $62.4 - 61.0 = \mathbf{1.4}$ points. Its standard
+    error is $\sqrt{12^2/1000 + 12^2/1000} = \sqrt{0.288} = 0.537$. The Wald estimate is
+    $1.4 / 0.40 = \mathbf{3.5}$ points. As in Exercise A14.2, the approximate standard
+    error is $0.537 / 0.40 = 1.34$. The interval is $3.5 \pm 1.96 \times 1.34$, which is
+    $[0.87,\ 6.13]$.
+  \end{solutionbox}
+\end{frame}
+
+\begin{frame}{Solution --- Extended Exercise A14.2 (2/2)}
+  \begin{solutionbox}[Solution: parts 4 and 5]
+    \textbf{Part 4.} Always-takers attend without a letter: $5\%$. Never-takers do not
+    attend with a letter: $1 - 0.45 = 55\%$. Compliers attend only with a letter:
+    $0.45 - 0.05 = 40\%$. The estimate of $3.5$ points is the average effect for the
+    compliers. It says nothing about the students who attend in any case, or about
+    those whom a letter does not move.
+    \par\smallskip
+    \textbf{Part 5.} With a direct effect of $0.4$ points, the part of the reduced form
+    that runs through tutoring is $1.4 - 0.4 = 1.0$. The effect of tutoring is then
+    $1.0 / 0.40 = \mathbf{2.5}$ points. The bias is $\kappa / \pi = 0.4 / 0.40 = 1.0$ point.
+  \end{solutionbox}
+  \begin{takeaway}[What a report on this study contains]
+    \footnotesize
+    The first stage of $0.40$ with $F$ of about $540$. The reduced form of $1.4$ points
+    (standard error $0.54$). The IV estimate of $3.5$ points with the interval
+    $[0.87,\ 6.13]$. The simple comparison of $5.5$ points as a benchmark. A discussion of
+    the direct effect of the letter.
+  \end{takeaway}
+\end{frame}
+
+% ============================================================
+\section{Python Lab}
+% ============================================================
+
+\begin{frame}{Python lab --- run it live in the notebook}
+  \begin{labnote}[Companion notebook: \texttt{advanced\_14\_instrumental\_variables\_lab.ipynb}]
+    The code of this section is meant to be demonstrated live. The notebook has these
+    sections:
+    \begin{itemize}
+      \item \S1 Simulate the schooling data and see the bias of OLS.
+      \item \S2 First stage, reduced form and the Wald estimator.
+      \item \S3 Two-stage least squares by hand, with correct standard errors.
+      \item \S4 The coaching lottery: types, LATE and ATE.
+      \item \S5 Weak instruments in a simulation.
+      \item \S6 Validity checks, and \texttt{linearmodels} as the tool in practice.
+      \item Lecture exercises: worked Python solutions for Exercise A14.3 and
+            Extended Exercise A14.1.
+      \item \S7 Exercises for self-study.
+    \end{itemize}
+    All data are simulated with \texttt{np.random.default\_rng(2024)}. The notebook
+    needs only \texttt{numpy}, \texttt{pandas}, \texttt{matplotlib} and
+    \texttt{statsmodels}, and its numbers equal the numbers on these slides.
+  \end{labnote}
+\end{frame}
+
+\begin{frame}[fragile]{Lab step 1: simulate the data and see the bias of OLS}
+\begin{lstlisting}[keepspaces=true]
+import numpy as np, pandas as pd
+import statsmodels.formula.api as smf
+
+rng = np.random.default_rng(2024)
+n = 10_000
+ability = rng.normal(0, 1, n)            # not observed in practice
+parent = rng.normal(0, 1, n)             # parents' education
+reform = rng.binomial(1, 0.5, n)         # born after the reform
+school = (11 + 1.0*reform + 1.5*ability + 0.8*parent
+          + rng.normal(0, 1.5, n))
+lwage = (1.5 + 0.08*school + 0.15*ability + 0.10*parent
+         + rng.normal(0, 0.4, n))
+df = pd.DataFrame(dict(lwage=lwage, school=school,
+                       reform=reform, parent=parent))
+ols = smf.ols("lwage ~ school", df).fit()
+print(f"OLS {ols.params['school']:.3f} (true effect 0.080)")
+# OLS 0.137 (true effect 0.080)
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Lab step 2: the four numbers of an IV study}
+\begin{lstlisting}[keepspaces=true]
+first = smf.ols("school ~ reform", df).fit()
+reduced = smf.ols("lwage ~ reform", df).fit()
+one = np.ones(len(df))
+b, se = tsls(df["lwage"].values,                    # tsls: see 2SLS section
+             np.column_stack([one, df["school"]]),
+             np.column_stack([one, df["reform"]]))
+
+print(f"OLS          {ols.params['school']:.3f}")
+print(f"first stage  {first.params['reform']:.3f}, "
+      f"F = {first.tvalues['reform']**2:.0f}")
+print(f"reduced form {reduced.params['reform']:.3f}")
+print(f"2SLS         {b[1]:.3f} (SE {se[1]:.4f})")
+# OLS          0.137
+# first stage  1.019, F = 504
+# reduced form 0.086
+# 2SLS         0.085 (SE 0.0086)
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Lab step 3: the coaching lottery with three types}
+\begin{lstlisting}[keepspaces=true]
+rng = np.random.default_rng(2024)
+n = 20_000
+kind = rng.choice(["always", "complier", "never"], size=n,
+                  p=[0.3, 0.4, 0.3])        # not observed in practice
+offer = rng.binomial(1, 0.5, n)
+coached = np.where(kind == "always", 1,
+                   np.where(kind == "complier", offer, 0))
+base = pd.Series(kind).map(
+    {"always": 22.0, "complier": 20.0, "never": 19.0}).values
+effect = pd.Series(kind).map(
+    {"always": 5.0, "complier": 2.0, "never": 1.0}).values
+earn = base + rng.normal(0, 2, n) + effect*coached
+lot = pd.DataFrame(dict(earn=earn, coached=coached, offer=offer))
+naive = (lot.earn[lot.coached == 1].mean()
+         - lot.earn[lot.coached == 0].mean())
+print(f"coached minus uncoached: {naive:.2f}, ATE: {effect.mean():.2f}")
+# coached minus uncoached: 5.61, ATE: 2.61
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{In practice: \texttt{linearmodels}}
+\begin{lstlisting}[keepspaces=true]
+# pip install linearmodels   (not part of the course environment)
+from linearmodels.iv import IV2SLS
+
+iv = IV2SLS.from_formula(
+    "lwage ~ 1 + parent + [school ~ reform]", df).fit()
+print(f"2SLS {iv.params['school']:.4f}, "
+      f"SE {iv.std_errors['school']:.4f}")
+print(iv.first_stage.diagnostics[["partial.rsquared", "f.stat"]])
+# 2SLS 0.0864, SE 0.0083
+#         partial.rsquared      f.stat
+# school          0.055596  588.499833
+\end{lstlisting}
+  \begin{readme}[How to read the call]
+    \footnotesize
+    The square brackets hold the endogenous treatment and its instruments. Controls
+    stand outside the brackets and enter both stages. The default standard errors are
+    robust to heteroskedasticity. The output was produced with \texttt{linearmodels}
+    6.1 on the simulated sample, and it equals the result of Exercise A14.3.
+  \end{readme}
+\end{frame}
+
+% ============================================================
+\section{Summary}
+% ============================================================
+
+\begin{frame}{Module A14 in one slide}
+  \begin{block}{What we accomplished}
+    We estimated a causal effect although an important confounder was not observed.
+    The tool was an instrument: a variable that changes the treatment and has no other
+    path to the outcome.
+  \end{block}
+  \footnotesize
+  \begin{itemize}
+    \item \textbf{Endogeneity.} OLS gave $0.137$ for a true effect of $0.080$, and a
+          larger sample did not help.
+    \item \textbf{Three conditions.} Relevance, independence and exclusion. Data can
+          test relevance only.
+    \item \textbf{Wald estimator.} Reduced form divided by first stage:
+          $0.0864 / 1.019 = 0.085$.
+    \item \textbf{2SLS.} The regression version, with controls in both stages and
+          standard errors from residuals with the observed treatment.
+    \item \textbf{LATE.} With effects that differ, IV estimates the average effect for
+          compliers: $1.85$ in the lottery, where the average effect for all is $2.6$.
+    \item \textbf{Weak instruments.} A small first stage gives noisy estimates that are
+          pulled towards OLS, and it magnifies violations of exclusion.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Key formulas at a glance}
+  \footnotesize
+  \begin{description}
+    \item[Endogeneity] $\mathrm{Cov}(D, \varepsilon) \neq 0$. OLS converges to
+      $\tau + \mathrm{Cov}(D, \varepsilon) / \mathrm{Var}(D)$.
+    \item[Wald estimator] $\hat\tau = \dfrac{\bar Y_{Z=1} - \bar Y_{Z=0}}
+      {\bar D_{Z=1} - \bar D_{Z=0}} = \dfrac{\text{reduced form}}{\text{first stage}}$.
+    \item[IV with covariances] $\tau = \mathrm{Cov}(Y, Z) / \mathrm{Cov}(D, Z)$.
+    \item[2SLS] First stage: $D$ on $Z$ and $X$. Second stage: $Y$ on $\hat D$ and $X$.
+      Residuals for the standard errors: $Y - \hat\alpha - \hat\tau D - \hat\beta X$.
+    \item[LATE] $E[\,Y(1) - Y(0) \mid \text{complier}\,] =
+      \text{ITT} / \text{share of compliers}$.
+    \item[Shares of the types] Always-takers $E[D \mid Z=0]$, never-takers
+      $1 - E[D \mid Z=1]$, compliers $E[D \mid Z=1] - E[D \mid Z=0]$.
+    \item[First-stage $F$] With one instrument, $F = t^2 =
+      (\hat\pi / \mathrm{SE}(\hat\pi))^2$.
+    \item[Violated exclusion] With a direct effect $\kappa$ of $Z$ on $Y$, IV converges
+      to $\tau + \kappa / \pi$.
+  \end{description}
+\end{frame}
+
+\begin{frame}{Vocabulary checklist}
+  \footnotesize
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Term} & \textbf{Meaning} \\
+    \midrule
+    endogenous treatment & a treatment that is correlated with the error term \\
+    instrument & a variable that changes $D$ and affects $Y$ only through $D$ \\
+    first stage & the effect of the instrument on the treatment \\
+    reduced form & the effect of the instrument on the outcome (the ITT) \\
+    Wald estimator & reduced form divided by first stage, for a binary instrument \\
+    two-stage least squares & IV as two regressions, with controls and any instrument \\
+    exclusion restriction & the instrument has no path to $Y$ other than through $D$ \\
+    complier & a person who takes the treatment only when the instrument says so \\
+    monotonicity & the instrument moves nobody away from the treatment \\
+    LATE & the average effect for compliers \\
+    weak instrument & an instrument with a small first stage relative to its noise \\
+    first-stage $F$ & the test statistic for the instruments in the first stage \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Decision rules of thumb}
+  \footnotesize
+  \begin{itemize}
+    \item Start with the causal question and the source of endogeneity. Then ask
+          which rule, lottery or procedure changes the treatment from outside.
+    \item Report four regressions: OLS, the first stage with its $F$ statistic, the
+          reduced form, and 2SLS.
+    \item If the first-stage $F$ is below $10$, treat the instrument as weak. Report
+          the reduced form and an Anderson--Rubin interval.
+    \item Take standard errors from a 2SLS routine or from the matrix formula. Never
+          take them from a manual second stage.
+    \item Put every control into both stages. Use only controls that were fixed before
+          the instrument.
+    \item Argue for exclusion path by path. Show a balance table and placebo checks.
+    \item Say who the compliers are, and for which policy question their effect is
+          the relevant one.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Common pitfalls}
+  \begin{alertblock}{Don't}
+    \begin{enumerate}
+      \item Take a strong first stage as evidence that the instrument is valid.
+      \item Report the standard error that a manual second stage prints.
+      \item Use a control in one stage only, or a control that the treatment changes.
+      \item Read the LATE as the average effect for everyone.
+      \item Divide the ITT by the take-up rate with the offer when some people get
+            the treatment without the offer.
+      \item Try several instruments and report the one with $F$ above $10$.
+    \end{enumerate}
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \scriptsize
+  \begin{readme}[{{Quick self-assessment}}]
+    \begin{enumerate}
+      \item With $200{,}000$ observations OLS gives $0.137$, and the true effect is
+            $0.080$. Why does the large sample not help?
+      \item The reduced form is $0.06$ and the first stage is $0.75$. What is the Wald
+            estimate?
+      \item Which of the three conditions can data test, and with which regression?
+      \item Take-up is $0.60$ with the offer and $0.10$ without it. The ITT is $1.5$.
+            Give the shares of the three types and the LATE.
+      \item The first stage is $0.30$ with a standard error of $0.10$. Compute $F$. Is
+            the instrument weak by the rule of thumb?
+      \item The instrument has a direct effect of $0.03$ on the outcome, and the first
+            stage is $0.5$. How large is the bias of the IV estimate?
+    \end{enumerate}
+  \end{readme}
+  \begin{takeaway}[{{Answers}}]
+    (1) The bias $\mathrm{Cov}(D,\varepsilon)/\mathrm{Var}(D)$ does not depend on the
+    sample size. Only the variance falls. (2) $0.06 / 0.75 = 0.08$. (3) Relevance, with
+    the first stage. (4) Always-takers $0.10$, never-takers $0.40$, compliers $0.50$.
+    LATE $= 1.5 / 0.50 = 3.0$. (5) $t = 3.0$ and $F = 9.0$, which is below $10$: weak.
+    (6) $\kappa / \pi = 0.03 / 0.5 = 0.06$.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Five things to remember}
+  \begin{takeaway}[Module A14 in five lines]
+    \begin{enumerate}
+      \item A larger sample does not remove the bias that an unobserved confounder
+            causes.
+      \item An instrument must be relevant, as good as randomly assigned, and without
+            a direct path to the outcome. Data can test the first condition only.
+      \item The IV estimate is the reduced form divided by the first stage. Show both
+            regressions.
+      \item The estimate is the average effect for compliers. It can differ from the
+            average effect for everyone.
+      \item A weak first stage makes the estimate noisy, and it multiplies every
+            violation of exclusion.
+    \end{enumerate}
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{What's next}
+  \begin{itemize}
+    \item \textbf{Module A15, Difference-in-Differences and Panel Data.} A policy
+          changes for some units and not for others, and we observe both groups before
+          and after the change. The method needs no instrument. It needs parallel
+          trends.
+    \item \textbf{Module A16, Regression Discontinuity.} A rule assigns the treatment
+          at a cutoff. In the fuzzy design the cutoff changes only the probability of
+          treatment. The estimate is then a Wald ratio at the cutoff: the cutoff is
+          the instrument, and the result is a LATE for people near the cutoff.
+    \item \textbf{Module A1, Randomised Controlled Trials.} The lottery of this module
+          is an experiment with non-compliance. Module A1 covers the design of such
+          experiments.
+    \item \textbf{The lab notebook} repeats every number of this module and adds four
+          exercises for self-study.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\appendix
+\AtBeginSection[]{}
+\section{Appendix: optional and advanced material}
+% ============================================================
+
+\begin{frame}{Appendix --- what is in here, and why}
+  \footnotesize
+  Nothing in the appendix is needed to follow the module: each slide is a formal
+  derivation, a longer worked exercise, or a side topic. Read it when you want the
+  full story, or when a later chapter sends you back here.
+  \begin{block}{Contents of the appendix}
+    \begin{itemize}
+      \item \textbf{IV as a ratio of covariances.} The derivation behind the Wald
+            estimator. The main flow uses only the result.
+      \item \textbf{Standard errors of a manual second stage.} The formula behind the
+            numbers $0.0103$ and $0.0086$.
+      \item \textbf{The LATE result.} A proof sketch, and how to count and describe
+            compliers.
+      \item \textbf{The overidentification test.} A test for studies with several
+            instruments, and its limits.
+      \item \textbf{Measurement error and reverse causality.} The two other sources of
+            endogeneity, which the main flow only names.
+      \item \textbf{Many weak instruments and Anderson--Rubin intervals.} Two topics
+            for readers who meet a weak first stage in their own work.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{IV as a ratio of covariances}
+  \footnotesize
+  Start from the causal model $Y = \alpha + \tau D + \varepsilon$ and take the covariance
+  of both sides with the instrument $Z$:
+  \[ \mathrm{Cov}(Y, Z) = \tau\,\mathrm{Cov}(D, Z) + \mathrm{Cov}(\varepsilon, Z) . \]
+  Independence and exclusion give $\mathrm{Cov}(\varepsilon, Z) = 0$. Relevance gives
+  $\mathrm{Cov}(D, Z) \neq 0$. Therefore
+  \[ \tau = \frac{\mathrm{Cov}(Y, Z)}{\mathrm{Cov}(D, Z)}
+          = \frac{\mathrm{Cov}(Y, Z) / \mathrm{Var}(Z)}{\mathrm{Cov}(D, Z) / \mathrm{Var}(Z)}
+          = \frac{\text{reduced form}}{\text{first stage}} . \]
+  \vspace{-3mm}
+  \begin{readme}[The binary case]
+    For a binary $Z$ with $P(Z = 1) = p$, we have $\mathrm{Cov}(Y, Z) = p(1-p)\,
+    (E[Y \mid Z=1] - E[Y \mid Z=0])$, and the same holds for $D$. The factor $p(1-p)$
+    cancels, and the ratio is the Wald estimator.
+  \end{readme}
+  \begin{takeaway}[Comparison with OLS]
+    OLS computes $\mathrm{Cov}(Y, D) / \mathrm{Var}(D) = \tau + \mathrm{Cov}(\varepsilon, D)
+    / \mathrm{Var}(D)$. IV replaces $D$ by $Z$ in both covariances, and the term with
+    $\varepsilon$ drops out. With several regressors the formula is
+    $\hat\beta = (\hat X'X)^{-1} \hat X'y$ with $\hat X = Z(Z'Z)^{-1}Z'X$, which is the code
+    of the function \texttt{tsls}.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Why the manual second stage gets the standard error wrong}
+  \footnotesize
+  The variance of the 2SLS estimator is estimated by $\hat\sigma^2 (\hat X'\hat X)^{-1}$.
+  The two procedures differ in $\hat\sigma^2$. Let $v = D - \hat D$ be the first-stage
+  residual.
+  \begin{align*}
+    \text{Correct:}\quad & \hat\sigma^2 = \tfrac{1}{n-k} \textstyle\sum_i
+       (Y_i - \hat\alpha - \hat\tau D_i)^2 && \text{estimates } \mathrm{Var}(\varepsilon) \\
+    \text{Manual:}\quad  & \tilde\sigma^2 = \tfrac{1}{n-k} \textstyle\sum_i
+       (Y_i - \hat\alpha - \hat\tau \hat D_i)^2 && \text{estimates }
+       \mathrm{Var}(\varepsilon + \tau v)
+  \end{align*}
+  \vspace{-5mm}
+  \begin{numexample}[The running example]
+    In the model, $\varepsilon = 0.15 A + 0.10 X + e$ and $v = 1.5 A + 0.8 X + \eta$. The
+    standard deviations are $1$ for $A$ and $X$, $0.4$ for $e$ and $1.5$ for $\eta$. So
+    $\mathrm{Var}(\varepsilon) = 0.15^2 + 0.10^2 + 0.4^2 = 0.1925$,
+    $\mathrm{Var}(v) = 1.5^2 + 0.8^2 + 1.5^2 = 5.14$ and
+    $\mathrm{Cov}(\varepsilon, v) = 0.15 \times 1.5 + 0.10 \times 0.8 = 0.305$. Then
+    $\mathrm{Var}(\varepsilon + \tau v) = 0.1925 + 0.08^2 \times 5.14 + 2 \times 0.08 \times
+    0.305 = 0.2742$. The ratio of the two standard errors is
+    $\sqrt{0.2742 / 0.1925} = 1.19$. The sample gave $0.0103 / 0.0086 = 1.20$.
+  \end{numexample}
+  \begin{takeaway}[The direction of the error]
+    The manual standard error is too large if $\tau^2\,\mathrm{Var}(v) + 2\tau\,
+    \mathrm{Cov}(\varepsilon, v) > 0$, as in the example. It is too small if this sum is
+    negative.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Proof sketch of the LATE result}
+  \footnotesize
+  Write the observed outcome as $Y = Y(0) + (Y(1) - Y(0))\,D$ and the observed
+  treatment as $D = D(Z)$.
+  \begin{enumerate}
+    \item \textbf{Reduced form.} By exclusion, $Z$ changes $Y$ only through $D$. By
+          independence, the groups with $Z = 1$ and $Z = 0$ have the same potential
+          outcomes and potential treatments on average. Therefore
+          \[ E[Y \mid Z=1] - E[Y \mid Z=0] = E[\,(Y(1) - Y(0))\,(D(1) - D(0))\,] . \]
+    \item \textbf{Types.} The difference $D(1) - D(0)$ is $1$ for compliers, $0$ for
+          always-takers and never-takers, and $-1$ for defiers. Monotonicity rules out
+          defiers. The right-hand side is then
+          $E[\,Y(1) - Y(0) \mid \text{complier}\,] \times P(\text{complier})$.
+    \item \textbf{First stage.} In the same way,
+          $E[D \mid Z=1] - E[D \mid Z=0] = E[D(1) - D(0)] = P(\text{complier})$.
+    \item \textbf{Ratio.} Step 2 divided by step 3 gives the LATE.
+  \end{enumerate}
+  \begin{readme}[What defiers would change]
+    With defiers, step 2 contains their effects with a negative sign. The ratio is then
+    a mixture of the two groups, and it can lie outside the range of all individual
+    effects.
+  \end{readme}
+  {\scriptsize Sources: Imbens and Angrist (1994). Angrist, Imbens and Rubin (1996).}
+\end{frame}
+
+\begin{frame}{Counting and describing the compliers}
+  \footnotesize
+  We cannot say which person is a complier. We can compute how many compliers there
+  are and how they differ from other people. This tells the reader for which kind of
+  person the LATE is informative.
+  \begin{center}
+  \begin{tabular}{@{}p{5.0cm}p{4.6cm}p{3.5cm}@{}}
+    \toprule
+    \textbf{Quantity} & \textbf{Formula} & \textbf{Coaching lottery} \\
+    \midrule
+    Share of compliers & $E[D \mid Z=1] - E[D \mid Z=0]$ & $0.70 - 0.31 = 0.39$ \\
+    Share of always-takers & $E[D \mid Z=0]$ & $0.31$ \\
+    Share of never-takers & $1 - E[D \mid Z=1]$ & $0.30$ \\
+    Share of compliers among the coached
+      & $P(Z=1) \times \text{first stage} \,/\, P(D=1)$ & $0.50 \times 0.39 / 0.50 = 0.39$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{readme}[Characteristics of compliers]
+    Take a binary characteristic, for example ``younger than 30''. Estimate the first
+    stage in this subgroup and divide it by the first stage in the whole sample. The
+    ratio says how much more frequent the characteristic is among compliers than in the
+    population. \emph{Invented example:} first stages of $0.50$ and $0.39$ give
+    $0.50 / 0.39 = 1.28$.
+  \end{readme}
+\end{frame}
+
+\begin{frame}{More instruments than treatments: the overidentification test}
+  \footnotesize
+  With one treatment and several instruments, each instrument gives its own estimate.
+  The model is then \textbf{overidentified}, and 2SLS combines the instruments.
+  \begin{block}{The test (Sargan 1958), for one treatment and $q$ instruments}
+    \begin{enumerate}
+      \item Estimate 2SLS with all instruments and keep the residuals
+            $\hat\varepsilon = Y - \hat\alpha - \hat\tau D$.
+      \item Regress $\hat\varepsilon$ on all instruments and controls, and take the
+            $R^2$.
+      \item If all instruments are valid, $n R^2$ follows a $\chi^2$ distribution with
+            $q - 1$ degrees of freedom.
+    \end{enumerate}
+  \end{block}
+  \textbf{Limits of the test}
+  \begin{itemize}
+    \item The test compares the instruments with each other. If all of them are invalid
+          in the same direction, the test does not reject.
+    \item With effects that differ between people, each instrument has its own
+          compliers and its own LATE. The test can then reject although every
+          instrument is valid.
+    \item With weak instruments the test has little power.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Measurement error pulls OLS towards zero}
+  \footnotesize
+  We want the effect of $D^{*}$ and observe $D = D^{*} + m$. The error $m$ is unrelated to
+  $D^{*}$ and to $\varepsilon$. OLS then converges to
+  $\tau \times \mathrm{Var}(D^{*}) / (\mathrm{Var}(D^{*}) + \mathrm{Var}(m))$.
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.46\textheight,keepaspectratio]{cha14_attenuation.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{takeaway}[What the figure shows]
+    The true slope is $0.5$. When the error has the same variance as the true regressor,
+    OLS gives $0.251$, half of the true slope. A second measurement of $D^{*}$ with an
+    independent error is a valid instrument, and IV gives $0.500$. Random error in the
+    outcome $Y$ causes no bias. It raises the standard errors.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Reverse causality: supply and demand}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \begin{tikzpicture}[font=\scriptsize, >={Latex}, yscale=0.8]
+        \draw[->] (0, 0) -- (5.2, 0) node[below left] {quantity $Q$};
+        \draw[->] (0, 0) -- (0, 4.1) node[below right] {price $P$};
+        \draw[thick, accent] (0.6, 3.6) -- (4.6, 0.6) node[right] {demand};
+        \draw[thick, orange!75!black] (0.6, 0.8) -- (3.4, 3.8)
+          node[above, align=center] {supply\\ $W = 0$};
+        \draw[thick, orange!75!black, dashed] (1.8, 0.8) -- (4.6, 3.8)
+          node[above, align=center] {supply\\ $W = 1$};
+        \fill (2.137, 2.447) circle (2pt);
+        \fill (2.843, 1.918) circle (2pt);
+        \draw[->, gray] (2.137, 1.2) -- node[below, text=black] {shift} (2.843, 1.2);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      Price and quantity are determined together:
+      \begin{align*}
+        \text{Demand:}\quad & Q = a - b\,P + u \\
+        \text{Supply:}\quad & Q = c + d\,P + g\,W + v
+      \end{align*}
+      Each observation is an intersection of the two curves. A regression of quantity
+      on price mixes both curves and estimates neither $b$ nor $d$.
+      A variable $W$ that shifts supply and does not enter demand is an instrument for
+      the price in the demand equation. \emph{Example:} weather that changes the
+      harvest.
+    \end{column}
+  \end{columns}
+  \begin{takeaway}[How the instrument helps]
+    A shift of the supply curve moves the market along the demand curve, from one black
+    point to the other. The IV estimate of the demand slope is the effect of $W$ on
+    quantity divided by the effect of $W$ on price. The first applications of
+    instrumental variables, in the 1920s, dealt with this problem.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Many weak instruments move 2SLS towards OLS}
+  \footnotesize
+  \begin{center}
+    \includegraphics[width=0.86\textwidth,height=0.50\textheight,keepaspectratio]{cha14_many_weak.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{takeaway}[What the figure shows]
+    The simulation uses $20$ instruments and samples of $1{,}000$ workers. With a
+    first-stage $F$ of $1$ in the population, the mean 2SLS estimate is $0.106$, halfway
+    between the true $0.080$ and the OLS value of $0.130$. With an $F$ of $8$ it is
+    $0.085$. The curve is the approximation in MHE, Section 4.6: the bias of 2SLS is
+    about the bias of OLS divided by $F + 1$. Bound, Jaeger and Baker (1995) raised
+    this problem for the quarter-of-birth study.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Anderson--Rubin confidence intervals}
+  \footnotesize
+  If the true effect is $\tau_0$, then $Y - \tau_0 D$ is unrelated to the instrument. An
+  OLS regression can test this, whatever the strength of the first stage.
+  \begin{block}{Procedure (Anderson and Rubin 1949)}
+    Choose a value $\tau_0$. Regress $Y - \tau_0 D$ on $Z$ and the controls, and test
+    whether the coefficient on $Z$ is zero. The confidence set contains every $\tau_0$
+    that the test does not reject at the $5\%$ level.
+  \end{block}
+  \begin{center}
+  \begin{tabular}{@{}lrll@{}}
+    \toprule
+    \textbf{Sample} & $\boldsymbol{F}$ & \textbf{Usual interval} & \textbf{Anderson--Rubin set} \\
+    \midrule
+    Running example, $n = 10{,}000$ & $504$ & $[0.068,\ 0.102]$ & $[0.067,\ 0.101]$ \\
+    $n = 1{,}000$, first stage $0.45$ & $14.1$ & $[-0.064,\ 0.151]$ & $[-0.125,\ 0.138]$ \\
+    $n = 1{,}000$, first stage $0.15$ & $2.8$ & $[-0.270,\ 0.268]$
+      & all values outside $(0.237,\ 0.869)$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{takeaway}[Reading the table]
+    With a strong instrument the two intervals agree. With a weaker one the
+    Anderson--Rubin set is wider. With one instrument it is unbounded when $F$ is below
+    $1.96^2 = 3.84$. The data then put no finite bounds on the effect.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}{Further reading}
+  \footnotesize
+  \begin{itemize}
+    \item \textbf{The framework.} Angrist and Pischke (2009), MHE, Chapter 4. Angrist,
+          Imbens and Rubin (1996), \emph{Journal of the American Statistical
+          Association} 91(434), 444--455.
+    \item \textbf{The two real cases.} Angrist (1990), \emph{American Economic Review}
+          80(3), 313--336. Angrist and Krueger (1991), \emph{Quarterly Journal of
+          Economics} 106(4), 979--1014.
+    \item \textbf{Weak instruments.} Bound, Jaeger and Baker (1995), \emph{Journal of
+          the American Statistical Association} 90(430), 443--450. Staiger and Stock
+          (1997), \emph{Econometrica} 65(3), 557--586. Stock and Yogo (2005), in Andrews
+          and Stock (eds.), \emph{Identification and Inference for Econometric Models},
+          Cambridge University Press, 80--108. Lee, McCrary, Moreira and Porter (2022),
+          \emph{American Economic Review} 112(10), 3260--3290.
+    \item \textbf{Tests and intervals.} Anderson and Rubin (1949), \emph{Annals of
+          Mathematical Statistics} 20(1), 46--63. Sargan (1958), \emph{Econometrica}
+          26(3), 393--415.
+    \item \textbf{Distance to college as an instrument.} Card (1995), in Christofides,
+          Grant and Swidinsky (eds.), \emph{Aspects of Labour Market Behaviour},
+          University of Toronto Press.
+    \item \textbf{Textbook treatments.} Angrist and Pischke (2015), \emph{Mastering
+          'Metrics}, Chapter 3. Cunningham (2021), \emph{Causal Inference: The Mixtape}.
+          Huntington-Klein (2021), \emph{The Effect}.
+  \end{itemize}
+\end{frame}
+
+\end{document}

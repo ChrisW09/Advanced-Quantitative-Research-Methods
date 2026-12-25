@@ -48,7 +48,8 @@ EXTRA = HERE / "_extra"
 # Chapters with a compiled deck ("00"/"00b" are the two precourse sessions).
 SLIDE_CHAPTERS = ["00", "00b", "01", "02", "03", "04", "05", "06", "07", "08"]
 
-# The nine optional advanced modules (decks + labs under Advanced/).
+# The advanced modules that the site links to (decks under Advanced/). The
+# notebooks are found by a glob below. A10 to A12 have a deck and no notebook.
 ADV_MODULES = [
     "advanced_01_rcts",
     "advanced_02_shapley",
@@ -59,6 +60,13 @@ ADV_MODULES = [
     "advanced_07_multiple_testing",
     "advanced_08_unsupervised",
     "advanced_09_deep_learning",
+    "advanced_10_causal_observational",
+    "advanced_11_time_series",
+    "advanced_12_bayesian",
+    "advanced_13_regression_causality",
+    "advanced_14_instrumental_variables",
+    "advanced_15_did_panel",
+    "advanced_16_regression_discontinuity",
 ]
 
 def _copy(src: Path, dst: Path) -> bool:

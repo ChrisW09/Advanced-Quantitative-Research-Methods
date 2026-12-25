@@ -101,14 +101,14 @@ pip install -r requirements.txt -c constraints.txt
 Then check the notebooks against themselves:
 
 ```bash
-make notebooks     # re-executes all 25 and diffs each cell against its stored output
+make notebooks     # re-executes all 29 and diffs each cell against its stored output
 ```
 
 The check reports two different failures and the distinction matters. An
 **error** means a cell raised — usually a missing package. **Drift** means the
 cell ran fine and printed something else, which is either a code change whose
 outputs were never refreshed or a dependency that changed the answer. The
-current state is 25 notebooks, **0 errors and 0 drift**.
+current state is 29 notebooks, **0 errors and 0 drift**.
 
 ```{admonition} Two packages are pinned, and only two
 :class: note

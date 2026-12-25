@@ -42,8 +42,8 @@ make            # figures, decks whose source changed, and the slide index
 make check      # page counts, and any slide that overruns its frame
 make handouts   # printable 2-up PDFs of every deck
 make index      # refresh Teaching_Guide/slide_index.md from the PDFs
-make advanced   # the nine self-study module decks (not part of `make all`)
-make notebooks  # re-execute all 25 notebooks, diff against their stored outputs
+make advanced   # the sixteen advanced-module decks (not part of `make all`)
+make notebooks  # re-execute all 29 notebooks, diff against their stored outputs
 make docs       # build this documentation locally
 make help       # the rest
 ```

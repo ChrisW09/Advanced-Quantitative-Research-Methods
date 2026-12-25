@@ -1,14 +1,14 @@
 ---
 myst:
   html_meta:
-    description: "A complete, ready-to-teach university course in statistical learning based on ISLP — ten Beamer lecture decks, ten Jupyter labs, nine advanced modules, eight mock exams and the course datasets."
+    description: "A complete, ready-to-teach university course in statistical learning based on ISLP — ten Beamer lecture decks, ten Jupyter labs, sixteen advanced modules, eight mock exams and the course datasets."
 ---
 
 # Advanced Quantitative Research Methods
 
 {.qrm-lead}
 A complete, ready-to-teach university course in statistical learning — ten
-Beamer decks, ten Jupyter notebooks, nine advanced modules, eight mock exams and the course
+Beamer decks, ten Jupyter notebooks, sixteen advanced modules, eight mock exams and the course
 datasets, sharing one notation and one semester rhythm.
 
 :::{container} qrm-chips
@@ -16,7 +16,7 @@ datasets, sharing one notation and one semester rhythm.
 [**901** core slides *(+199 optional)*]{.qrm-chip}
 [**109** exercises with solutions]{.qrm-chip}
 [**11** labs *(with solutions)*]{.qrm-chip}
-[**8** advanced modules]{.qrm-chip}
+[**16** advanced modules]{.qrm-chip}
 [**3 + 5** mock exams]{.qrm-chip}
 [**23** datasets]{.qrm-chip}
 :::
@@ -146,9 +146,11 @@ What is pinned, why, and which chapter needs which extra package.
 :link: advanced
 :link-type: doc
 
-Nine optional self-study modules: RCTs, Shapley values, conformal prediction,
+Sixteen optional modules: RCTs, Shapley values, conformal prediction,
 GLMs & splines, SVMs, survival analysis, multiple testing, unsupervised
-learning, deep learning.
+learning, deep learning, time series, Bayesian inference, and an econometrics
+track (regression and causality, instrumental variables,
+difference-in-differences, regression discontinuity).
 :::
 
 :::{grid-item-card} 🎯 Short projects
@@ -195,7 +197,7 @@ Six 3–5 hour challenges: a real decision on real data, ending in a memo.
 | Lab notebooks | 10 labs, one per deck (2 precourse + 8 chapters), each closing with worked Python solutions; several also verify the deck's by-hand arithmetic in code |
 | Mock exams | 3 full-length papers, each in 3 formats, + 5 sixty-minute short exams (not distributed publicly) |
 | Datasets | 23 CSVs from [statlearning.com](https://www.statlearning.com) |
-| Advanced modules | 9 optional self-study modules (RCTs, Shapley values, conformal prediction, GLMs & splines, SVMs, survival analysis, multiple testing, unsupervised learning, deep learning) · 688 core slides (+89 in appendices) + 9 notebooks |
+| Advanced modules | 16 optional modules (RCTs, Shapley values, conformal prediction, GLMs & splines, SVMs, survival analysis, multiple testing, unsupervised learning, deep learning, causal inference from observational data, time series, Bayesian inference, and the econometrics track A13–A16) · 1184 core slides (+149 in appendices) + 13 notebooks |
 | Short projects | 6 challenges on real data, 3–5 h each, each with a fixed held-out set, a baseline to beat and a memo as the deliverable |
 | Semester shape | 11 × 180 min: a taught precourse session + 11 chapter sessions · **6 ECTS** |
 | Assessment | One written exam at the end of the semester (120 min, 100% of the grade); the eight practice papers do not count |

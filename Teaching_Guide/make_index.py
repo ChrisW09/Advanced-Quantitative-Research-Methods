@@ -49,6 +49,12 @@ DECKS = {
     "chapter_08":  ("Ch. 8 — Tree-Based Methods", 1),
     "advanced_08_unsupervised": ("A8 — Unsupervised Learning (self-study)", 1),
     "advanced_09_deep_learning": ("A9 — Deep Learning (self-study)", 1),
+    # The econometrics track: five modules built to be taught, one session each.
+    "advanced_01_rcts": ("A1 — Randomised Controlled Trials (econometrics track)", 1),
+    "advanced_13_regression_causality": ("A13 — Regression and Causality (econometrics track)", 1),
+    "advanced_14_instrumental_variables": ("A14 — Instrumental Variables (econometrics track)", 1),
+    "advanced_15_did_panel": ("A15 — Difference-in-Differences and Panel Data (econometrics track)", 1),
+    "advanced_16_regression_discontinuity": ("A16 — Regression Discontinuity (econometrics track)", 1),
 }
 
 SESSION_MINUTES = 180

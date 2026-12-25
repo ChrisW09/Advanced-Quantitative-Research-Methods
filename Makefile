@@ -22,13 +22,13 @@
 #   make runsheets  the full runsheet report: every page reference in
 #                   Teaching_Guide/runsheets/ resolved to its frame title
 #                   (kept out of git; skipped if the folder is absent)
-#   make notebooks  run every notebook (10 course + 9 advanced + 6 project
+#   make notebooks  run every notebook (10 course + 13 advanced + 6 project
 #                   starters) and diff its output against the outputs stored in
 #                   it — the repository has no CI, so run this yourself before
 #                   publishing (needs nbclient)
 #   make python-course  run every notebook of Python_Course/ (teaching and
 #                   self-study version) and every solution inside them
-#   make advanced   rebuild the twelve advanced-module decks (Chapters/Advanced/)
+#   make advanced   rebuild the sixteen advanced-module decks (Chapters/Advanced/)
 #
 # Requires: TeX Live (beamer, tcolorbox, tikz, listings, booktabs, pdfpages,
 # enumitem and mathtools — the last two for the exam papers and review decks)
@@ -73,12 +73,14 @@ deck-%:
 	@$(MAKE) --no-print-directory $(SLIDEDIR)/chapter_$*/chapter_$*.pdf
 
 # --------------------------------------------------------------- advanced decks
-# Twelve optional self-study modules in Advanced/ — same two-pass LaTeX build,
+# Sixteen optional modules in Advanced/ — same two-pass LaTeX build,
 # kept out of `all` because they are not part of the taught deliverable.
 ADVANCED := advanced_01_rcts advanced_02_shapley advanced_03_conformal advanced_04_glms_splines \
             advanced_05_svm advanced_06_survival advanced_07_multiple_testing \
             advanced_08_unsupervised advanced_09_deep_learning \
-            advanced_10_causal_observational advanced_11_time_series advanced_12_bayesian
+            advanced_10_causal_observational advanced_11_time_series advanced_12_bayesian \
+            advanced_13_regression_causality advanced_14_instrumental_variables \
+            advanced_15_did_panel advanced_16_regression_discontinuity
 ADV_DIR  := Chapters/Advanced
 ADV_PDFS := $(foreach a,$(ADVANCED),$(ADV_DIR)/$(a)/$(a).pdf)
 
@@ -163,11 +165,16 @@ $(foreach a,$(ADVANCED),$(eval $(call ADV_HANDOUT_RULE,$(a))))
 handouts: $(HANDOUT_PDFS) $(ADV_HANDOUT_PDFS)
 
 # ----------------------------------------------------------------- teaching index
-# The index also covers advanced_08_unsupervised (it was a taught chapter until
-# it became a self-study module, and the index entry moved with it), so that one
-# advanced deck is a prerequisite. The other eight are not indexed and stay out
-# of `all`; listing $(ADV_PDFS) here would drag all nine into every build.
-ADV_INDEXED := advanced_08_unsupervised advanced_09_deep_learning
+# The index also covers advanced_08_unsupervised and advanced_09_deep_learning
+# (taught chapters until they became self-study modules; the index entries moved
+# with them) and the five modules of the econometrics track, which are built to
+# be taught as sessions. These decks are prerequisites. The other advanced decks
+# are not indexed and stay out of `all`; listing $(ADV_PDFS) here would drag
+# every module into every build.
+ADV_INDEXED := advanced_08_unsupervised advanced_09_deep_learning \
+               advanced_01_rcts advanced_13_regression_causality \
+               advanced_14_instrumental_variables advanced_15_did_panel \
+               advanced_16_regression_discontinuity
 
 index: $(DECK_PDFS) $(foreach a,$(ADV_INDEXED),$(ADV_DIR)/$(a)/$(a).pdf)
 	@$(PYTHON) $(GUIDE)/make_index.py
@@ -332,7 +339,7 @@ runsheets:
 # silently-changed number and a published lab — worth running before a release,
 # and after any change to a notebook, a dataset or the pinned environment.
 # About 2 minutes, and it needs nbclient on top of requirements.txt. Deliberately
-# out of "check": "check" reads files, this runs 25 notebooks. Nothing is written
+# out of "check": "check" reads files, this runs 29 notebooks. Nothing is written
 # back to the notebooks.
 notebooks:
 	@$(PYTHON) Teaching_Guide/check_notebooks.py $(ARGS)

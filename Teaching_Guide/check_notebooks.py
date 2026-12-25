@@ -1,6 +1,6 @@
 """Execute the lab notebooks and compare their output against what is stored.
 
-    python3 Teaching_Guide/check_notebooks.py                 all 25 notebooks
+    python3 Teaching_Guide/check_notebooks.py                 all 29 notebooks
     python3 Teaching_Guide/check_notebooks.py Chapters/chapter_03/chapter_03_lab.ipynb
     python3 Teaching_Guide/check_notebooks.py --no-compare    run only
 
